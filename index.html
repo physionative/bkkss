@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>จองคิวกายภาพบำบัด</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <style>
+    /* ขนาดมาตรฐาน: เนื้อหา 16px · หัวข้อ 18px · คำอธิบาย 14px · ช่องกรอก/ปุ่มสูง 48px */
+    :root {
+      --green: #0a5833; --green-2: #084829; --green-soft: #e9f2ec; --green-line: #b9d3c2;
+      --ink: #1f2a24; --muted: #5c6660; --line: #dfe4e1; --field: #c9d1cc; --bg: #f2f4f3; --card: #fff;
+      --red: #a12d2d; --gold: #f2c94c; --amber: #8a5a00; --amber-bg: #fdf6e3; --amber-line: #e8d49a;
+      --r: 12px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Sarabun', system-ui, sans-serif; font-size: 16px; line-height: 1.55; -webkit-text-size-adjust: 100%; }
+    button, input, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    [hidden] { display: none !important; }
+
+    /* ---------- หัว ---------- */
+    .top { background: var(--green); color: #fff; padding: 20px 20px 0; border-bottom: 3px solid var(--gold); }
+    .top-in { max-width: 560px; margin: 0 auto; }
+    .top small { display: block; font-size: 14px; opacity: .85; }
+    .top h1 { margin: 2px 0 14px; font-size: 24px; font-weight: 700; line-height: 1.3; }
+    .lineu { display: inline-flex; align-items: center; gap: 6px; margin: -4px 0 12px; font-size: 13.5px; padding: 3px 10px 3px 4px; border-radius: 20px; background: rgba(255,255,255,.14); }
+    .lineu img, .lineu i { width: 22px; height: 22px; border-radius: 50%; background: #06c755; flex: none; object-fit: cover; }
+    .lineu.no { padding-left: 10px; background: rgba(0,0,0,.18); }
+    .tabs { display: flex; }
+    .tabs button { flex: 1; border: 0; background: transparent; color: rgba(255,255,255,.75); height: 48px; font-weight: 600; font-size: 16px; border-bottom: 3px solid transparent; margin-bottom: -3px; }
+    .tabs button.on { color: #fff; border-bottom-color: #fff; }
+    .tabs .cnt { display: inline-block; min-width: 22px; padding: 0 6px; margin-left: 6px; border-radius: 11px; background: var(--gold); color: #3b2c00; font-size: 13px; line-height: 22px; }
+
+    .wrap { max-width: 560px; margin: 0 auto; padding: 16px 16px 128px; }
+
+    /* ---------- ขั้นตอน ---------- */
+    .step { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 18px 16px; margin-bottom: 12px; transition: opacity .2s, box-shadow .2s; }
+    .step.locked { opacity: .45; pointer-events: none; }
+    .step.need { box-shadow: 0 0 0 2px var(--red); }
+    .step h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; font-size: 18px; font-weight: 700; line-height: 1.3; }
+    .step h2 .n { flex: none; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--green); color: var(--green); font-size: 14px; display: inline-flex; align-items: center; justify-content: center; }
+    .step.done h2 .n { background: var(--green); color: #fff; }
+    .step h2 .opt { margin-left: auto; font-size: 14px; font-weight: 400; color: var(--muted); }
+
+    .seg { display: flex; border: 1px solid var(--field); border-radius: 10px; overflow: hidden; }
+    .seg button { flex: 1; height: 48px; border: 0; border-right: 1px solid var(--field); background: #fff; font-weight: 600; font-size: 16px; color: var(--muted); }
+    .seg button:last-child { border-right: 0; }
+    .seg button.on { background: var(--green); color: #fff; }
+
+    /* ---------- ช่องกรอก ---------- */
+    .field { margin-top: 16px; }
+    .label { display: block; font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+    .label .req { color: var(--red); }
+    .input, textarea { width: 100%; height: 48px; border: 1.5px solid var(--field); border-radius: 10px; padding: 0 14px; font-size: 16px; background: #fff; outline: none; }
+    textarea { height: auto; min-height: 88px; padding: 12px 14px; resize: vertical; }
+    .input:focus, textarea:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(10,88,51,.14); }
+    .input::placeholder, textarea::placeholder { color: #8a948e; }
+    .help { margin: 6px 0 0; font-size: 14px; color: var(--muted); }
+    .step.need .help { color: var(--red); }
+    .found { margin: 12px 0 6px; font-size: 14px; color: var(--muted); }
+    .list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-height: 360px; overflow-y: auto; }
+    .list li { min-height: 56px; padding: 10px 14px; border: 1.5px solid var(--field); border-radius: 10px; background: #fff; display: flex; align-items: center; gap: 12px; cursor: pointer; }
+    .list li:active, .list li:hover { border-color: var(--green); background: #f7fbf8; }
+    .list li .nm { flex: 1; min-width: 0; font-size: 16px; font-weight: 600; }
+    .list li .nm mark { background: #fbe9a6; color: inherit; border-radius: 3px; padding: 0 1px; }
+    .list li .ex { flex: none; max-width: 45%; font-size: 14px; color: var(--muted); text-align: right; }
+    .list li .go { flex: none; color: #9aa59f; }
+    .list .empty { cursor: default; justify-content: center; color: var(--muted); border-style: dashed; }
+    .picked { display: flex; align-items: center; gap: 12px; margin-top: 16px; padding: 12px 14px; border-radius: 10px; background: var(--green-soft); border: 1px solid var(--green-line); }
+    .picked b { display: block; font-weight: 700; } .picked span { font-size: 14px; color: var(--muted); }
+    .picked button { margin-left: auto; height: 40px; border: 1px solid var(--green-line); background: #fff; border-radius: 8px; padding: 0 14px; font-size: 15px; color: var(--green); font-weight: 600; }
+
+    /* ---------- วันที่ (3 วัน) ---------- */
+    .dlist { display: grid; gap: 10px; }
+    .dcard { display: flex; gap: 12px; align-items: flex-start; width: 100%; text-align: left; border: 1.5px solid var(--field); background: #fff; border-radius: 10px; padding: 14px; }
+    .dcard .r { flex: none; margin-top: 3px; width: 20px; height: 20px; border-radius: 50%; border: 2px solid #9aa59f; }
+    .dcard .b { flex: 1; min-width: 0; }
+    .dcard .h { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+    .dcard .h b { font-size: 17px; }
+    .dcard .h .td { font-size: 15px; font-weight: 600; color: var(--green); }
+    .dcard .sp { margin-top: 6px; font-size: 15px; color: var(--ink); }
+    .dcard .sp .lb { display: table; margin: 0 0 4px; font-size: 13px; font-weight: 700; color: #6b4a00; background: #fdf1c4; padding: 1px 8px; border-radius: 6px; }
+    .dcard .st { margin-top: 6px; font-size: 14px; color: #1d4e89; }
+    .dcard .xq { margin-top: 8px; }
+    .dcard .mine { display: inline-block; margin-left: 0; font-size: 13px; font-weight: 600; color: var(--green); background: var(--green-soft); padding: 1px 8px; border-radius: 6px; }
+    .dcard.on { border-color: var(--green); background: #f7fbf8; box-shadow: inset 0 0 0 1px var(--green); }
+    .dcard.on .r { border: 6px solid var(--green); }
+
+    /* ---------- ช่วงเวลา ---------- */
+    .slots { display: grid; gap: 10px; }
+    .slot { width: 100%; text-align: left; border: 1.5px solid var(--field); background: #fff; border-radius: 10px; padding: 14px; }
+    .slot .row { display: flex; align-items: center; gap: 12px; }
+    .slot .r { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 2px solid #9aa59f; }
+    .slot .t { display: block; font-weight: 700; font-size: 17px; line-height: 1.3; }
+    .slot .w { display: block; font-size: 14px; color: var(--muted); }
+    .slot .c { margin-left: auto; text-align: right; font-size: 14px; color: var(--muted); white-space: nowrap; }
+    .slot .c b { display: block; font-size: 15px; color: var(--green); }
+    .slot .rsmsg { margin: 10px 0 0 32px; font-size: 14px; color: var(--amber); background: var(--amber-bg); border: 1px solid var(--amber-line); border-radius: 8px; padding: 8px 10px; }
+    .slot.rs .c b { color: var(--amber); }
+    .slot.on { border-color: var(--green); background: #f7fbf8; box-shadow: inset 0 0 0 1px var(--green); }
+    .slot.on .r { border: 6px solid var(--green); }
+    .slot.rs.on { border-color: #b88a1b; background: #fffbf2; box-shadow: inset 0 0 0 1px #b88a1b; }
+    .slot.rs.on .r { border-color: #b88a1b; }
+    .slot:disabled { background: #f5f6f5; color: #8a938d; }
+    .slot:disabled .t { font-weight: 600; }
+    .msg { padding: 20px 8px; text-align: center; color: var(--muted); font-size: 15px; }
+
+    /* ---------- แถบยืนยันด้านล่าง ---------- */
+    .bar { position: fixed; left: 0; right: 0; bottom: 0; background: #fff; border-top: 1px solid var(--line); box-shadow: 0 -4px 16px rgba(0,0,0,.05); padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); z-index: 20; }
+    .bar-in { max-width: 560px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
+    .bar .sum { flex: 1; min-width: 0; font-size: 14px; color: var(--muted); line-height: 1.4; }
+    .bar .sum b { display: block; color: var(--ink); font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .btn { height: 48px; border: 0; border-radius: 10px; padding: 0 22px; font-weight: 700; font-size: 16px; background: var(--green); color: #fff; white-space: nowrap; }
+    .btn:active { background: var(--green-2); }
+    .btn.off { background: #d5dcd8; color: #66706a; }
+    .btn.warn { background: #9a6a00; }
+    .btn.ghost { background: #fff; color: var(--green); border: 1.5px solid var(--green-line); }
+    .btn.block { width: 100%; }
+
+    .toast { position: fixed; left: 16px; right: 16px; bottom: calc(92px + env(safe-area-inset-bottom)); max-width: 528px; margin: 0 auto; background: #2b2f2d; color: #fff; padding: 12px 16px; border-radius: 10px; font-size: 15px; z-index: 30; opacity: 0; transform: translateY(8px); transition: all .2s; pointer-events: none; }
+    .toast.show { opacity: 1; transform: none; }
+    .toast.err { background: var(--red); }
+
+    /* ---------- จองสำเร็จ ---------- */
+    .done { background: #fff; border: 1px solid var(--line); border-radius: var(--r); padding: 28px 20px 20px; text-align: center; }
+    .done .ok { width: 60px; height: 60px; border-radius: 50%; background: var(--green-soft); color: var(--green); display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; }
+    .done .ok.rs { background: var(--amber-bg); color: var(--amber); }
+    .done h2 { margin: 0; font-size: 22px; }
+    .done .sub { margin: 4px 0 16px; color: var(--muted); font-size: 15px; }
+    .qbig { display: inline-block; margin-bottom: 16px; padding: 6px 18px; border-radius: 8px; font-size: 20px; font-weight: 700; background: var(--green-soft); color: var(--green); }
+    .qbig.rs { background: var(--amber-bg); color: var(--amber); }
+    .rsnote { font-size: 15px; color: var(--amber); background: var(--amber-bg); border: 1px solid var(--amber-line); border-radius: 10px; padding: 10px 12px; margin: -4px 0 16px; }
+    .ticket { text-align: left; border-top: 1px dashed var(--field); border-bottom: 1px dashed var(--field); padding: 6px 0; margin-bottom: 20px; }
+    .ticket div { display: flex; justify-content: space-between; gap: 16px; padding: 9px 2px; font-size: 16px; }
+    .ticket span { color: var(--muted); } .ticket b { text-align: right; font-weight: 600; }
+    .done .acts { display: grid; gap: 10px; }
+
+    /* ---------- คิวของฉัน ---------- */
+    .q { background: #fff; border: 1px solid var(--line); border-radius: var(--r); padding: 16px; margin-bottom: 10px; display: flex; gap: 14px; align-items: center; }
+    .q .d { flex: none; width: 56px; text-align: center; border-right: 1px solid var(--line); padding-right: 12px; }
+    .q .d small { display: block; font-size: 13px; color: var(--muted); } .q .d b { display: block; font-size: 26px; line-height: 1.1; }
+    .q .x { flex: 1; min-width: 0; }
+    .q .x b { display: block; font-size: 17px; } .q .x .nm { display: block; font-size: 15px; color: var(--muted); }
+    .tag { display: inline-block; margin: 6px 6px 0 0; font-size: 13px; font-weight: 600; color: var(--green); background: var(--green-soft); padding: 2px 8px; border-radius: 6px; }
+    .tag.rs { color: var(--amber); background: var(--amber-bg); }
+    .tag.sf { color: #1d4e89; background: #e8f0fa; }
+    .qbig.sf { background: #e8f0fa; color: #1d4e89; }
+    .q .cx { flex: none; height: 40px; border: 1.5px solid #e3c4c4; background: #fff; color: var(--red); border-radius: 8px; padding: 0 14px; font-size: 15px; font-weight: 600; }
+    .q .cx.sure { background: var(--red); color: #fff; border-color: var(--red); }
+    .empty-box { text-align: center; color: var(--muted); padding: 40px 16px; background: #fff; border: 1px solid var(--line); border-radius: var(--r); }
+    .empty-box b { display: block; color: var(--ink); font-size: 17px; margin-bottom: 4px; }
+    .foot { text-align: center; font-size: 13px; color: #737d77; margin-top: 16px; }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="top-in">
+      <small>ศูนย์ฝึกกีฬาเยาวชนกรุงเทพมหานคร</small>
+      <h1>จองคิวกายภาพบำบัด</h1>
+      <div class="lineu no" id="lineUser" hidden></div>
+      <nav class="tabs" role="tablist">
+        <button type="button" id="tabBook" class="on" role="tab" onclick="showTab('book')">จองคิว</button>
+        <button type="button" id="tabMine" role="tab" onclick="showTab('mine')">คิวของฉัน<span class="cnt" id="mineCnt" hidden></span></button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ================= จองคิว ================= -->
+  <main class="wrap" id="pageBook">
+    <section class="step" id="s1">
+      <h2><span class="n">1</span>สถานที่</h2>
+      <div class="seg" id="branchSeg">
+        <button type="button" data-v="1">แห่ง 1</button><button type="button" data-v="2">แห่ง 2</button><button type="button" data-v="3">แห่ง 3</button>
+      </div>
+    </section>
+
+    <section class="step locked" id="s2">
+      <h2><span class="n">2</span>ผู้รับบริการ</h2>
+      <div class="seg" id="typeSeg">
+        <button type="button" data-v="student">นักเรียน</button><button type="button" data-v="staff">บุคลากร</button>
+      </div>
+      <div class="field" id="searchBox">
+        <label class="label" for="nameInput">ชื่อ-นามสกุล <span class="req">*</span></label>
+        <input type="search" class="input" id="nameInput" placeholder="พิมพ์ชื่อ-นามสกุล เช่น สมชาย ใจดี" autocomplete="off" enterkeyhint="search">
+        <div class="found" id="nameFound" hidden></div>
+        <ul class="list" id="nameList" hidden></ul>
+      </div>
+      <div class="picked" id="picked" hidden>
+        <div><b id="pickedName"></b><span id="pickedExtra"></span></div>
+        <button type="button" onclick="clearPerson()">เปลี่ยน</button>
+      </div>
+    </section>
+
+    <section class="step locked" id="s3">
+      <h2><span class="n">3</span>วันที่</h2>
+      <div class="dlist" id="days"></div>
+    </section>
+
+    <section class="step locked" id="s4">
+      <h2><span class="n">4</span>ช่วงเวลา</h2>
+      <div class="slots" id="slots"><div class="msg">เลือกชื่อ-นามสกุลและวันที่ก่อน</div></div>
+    </section>
+
+    <section class="step locked" id="s5">
+      <h2><span class="n">5</span>อาการเบื้องต้น<span class="opt">ไม่บังคับ</span></h2>
+      <textarea id="note" maxlength="300" placeholder="เช่น ปวดเข่าขวาหลังซ้อม 2 วัน" aria-label="อาการเบื้องต้น"></textarea>
+    </section>
+    <p class="foot">ข้อมูลอาการใช้เพื่อการรักษาเท่านั้น ไม่แสดงในหน้าดูคิว</p>
+  </main>
+
+  <!-- ================= จองสำเร็จ ================= -->
+  <main class="wrap" id="pageDone" hidden>
+    <div class="done">
+      <div class="ok" id="doneIcon"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <h2 id="doneTitle">จองคิวเรียบร้อย</h2>
+      <p class="sub" id="doneSub">กรุณามาก่อนเวลานัด 5–10 นาที</p>
+      <div id="doneQ"></div>
+      <div class="ticket" id="ticket"></div>
+      <div class="acts">
+        <button type="button" class="btn block" id="btnClose" onclick="closeApp()" hidden>กลับไปที่ LINE</button>
+        <button type="button" class="btn ghost block" onclick="resetForm()">จองคิวอีกครั้ง</button>
+        <button type="button" class="btn ghost block" onclick="showTab('mine')">ดูคิวของฉัน</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- ================= คิวของฉัน ================= -->
+  <main class="wrap" id="pageMine" hidden>
+    <div id="mineList"><div class="msg">กำลังโหลด...</div></div>
+  </main>
+
+  <div class="bar" id="bar">
+    <div class="bar-in">
+      <div class="sum" id="sum"><b>ยังเลือกไม่ครบ</b>เลือกสถานที่</div>
+      <button type="button" class="btn off" id="submitBtn" onclick="submitForm()">ยืนยันการจอง</button>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const LIFF_ID = "2012139010-7fIW6ayB";
+    const BOOK_DAYS_AHEAD = 3;   // ให้ตรงกับค่าใน Code.gs
+    const RESERVE_TEXT = 'เป็นคิวสำรอง ถ้าทำกายภาพไม่ทันอาจโดนเลื่อนไปวันอื่นค่ะ';
+    const DAYS = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'];
+    const DAYS_LONG = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
+    const MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+    const MONTHS_FULL = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+
+    const S = { branch: '', type: 'student', person: null, date: '', slot: null, slots: [], names: {}, sid: '', lineName: '', inLine: false, slotReq: 0, rules: {} };
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const norm = s => String(s || '').replace(/\s+/g, '');
+    const pad = n => String(n).padStart(2, '0');
+    const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+    const parseYmd = s => { const p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); };
+    const thaiFull = s => { const d = parseYmd(s); return 'วัน' + DAYS_LONG[d.getDay()] + 'ที่ ' + d.getDate() + ' ' + MONTHS_FULL[d.getMonth()] + ' ' + (d.getFullYear() + 543); };
+    const thaiShort = s => { const d = parseYmd(s); return DAYS[d.getDay()] + ' ' + d.getDate() + ' ' + MONTHS[d.getMonth()]; };
+    // ===== ตั้งค่า: วาง URL ของ Apps Script (Deploy > Web app) ที่ลงท้ายด้วย /exec =====
+    const API_URL = 'PASTE_APPS_SCRIPT_WEB_APP_URL_HERE';
+    // เรียกฟังก์ชันใน Code.gs ผ่าน doPost (ส่งเป็น text/plain เพื่อไม่ให้เบราว์เซอร์บล็อกข้ามโดเมน)
+    async function api(action, ...args) {
+      const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, args }) });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const j = await r.json();
+      if (!j.ok) throw new Error(j.error || 'error');
+      return j.data;
+    }
+    const run = api;
+
+    let toastT;
+    function hideToast() { clearTimeout(toastT); $('toast').className = 'toast'; }
+    function toast(msg, err) {
+      const t = $('toast'); t.textContent = msg; t.className = 'toast show' + (err ? ' err' : '');
+      clearTimeout(toastT); toastT = setTimeout(() => { t.className = 'toast' + (err ? ' err' : ''); }, 3600);
+    }
+
+    // ---------------- เริ่มต้น ----------------
+    async function main() {
+      bindSeg('branchSeg', v => setBranch(v));
+      bindSeg('typeSeg', v => setType(v));
+      markSeg('typeSeg', S.type);
+      $('nameInput').addEventListener('input', filterNames);
+      $('nameInput').addEventListener('focus', () => { loadNames(S.type); filterNames(); });
+      S.date = ymd(new Date());
+      renderDays();
+      updateSteps();
+      run('getQueueRules').then(r => { S.rules = r || {}; renderDays(); }).catch(() => {});
+      const loc = { parameter: Object.fromEntries(new URLSearchParams(location.search)), hash: location.hash };
+      // รองรับลิงก์ ?branch=1
+      const pb = loc && loc.parameter && loc.parameter.branch;
+      if (/^[123]$/.test(pb || '')) setBranch(pb);
+      await connectLine(loc);
+    }
+
+    // ---------------- เชื่อมบัญชี LINE ----------------
+    // เปิดผ่าน LINE: LIFF ให้ access token -> เซิร์ฟเวอร์ตรวจกับ LINE แล้วออกรหัสเซสชัน
+    // เปิดจากเบราว์เซอร์ทั่วไป: กดปุ่ม "เข้าสู่ระบบด้วย LINE" ได้ (ไม่บังคับ)
+    async function connectLine(loc) {
+      let token = '';
+      try {
+        await liff.init({ liffId: LIFF_ID });
+        S.liffReady = true;
+        S.inLine = liff.isInClient();
+        if (liff.isLoggedIn()) token = liff.getAccessToken() || '';
+      } catch (e) {}
+      if (!S.inLine && /Line\//i.test(navigator.userAgent)) S.inLine = true;
+      if (!token && loc && loc.hash) {
+        const h = new URLSearchParams(String(loc.hash).replace(/^#/, ''));
+        token = h.get('access_token') || '';
+      }
+      $('btnClose').hidden = !S.inLine;
+      if (token) {
+        try {
+          const r = await run('lineLogin', token);
+          if (r && r.ok) { S.sid = r.sid; S.lineName = r.name; S.linePic = r.picture; try { sessionStorage.setItem('physio_sid', JSON.stringify(r)); } catch (e) {} }
+        } catch (e) {}
+      }
+      if (!S.sid) {   // ใช้เซสชันเดิม (อายุ 12 ชม.) ถ้าเคยเชื่อมแล้ว
+        try { const o = JSON.parse(sessionStorage.getItem('physio_sid') || 'null'); if (o && o.sid) { S.sid = o.sid; S.lineName = o.name; S.linePic = o.picture; } } catch (e) {}
+      }
+      showLineUser();
+      if (S.sid) refreshMineCount();
+    }
+    function showLineUser() {
+      const el = $('lineUser');
+      if (S.sid) {
+        el.className = 'lineu';
+        el.innerHTML = (S.linePic ? '<img src="' + esc(S.linePic) + '" alt="">' : '<i></i>') + 'เชื่อมต่อ LINE: ' + esc(S.lineName || 'แล้ว');
+      } else {
+        el.className = 'lineu no';
+        if (!S.inLine && S.liffReady) {
+          el.innerHTML = '<button type="button" style="all:unset;cursor:pointer">เปิดจากเบราว์เซอร์ · <u>เข้าสู่ระบบด้วย LINE</u></button>';
+          el.querySelector('button').onclick = () => { try { liff.login({ redirectUri: location.href.split('#')[0] }); } catch (e) {} };
+          el.hidden = false; return;
+        }
+        el.textContent = S.inLine ? 'ยังเชื่อมต่อ LINE ไม่สำเร็จ ลองปิดแล้วเปิดใหม่จากเมนูใน LINE OA' : 'เปิดจากเบราว์เซอร์ · ไม่ได้เชื่อมต่อ LINE';
+      }
+      el.hidden = false;
+    }
+
+    function bindSeg(id, cb) { $(id).querySelectorAll('button').forEach(b => b.addEventListener('click', () => cb(b.dataset.v))); }
+    function markSeg(id, v) { $(id).querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); }
+
+    // ขั้นที่ยังไม่ครบ (ใช้บอกผู้ใช้และเลื่อนไปที่ขั้นนั้น)
+    function missing() {
+      if (!S.branch) return { id: 's1', text: 'เลือกสถานที่' };
+      if (!S.person) return { id: 's2', text: 'ใส่ชื่อ-นามสกุล แล้วแตะเลือกจากรายการ' };
+      if (!S.date) return { id: 's3', text: 'เลือกวันที่' };
+      if (!S.slot) return { id: 's4', text: 'เลือกช่วงเวลา' };
+      return null;
+    }
+    function updateSteps() {
+      $('s2').classList.toggle('locked', !S.branch);
+      $('s3').classList.toggle('locked', !S.person);
+      $('s4').classList.toggle('locked', !S.person);
+      $('s5').classList.toggle('locked', !S.slot);
+      [['s1', S.branch], ['s2', S.person], ['s3', S.date && S.person], ['s4', S.slot]].forEach(x => $(x[0]).classList.toggle('done', !!x[1]));
+      const m = missing(), rs = !m && S.slot.reserve;
+      const btn = $('submitBtn');
+      btn.classList.toggle('off', !!m); btn.classList.toggle('warn', !!rs);
+      btn.textContent = rs ? 'ลงคิวสำรอง' : 'ยืนยันการจอง';
+      $('sum').innerHTML = m
+        ? '<b>ยังเลือกไม่ครบ</b>' + m.text
+        : '<b>' + (rs ? 'คิวสำรอง · ' : '') + esc(S.slot.start) + '–' + esc(S.slot.end) + ' น. · แห่ง ' + S.branch + '</b>' + esc(S.person.name) + ' · ' + esc(thaiShort(S.date));
+      if (!m || m.id !== 's2') $('s2').classList.remove('need');
+    }
+    function pointTo(m) {
+      const el = $(m.id);
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el.classList.add('need');
+      setTimeout(() => el.classList.remove('need'), 2600);
+      if (m.id === 's2') setTimeout(() => $('nameInput').focus({ preventScroll: true }), 350);
+      toast('กรุณา' + m.text, true);
+    }
+
+    // ---------------- 1. สถานที่ ----------------
+    function setBranch(v) {
+      S.branch = v; S.slot = null; markSeg('branchSeg', v);
+      renderDays(); loadSlots(); updateSteps();
+      loadNames(S.type);
+    }
+
+    // ---------------- 2. ผู้รับบริการ ----------------
+    async function loadNames(type) {
+      if (S.names[type] || S.names[type + '_loading']) return;
+      S.names[type + '_loading'] = true;
+      const inp = $('nameInput');
+      if (type === S.type) inp.placeholder = 'กำลังโหลดรายชื่อ...';
+      try { S.names[type] = await run('getNames', type) || []; }
+      catch (e) { toast('โหลดรายชื่อไม่สำเร็จ กรุณาลองใหม่', true); }
+      S.names[type + '_loading'] = false;
+      if (type === S.type) { inp.placeholder = 'พิมพ์ชื่อ-นามสกุล เช่น สมชาย ใจดี'; if (document.activeElement === inp) filterNames(); }
+    }
+    function setType(v) {
+      if (S.type === v) return;
+      S.type = v; markSeg('typeSeg', v); clearPerson(true);
+      loadNames(v);
+      $('nameInput').focus();
+    }
+    // ค้นแบบแยกคำ: "สม ใจ" เจอ "สมชาย ใจดี" · เรียงชื่อที่ขึ้นต้นตรงกันไว้ก่อน
+    function hl(name, words) {
+      const low = name.toLowerCase(), on = new Array(name.length).fill(false);
+      words.forEach(w => {
+        const i = low.indexOf(w); if (i === -1) return;
+        let e = i + w.length;
+        while (e < name.length && /[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/.test(name[e])) e++;   // รวมสระ/วรรณยุกต์ที่ตามมา ไม่ให้ตัวอักษรไทยแยกกัน
+        for (let k = i; k < e; k++) on[k] = true;
+      });
+      let out = '', open = false;
+      for (let k = 0; k < name.length; k++) {
+        if (on[k] && !open) { out += '<mark>'; open = true; }
+        if (!on[k] && open) { out += '</mark>'; open = false; }
+        out += esc(name[k]);
+      }
+      return out + (open ? '</mark>' : '');
+    }
+    function filterNames() {
+      const list = $('nameList'), found = $('nameFound'), raw = $('nameInput').value.trim().toLowerCase(), all = S.names[S.type];
+      if (!raw) { list.hidden = true; found.hidden = true; return; }
+      found.hidden = false;
+      if (!all) { found.textContent = 'กำลังโหลดรายชื่อ...'; list.hidden = true; return; }
+      const words = raw.split(/\s+/).filter(Boolean);
+      const m = all.map(p => {
+        const n = p.name.toLowerCase(), parts = n.split(' ');
+        if (!words.every(w => n.indexOf(w) !== -1)) return null;
+        const score = (n.indexOf(raw) === 0 ? 0 : parts.some(x => x.indexOf(words[0]) === 0) ? 1 : 2);
+        return { p, score };
+      }).filter(Boolean).sort((a, b) => a.score - b.score || a.p.name.localeCompare(b.p.name, 'th'));
+      const show = m.slice(0, 30);
+      found.textContent = m.length ? 'พบ ' + m.length + ' ชื่อ' + (m.length > show.length ? ' (แสดง ' + show.length + ' ชื่อแรก พิมพ์เพิ่มเพื่อให้แคบลง)' : '') + ' · แตะชื่อของคุณ' : '';
+      found.hidden = !m.length;
+      list.innerHTML = show.length
+        ? show.map((x, k) => '<li data-k="' + k + '" role="button"><span class="nm">' + hl(x.p.name, words) + '</span><span class="ex">' + esc(x.p.extra) + '</span>' +
+            '<svg class="go" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></li>').join('')
+        : '<li class="empty">ไม่พบชื่อ "' + esc(raw) + '" ในรายชื่อ' + (S.type === 'staff' ? 'บุคลากร' : 'นักเรียน') + '<br>ลองพิมพ์แค่ชื่อหรือแค่นามสกุล</li>';
+      list.querySelectorAll('li[data-k]').forEach(li => li.addEventListener('click', () => pickPerson(show[+li.dataset.k].p)));
+      list.hidden = false;
+    }
+    function pickPerson(p) {
+      S.person = p;
+      $('pickedName').textContent = p.name;
+      $('pickedExtra').textContent = p.extra ? (S.type === 'staff' ? 'ตำแหน่ง ' : 'กีฬา ') + p.extra : (S.type === 'staff' ? 'บุคลากร' : 'นักเรียน');
+      $('picked').hidden = false; $('searchBox').hidden = true; $('nameList').hidden = true; $('nameFound').hidden = true;
+      $('s2').classList.remove('need'); hideToast();
+      renderDays(); loadSlots(); updateSteps();
+      setTimeout(() => $('s3').scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+    }
+    function clearPerson(keepFocus) {
+      S.person = null; S.slot = null; S.slotReq++;
+      $('picked').hidden = true; $('searchBox').hidden = false; $('nameInput').value = ''; $('nameList').hidden = true; $('nameFound').hidden = true;
+      $('slots').innerHTML = '<div class="msg">เลือกชื่อ-นามสกุลและวันที่ก่อน</div>';
+      renderDays(); updateSteps();
+      if (!keepFocus) $('nameInput').focus();
+    }
+
+    // ---------------- 3. วันที่ (แสดง 3 วัน พร้อมกีฬาของวัน) ----------------
+    function renderDays() {
+      const t = new Date(), rules = S.rules[S.branch] || null, mySport = S.type === 'student' && S.person ? norm(S.person.extra) : '';
+      let html = '';
+      for (let i = 0; i < BOOK_DAYS_AHEAD; i++) {
+        const d = new Date(t.getFullYear(), t.getMonth(), t.getDate() + i), v = ymd(d), r = rules && rules[d.getDay()];
+        let mine = false, body = '';
+        const staff = S.type === 'staff', lb = t => '<span class="lb">' + t + '</span>';
+        if (r) {
+          if (r.sports === 'ALL') body = '<span class="sp" style="display:block">' + lb('ทุกกีฬา (' + r.main + ' คิว)') + '</span>';
+          else {
+            mine = S.type === 'student' && !!mySport && r.sports.some(x => norm(x) === mySport);
+            body = '<span class="sp" style="display:block">' + lb('กีฬาประจำวัน (' + r.main + ' คิว)') + esc(r.sports.join(' · ')) + '</span>' +
+                   '<span class="sp xq" style="display:block">' + lb('กีฬาอื่น (' + r.extra + ' คิว)') + '</span>';
+          }
+        }
+        // หัวการ์ด: "วันจันทร์ 4 ธันวาคม" และต่อท้าย (วันนี้) เฉพาะวันปัจจุบัน
+        html += '<button type="button" class="dcard' + (v === S.date ? ' on' : '') + '" data-v="' + v + '"><span class="r"></span><span class="b">' +
+          '<span class="h"><b>วัน' + DAYS_LONG[d.getDay()] + ' ' + d.getDate() + ' ' + MONTHS_FULL[d.getMonth()] + '</b>' + (i === 0 ? '<span class="td">(วันนี้)</span>' : '') +
+          (mine ? '<span class="mine">วันกีฬาของคุณ</span>' : '') + '</span>' + body +
+          (staff ? '<span class="st" style="display:block">บุคลากรจองได้ทุกวัน ไม่จำกัดจำนวน</span>' : '') +
+          '</span></button>';
+      }
+      $('days').innerHTML = html;
+      $('days').querySelectorAll('.dcard').forEach(b => b.addEventListener('click', () => setDate(b.dataset.v)));
+    }
+    function setDate(v) {
+      if (S.date === v) return;
+      S.date = v; S.slot = null;
+      $('days').querySelectorAll('.dcard').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+      loadSlots(); updateSteps();
+    }
+
+    // ---------------- 4. ช่วงเวลา ----------------
+    async function loadSlots() {
+      const box = $('slots');
+      if (!S.branch || !S.date || !S.person) return;
+      const req = ++S.slotReq;
+      S.slot = null;
+      box.innerHTML = '<div class="msg">กำลังดูตารางของแห่ง ' + S.branch + '...</div>';
+      updateSteps();
+      let res;
+      try { res = await run('getSlots', S.branch, S.date, S.type, S.person.extra || ''); }
+      catch (e) { if (req === S.slotReq) box.innerHTML = '<div class="msg">โหลดตารางไม่สำเร็จ<br><br><button type="button" class="btn ghost" onclick="loadSlots()">ลองใหม่</button></div>'; return; }
+      if (req !== S.slotReq) return;   // ผู้ใช้เปลี่ยนวัน/สถานที่/ชื่อไปแล้ว
+      S.slots = res.slots || [];
+      const R = res.rule;
+      if (!S.slots.length) { box.innerHTML = '<div class="msg">ไม่มีช่วงเวลากายภาพของแห่ง ' + S.branch + ' ในวันนี้<br>ลองเลือกวันอื่น</div>'; return; }
+      box.innerHTML = S.slots.map((s, i) => {
+        const off = s.full || s.past;
+        let c = '';
+        if (s.past) c = 'เลยเวลาแล้ว';
+        else if (res.cat === 'staff') c = '<b>ว่าง</b>คิวบุคลากร' + (s.staffBooked ? ' ' + s.staffBooked + ' คน' : '');
+        else if (R) c = s.reserve ? '<b>คิวสำรอง</b>' : '<b>ว่าง</b>' + s.dayRegular + '/' + s.dayTotal + ' คิว';
+        else c = s.full ? 'เต็ม' : '<b>ว่าง</b>' + (s.booked ? 'จองแล้ว ' + s.booked + ' คน' : '');
+        return '<button type="button" class="slot' + (s.reserve && !off ? ' rs' : '') + '" data-i="' + i + '"' + (off ? ' disabled' : '') + '>' +
+          '<span class="row">' + (off ? '' : '<span class="r"></span>') +
+          '<span><span class="t">' + esc(s.start) + ' – ' + esc(s.end) + ' น.</span>' + (s.who ? '<span class="w">' + esc(s.who) + '</span>' : '') + '</span>' +
+          '<span class="c">' + c + '</span></span>' +
+          (s.reserve && !off ? '<span class="rsmsg" style="display:block">' + RESERVE_TEXT + '</span>' : '') + '</button>';
+      }).join('');
+      box.querySelectorAll('.slot:not([disabled])').forEach(b => b.addEventListener('click', () => {
+        S.slot = S.slots[+b.dataset.i];
+        box.querySelectorAll('.slot').forEach(x => x.classList.toggle('on', x === b));
+        updateSteps();
+      }));
+    }
+
+    // ---------------- ส่งการจอง ----------------
+    async function submitForm() {
+      // ผู้ใช้พิมพ์ชื่อครบแต่ยังไม่แตะเลือก: เลือกให้ถ้าตรงกับรายชื่อพอดี
+      if (!S.person && S.branch) {
+        const typed = $('nameInput').value.replace(/\s+/g, ' ').trim(), hit = (S.names[S.type] || []).filter(p => p.name === typed)[0];
+        if (hit) { pickPerson(hit); return; }
+      }
+      const m = missing();
+      if (m) return pointTo(m);
+      const btn = $('submitBtn');
+      if (btn.dataset.busy) return;
+      btn.dataset.busy = '1'; btn.classList.add('off'); btn.textContent = 'กำลังบันทึก...';
+      const data = { sid: S.sid, branch: S.branch, userType: S.type, name: S.person.name, date: S.date, time: S.slot.range, who: S.slot.who, note: $('note').value.trim() };
+      let res;
+      try { res = await run('saveBooking', data); }
+      catch (e) { res = { ok: false, message: 'เชื่อมต่อไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่' }; }
+      delete btn.dataset.busy;
+      if (!res || !res.ok) { updateSteps(); toast((res && res.message) || 'บันทึกไม่สำเร็จ', true); loadSlots(); return; }
+      const b = res.booking;
+      hideToast();
+      $('doneIcon').classList.toggle('rs', !!b.reserve);
+      $('doneTitle').textContent = b.reserve ? 'ลงคิวสำรองแล้ว' : 'จองคิวเรียบร้อย';
+      $('doneQ').innerHTML = !b.hasRule ? ''
+        : b.cat === 'staff' ? '<div class="qbig sf">คิวบุคลากร ลำดับที่ ' + b.staffNo + '</div>'
+        : b.reserve ? '<div class="qbig rs">คิวสำรอง ลำดับที่ ' + b.reserveNo + '</div><div class="rsnote">' + RESERVE_TEXT + '</div>'
+        : '<div class="qbig">คิวที่ ' + b.queueNo + '</div>';
+      $('ticket').innerHTML = [['ชื่อ', b.name], ['สถานที่', 'แห่ง ' + b.branch], ['วันที่', thaiFull(b.date)], ['เวลา', b.time + ' น.'], b.who ? ['นักกายภาพ', b.who] : null]
+        .filter(Boolean).map(r => '<div><span>' + r[0] + '</span><b>' + esc(r[1]) + '</b></div>').join('');
+      $('doneSub').textContent = b.linked ? 'ส่งรายละเอียดไปที่แชต LINE แล้ว · กรุณามาก่อนเวลานัด 5–10 นาที' : 'กรุณามาก่อนเวลานัด 5–10 นาที';
+      $('pageBook').hidden = true; $('bar').hidden = true; $('pageDone').hidden = false;
+      window.scrollTo(0, 0);
+      if (S.sid) refreshMineCount();
+    }
+    function resetForm() {
+      S.slot = null; $('note').value = '';
+      $('pageDone').hidden = true; $('pageMine').hidden = true; $('pageBook').hidden = false; $('bar').hidden = false;
+      markTab('book'); loadSlots(); updateSteps(); window.scrollTo(0, 0);
+    }
+    function closeApp() { try { liff.closeWindow(); } catch (e) { resetForm(); } }
+
+    // ---------------- คิวของฉัน ----------------
+    function markTab(t) { $('tabBook').classList.toggle('on', t === 'book'); $('tabMine').classList.toggle('on', t === 'mine'); }
+    function showTab(t) {
+      markTab(t);
+      if (t === 'book') { resetForm(); return; }
+      $('pageBook').hidden = true; $('pageDone').hidden = true; $('bar').hidden = true; $('pageMine').hidden = false;
+      window.scrollTo(0, 0); loadMine();
+    }
+    async function refreshMineCount() {
+      try { const l = await run('getMyBookings', S.sid); $('mineCnt').textContent = l.length; $('mineCnt').hidden = !l.length; } catch (e) {}
+    }
+    async function loadMine() {
+      const box = $('mineList');
+      if (!S.sid) { box.innerHTML = '<div class="empty-box"><b>เปิดผ่านแอป LINE เพื่อดูคิวของคุณ</b>คิวที่จองผ่าน LINE OA ของศูนย์ฝึกจะแสดงที่นี่</div>'; return; }
+      box.innerHTML = '<div class="msg">กำลังโหลด...</div>';
+      let list;
+      try { list = await run('getMyBookings', S.sid); } catch (e) { box.innerHTML = '<div class="empty-box">โหลดไม่สำเร็จ กรุณาลองใหม่</div>'; return; }
+      $('mineCnt').textContent = list.length; $('mineCnt').hidden = !list.length;
+      if (!list.length) { box.innerHTML = '<div class="empty-box"><b>ยังไม่มีคิวที่จองไว้</b>คิวที่จะถึงจะแสดงที่นี่<br><br><button type="button" class="btn" onclick="showTab(\'book\')">จองคิว</button></div>'; return; }
+      box.innerHTML = list.map(b => {
+        const d = parseYmd(b.date), today = b.date === ymd(new Date());
+        return '<div class="q"><div class="d"><small>' + (today ? 'วันนี้' : DAYS[d.getDay()]) + '</small><b>' + d.getDate() + '</b><small>' + MONTHS[d.getMonth()] + '</small></div>' +
+          '<div class="x"><b>' + esc(b.time) + ' น.</b><span class="nm">' + esc(b.name) + '</span>' +
+          '<span class="tag">แห่ง ' + esc(b.branch) + '</span>' +
+          (b.cat === 'staff' ? '<span class="tag sf">คิวบุคลากร ' + b.staffNo + '</span>' : b.reserve ? '<span class="tag rs">คิวสำรอง ' + b.reserveNo + '</span>' : b.queueNo ? '<span class="tag">คิวที่ ' + b.queueNo + '</span>' : '') +
+          (b.reserve ? '<span class="nm" style="font-size:14px;color:#8a5a00;margin-top:6px">' + RESERVE_TEXT + '</span>' : '') + '</div>' +
+          '<button type="button" class="cx" data-row="' + b.row + '">ยกเลิก</button></div>';
+      }).join('');
+      box.querySelectorAll('.cx').forEach(btn => btn.addEventListener('click', () => cancelQ(btn)));
+    }
+    async function cancelQ(btn) {
+      if (!btn.classList.contains('sure')) {   // แตะสองครั้งเพื่อยืนยัน
+        btn.classList.add('sure'); btn.textContent = 'ยืนยันยกเลิก';
+        setTimeout(() => { if (btn.isConnected && !btn.disabled) { btn.classList.remove('sure'); btn.textContent = 'ยกเลิก'; } }, 4000);
+        return;
+      }
+      btn.disabled = true; btn.textContent = 'กำลังยกเลิก...';
+      let res;
+      try { res = await run('cancelBooking', S.sid, +btn.dataset.row); } catch (e) { res = { ok: false, message: 'เชื่อมต่อไม่สำเร็จ' }; }
+      toast(res.message, !res.ok);
+      loadMine();
+    }
+
+    document.addEventListener('click', e => { if (!e.target.closest('#searchBox')) { $('nameList').hidden = true; $('nameFound').hidden = true; } });
+    main();
+  </script>
+</body>
+</html>
