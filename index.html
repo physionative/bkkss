@@ -34,7 +34,7 @@
     .tabs button.on { color: #fff; border-bottom-color: #fff; }
     .tabs .cnt { display: inline-block; min-width: 22px; padding: 0 6px; margin-left: 6px; border-radius: 11px; background: var(--gold); color: #3b2c00; font-size: 13px; line-height: 22px; }
 
-    .wrap { max-width: 560px; margin: 0 auto; padding: 16px 16px 128px; }
+    .wrap { max-width: 560px; margin: 0 auto; padding: 16px 16px 24px; }
 
     /* ---------- ขั้นตอน ---------- */
     .step { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 18px 16px; margin-bottom: 12px; transition: opacity .2s, box-shadow .2s; }
@@ -109,7 +109,9 @@
     .msg { padding: 20px 8px; text-align: center; color: var(--muted); font-size: 15px; }
 
     /* ---------- แถบยืนยันด้านล่าง ---------- */
-    .bar { position: fixed; left: 0; right: 0; bottom: 0; background: #fff; border-top: 1px solid var(--line); box-shadow: 0 -4px 16px rgba(0,0,0,.05); padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); z-index: 20; }
+    /* ใช้ sticky แทน fixed: ไม่กระตุกเวลาเลื่อนในเบราว์เซอร์ของ LINE บน iPhone */
+    .bar { position: -webkit-sticky; position: sticky; bottom: 0; z-index: 20; background: #fff; border-top: 1px solid var(--line); box-shadow: 0 -4px 16px rgba(0,0,0,.05); padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); transform: translateZ(0); -webkit-backface-visibility: hidden; }
+    body.typing .bar { display: none; }   /* ซ่อนระหว่างพิมพ์ ไม่ให้แถบลอยตามคีย์บอร์ด */
     .bar-in { max-width: 560px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
     .bar .sum { flex: 1; min-width: 0; font-size: 14px; color: var(--muted); line-height: 1.4; }
     .bar .sum b { display: block; color: var(--ink); font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -261,12 +263,37 @@
     // ===== ตั้งค่า: วาง URL ของ Apps Script (Deploy > Web app) ที่ลงท้ายด้วย /exec =====
     const API_URL = 'https://script.google.com/macros/s/AKfycby8LyybZqdxu-KUguf4d-2ttTyriy6yl6DvQ-8MUJJIhw-Ti9eRckLsJJrRCQLI1O8L/exec';
     // เรียกฟังก์ชันใน Code.gs ผ่าน doPost (ส่งเป็น text/plain เพื่อไม่ให้เบราว์เซอร์บล็อกข้ามโดเมน)
+    // ถ้าติดต่อไม่ได้ จะแสดงสาเหตุที่แถบสีแดงด้านบนของหน้า
     async function api(action, ...args) {
-      const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, args }) });
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      const j = await r.json();
-      if (!j.ok) throw new Error(j.error || 'error');
+      if (!/^https:\/\/script\.google\.com\/(a\/macros\/[^/]+|macros)\/s\/[\w-]+\/exec$/.test(API_URL.trim())) {
+        apiFail('ยังไม่ได้ใส่ API_URL หรือรูปแบบไม่ถูกต้อง', 'ต้องเป็น URL ของ Web app ที่ขึ้นต้นด้วย https://script.google.com/macros/s/ และลงท้ายด้วย /exec (ไม่ใช่ /dev และไม่ใช่ลิงก์หน้าแก้โค้ด)');
+        throw new Error('API_URL');
+      }
+      let r, text;
+      try {
+        r = await fetch(API_URL.trim(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, args }) });
+        text = await r.text();
+      } catch (e) {
+        apiFail('ติดต่อ Apps Script ไม่ได้', 'ตรวจใน Deploy > Manage deployments ว่า Execute as = Me และ Who has access = Anyone แล้วกด Deploy เป็น New version (ถ้าเป็นบัญชีองค์กรที่เลือก Anyone ไม่ได้ ต้อง Deploy จาก Gmail ส่วนตัว)');
+        throw e;
+      }
+      let j;
+      try { j = JSON.parse(text); }
+      catch (e) {
+        apiFail('Apps Script ตอบกลับมาไม่ใช่ข้อมูลของระบบ', /doPost/i.test(text) ? 'ยังไม่มีฟังก์ชัน doPost: วาง Code.gs ชุดใหม่แล้ว Deploy เป็น New version' : 'วาง Code.gs ชุดใหม่ แล้วกด Run ฟังก์ชันใดก็ได้ 1 ครั้งเพื่ออนุญาตสิทธิ์ จากนั้น Deploy เป็น New version');
+        throw e;
+      }
+      if (!j.ok) { apiFail('Apps Script แจ้งข้อผิดพลาด', j.error || ''); throw new Error(j.error || 'error'); }
       return j.data;
+    }
+    function apiFail(title, how) {
+      let el = document.getElementById('apiErr');
+      if (!el) {
+        el = document.createElement('div'); el.id = 'apiErr';
+        el.style.cssText = 'background:#fdecec;color:#8b1e1e;border-bottom:1px solid #f0c3c3;padding:12px 16px;font-size:14px;line-height:1.5';
+        document.body.insertBefore(el, document.body.firstChild);
+      }
+      el.innerHTML = '<b>' + title + '</b><br>' + how;
     }
     const run = api;
 
@@ -299,28 +326,41 @@
     // เปิดผ่าน LINE: LIFF ให้ access token -> เซิร์ฟเวอร์ตรวจกับ LINE แล้วออกรหัสเซสชัน
     // เปิดจากเบราว์เซอร์ทั่วไป: กดปุ่ม "เข้าสู่ระบบด้วย LINE" ได้ (ไม่บังคับ)
     async function connectLine(loc) {
-      let token = '';
+      let token = '', why = '';
+      const lineUA = /Line\//i.test(navigator.userAgent);
+      S.inLine = lineUA;
       try {
         await liff.init({ liffId: LIFF_ID });
         S.liffReady = true;
-        S.inLine = liff.isInClient();
-        if (liff.isLoggedIn()) token = liff.getAccessToken() || '';
-      } catch (e) {}
-      if (!S.inLine && /Line\//i.test(navigator.userAgent)) S.inLine = true;
-      if (!token && loc && loc.hash) {
-        const h = new URLSearchParams(String(loc.hash).replace(/^#/, ''));
-        token = h.get('access_token') || '';
+        S.inLine = liff.isInClient() || lineUA;
+        if (liff.isLoggedIn()) {
+          token = liff.getAccessToken() || '';
+          if (!token) why = 'LINE ไม่ส่งข้อมูลการเข้าสู่ระบบมา';
+        } else if (S.inLine) {
+          // เปิดในแอป LINE แต่ยังไม่ได้ล็อกอิน (เช่น เปิดจากลิงก์ github.io ตรง ๆ) -> ล็อกอินให้อัตโนมัติ 1 ครั้ง
+          let last = 0; try { last = +sessionStorage.getItem('physio_login_try') || 0; } catch (e) {}
+          if (Date.now() - last > 60000) {
+            try { sessionStorage.setItem('physio_login_try', String(Date.now())); } catch (e) {}
+            liff.login({ redirectUri: location.href.split('#')[0] });
+            return;
+          }
+          why = 'เข้าสู่ระบบ LINE ไม่สำเร็จ';
+        }
+      } catch (e) {
+        why = 'LIFF เริ่มทำงานไม่ได้ (' + (e && (e.code || e.message) || e) + ')';
       }
       $('btnClose').hidden = !S.inLine;
       if (token) {
         try {
           const r = await run('lineLogin', token);
           if (r && r.ok) { S.sid = r.sid; S.lineName = r.name; S.linePic = r.picture; try { sessionStorage.setItem('physio_sid', JSON.stringify(r)); } catch (e) {} }
-        } catch (e) {}
+          else why = (r && r.message) || 'ตรวจสอบบัญชี LINE ไม่ผ่าน';
+        } catch (e) { why = 'ติดต่อเซิร์ฟเวอร์ไม่ได้ขณะเชื่อม LINE'; }
       }
       if (!S.sid) {   // ใช้เซสชันเดิม (อายุ 12 ชม.) ถ้าเคยเชื่อมแล้ว
         try { const o = JSON.parse(sessionStorage.getItem('physio_sid') || 'null'); if (o && o.sid) { S.sid = o.sid; S.lineName = o.name; S.linePic = o.picture; } } catch (e) {}
       }
+      S.lineWhy = why;
       showLineUser();
       if (S.sid) refreshMineCount();
     }
@@ -336,7 +376,7 @@
           el.querySelector('button').onclick = () => { try { liff.login({ redirectUri: location.href.split('#')[0] }); } catch (e) {} };
           el.hidden = false; return;
         }
-        el.textContent = S.inLine ? 'ยังเชื่อมต่อ LINE ไม่สำเร็จ ลองปิดแล้วเปิดใหม่จากเมนูใน LINE OA' : 'เปิดจากเบราว์เซอร์ · ไม่ได้เชื่อมต่อ LINE';
+        el.textContent = S.inLine ? 'ยังเชื่อมต่อ LINE ไม่สำเร็จ' + (S.lineWhy ? ': ' + S.lineWhy : '') : 'เปิดจากเบราว์เซอร์ · ไม่ได้เชื่อมต่อ LINE';
       }
       el.hidden = false;
     }
@@ -476,7 +516,6 @@
         html += '<button type="button" class="dcard' + (v === S.date ? ' on' : '') + '" data-v="' + v + '"><span class="r"></span><span class="b">' +
           '<span class="h"><b>วัน' + DAYS_LONG[d.getDay()] + ' ' + d.getDate() + ' ' + MONTHS_FULL[d.getMonth()] + '</b>' + (i === 0 ? '<span class="td">(วันนี้)</span>' : '') +
           (mine ? '<span class="mine">วันกีฬาของคุณ</span>' : '') + '</span>' + body +
-          (staff ? '<span class="st" style="display:block">บุคลากรจองได้ทุกวัน ไม่จำกัดจำนวน</span>' : '') +
           '</span></button>';
       }
       $('days').innerHTML = html;
@@ -608,6 +647,8 @@
     }
 
     document.addEventListener('click', e => { if (!e.target.closest('#searchBox')) { $('nameList').hidden = true; $('nameFound').hidden = true; } });
+    document.addEventListener('focusin', e => { if (e.target.matches('input, textarea')) document.body.classList.add('typing'); });
+    document.addEventListener('focusout', e => { if (e.target.matches('input, textarea')) setTimeout(() => { if (!document.activeElement || !document.activeElement.matches('input, textarea')) document.body.classList.remove('typing'); }, 80); });
     main();
   </script>
 </body>

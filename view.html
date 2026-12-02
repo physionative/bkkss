@@ -103,12 +103,37 @@
     // ===== ตั้งค่า: วาง URL ของ Apps Script (Deploy > Web app) ที่ลงท้ายด้วย /exec =====
     const API_URL = 'https://script.google.com/macros/s/AKfycby8LyybZqdxu-KUguf4d-2ttTyriy6yl6DvQ-8MUJJIhw-Ti9eRckLsJJrRCQLI1O8L/exec';
     // เรียกฟังก์ชันใน Code.gs ผ่าน doPost (ส่งเป็น text/plain เพื่อไม่ให้เบราว์เซอร์บล็อกข้ามโดเมน)
+    // ถ้าติดต่อไม่ได้ จะแสดงสาเหตุที่แถบสีแดงด้านบนของหน้า
     async function api(action, ...args) {
-      const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, args }) });
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      const j = await r.json();
-      if (!j.ok) throw new Error(j.error || 'error');
+      if (!/^https:\/\/script\.google\.com\/(a\/macros\/[^/]+|macros)\/s\/[\w-]+\/exec$/.test(API_URL.trim())) {
+        apiFail('ยังไม่ได้ใส่ API_URL หรือรูปแบบไม่ถูกต้อง', 'ต้องเป็น URL ของ Web app ที่ขึ้นต้นด้วย https://script.google.com/macros/s/ และลงท้ายด้วย /exec (ไม่ใช่ /dev และไม่ใช่ลิงก์หน้าแก้โค้ด)');
+        throw new Error('API_URL');
+      }
+      let r, text;
+      try {
+        r = await fetch(API_URL.trim(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, args }) });
+        text = await r.text();
+      } catch (e) {
+        apiFail('ติดต่อ Apps Script ไม่ได้', 'ตรวจใน Deploy > Manage deployments ว่า Execute as = Me และ Who has access = Anyone แล้วกด Deploy เป็น New version (ถ้าเป็นบัญชีองค์กรที่เลือก Anyone ไม่ได้ ต้อง Deploy จาก Gmail ส่วนตัว)');
+        throw e;
+      }
+      let j;
+      try { j = JSON.parse(text); }
+      catch (e) {
+        apiFail('Apps Script ตอบกลับมาไม่ใช่ข้อมูลของระบบ', /doPost/i.test(text) ? 'ยังไม่มีฟังก์ชัน doPost: วาง Code.gs ชุดใหม่แล้ว Deploy เป็น New version' : 'วาง Code.gs ชุดใหม่ แล้วกด Run ฟังก์ชันใดก็ได้ 1 ครั้งเพื่ออนุญาตสิทธิ์ จากนั้น Deploy เป็น New version');
+        throw e;
+      }
+      if (!j.ok) { apiFail('Apps Script แจ้งข้อผิดพลาด', j.error || ''); throw new Error(j.error || 'error'); }
       return j.data;
+    }
+    function apiFail(title, how) {
+      let el = document.getElementById('apiErr');
+      if (!el) {
+        el = document.createElement('div'); el.id = 'apiErr';
+        el.style.cssText = 'background:#fdecec;color:#8b1e1e;border-bottom:1px solid #f0c3c3;padding:12px 16px;font-size:14px;line-height:1.5';
+        document.body.insertBefore(el, document.body.firstChild);
+      }
+      el.innerHTML = '<b>' + title + '</b><br>' + how;
     }
     const DAYS_FULL = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
     const MONTHS_FULL = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
