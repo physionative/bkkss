@@ -155,14 +155,98 @@
     .empty-box { text-align: center; color: var(--muted); padding: 40px 16px; background: #fff; border: 1px solid var(--line); border-radius: var(--r); }
     .empty-box b { display: block; color: var(--ink); font-size: 17px; margin-bottom: 4px; }
     .foot { text-align: center; font-size: 13px; color: #737d77; margin-top: 16px; }
+
+    /* =====================================================================
+       ขนาดมาตรฐาน (มือถือ)
+       หัวข้อหน้า 18 · หัวข้อการ์ด 17 · เนื้อหา/ช่องกรอก 16 · ป้ายกำกับ 15
+       ข้อความรอง 14 · คำอธิบายเล็ก 13 · ปุ่ม/ช่องกรอกสูง 44–48 · ระยะห่างหลัก 16
+       ===================================================================== */
+    /* ---------- หัว (แบบ C) ---------- */
+    .top { padding: 10px 16px 12px; border-bottom: 3px solid var(--gold); }
+    .hrow { display: flex; align-items: center; gap: 10px; }
+    .hrow .tt { flex: 1; min-width: 0; }
+    .top small { font-size: 12.5px; opacity: .8; line-height: 1.35; }
+    .top h1 { margin: 0; font-size: 18px; line-height: 1.35; }
+    .lineu { flex: none; display: inline-flex; align-items: center; gap: 6px; margin: 0; max-width: 44%; height: 30px; padding: 0 10px 0 3px; border: 0; border-radius: 15px; background: rgba(255,255,255,.14); color: #fff; font: inherit; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: default; }
+    .lineu img, .lineu i { width: 24px; height: 24px; }
+    .lineu.no { padding-left: 10px; background: rgba(0,0,0,.22); cursor: pointer; }
+    .lineu .dot { width: 8px; height: 8px; border-radius: 50%; background: #f2c94c; flex: none; }
+    .tabs { display: flex; gap: 0; padding: 3px; margin-top: 10px; border-radius: 12px; background: rgba(0,0,0,.22); border: 1px solid rgba(255,255,255,.18); }
+    .tabs button { flex: 1; height: 38px; margin: 0; border: 0; border-radius: 9px; background: transparent; color: rgba(255,255,255,.85); font-size: 15px; font-weight: 600; }
+    .tabs button.on { background: #fff; color: var(--green); box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+    .tabs .cnt { min-width: 20px; padding: 0 6px; margin-left: 6px; border-radius: 10px; font-size: 12.5px; line-height: 20px; }
+
+    /* ---------- เนื้อหา ---------- */
+    .wrap { padding: 12px 12px 20px; }
+    .step { padding: 16px; margin-bottom: 10px; border-radius: 14px; }
+    .step h2 { margin: 0 0 12px; font-size: 17px; font-weight: 700; gap: 10px; }
+    .step h2 .n { width: 24px; height: 24px; font-size: 13px; border-width: 1.5px; }
+    .step h2 .opt { font-size: 13px; }
+    .seg { border-radius: 10px; }
+    .seg button { height: 44px; font-size: 15px; }
+    .field { margin-top: 14px; }
+    .label { font-size: 15px; margin-bottom: 6px; }
+    .input, textarea { font-size: 16px; }   /* 16px: กันมือถือซูมตอนพิมพ์ */
+    .found { margin: 10px 0 6px; font-size: 13px; }
+    .list li { min-height: 52px; }
+    .list li .nm { font-size: 16px; }
+    .list li .ex { font-size: 13px; }
+    .picked { margin-top: 14px; }
+    .picked b { font-size: 16px; } .picked span { font-size: 13px; }
+    .picked button { height: 36px; font-size: 14px; }
+
+    /* วันที่ */
+    .dlist { gap: 8px; }
+    .dcard { padding: 12px 14px; gap: 12px; border-radius: 12px; }
+    .dcard .r { margin-top: 2px; }
+    .dcard .h b { font-size: 16px; }
+    .dcard .h .td { font-size: 14px; }
+    .dcard .sp { margin-top: 6px; font-size: 14px; line-height: 1.5; color: #3b453f; }
+    .dcard .sp .lb { font-size: 12.5px; padding: 1px 8px; margin-bottom: 3px; }
+    .dcard .xq { margin-top: 6px; }
+    .dcard .mine { font-size: 12px; }
+
+    /* ช่วงเวลา */
+    .slots { gap: 8px; }
+    .slot { padding: 12px 14px; border-radius: 12px; }
+    .slot .t { font-size: 16px; }
+    .slot .w { font-size: 13px; }
+    .slot .c { font-size: 13px; }
+    .slot .c b { font-size: 14px; }
+    .slot .rsmsg { font-size: 13px; }
+    .msg { font-size: 14px; }
+
+    /* แถบยืนยัน */
+    .bar { padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); }
+    .bar .sum { font-size: 13px; }
+    .bar .sum b { font-size: 15px; }
+    .btn { height: 46px; font-size: 16px; padding: 0 20px; }
+
+    /* จองสำเร็จ / คิวของฉัน */
+    .done { padding: 24px 18px 18px; border-radius: 14px; }
+    .done h2 { font-size: 20px; }
+    .done .sub { font-size: 14px; }
+    .qbig { font-size: 18px; }
+    .rsnote { font-size: 14px; }
+    .ticket div { font-size: 15px; padding: 8px 2px; }
+    .q { padding: 14px; border-radius: 14px; }
+    .q .d b { font-size: 24px; } .q .d small { font-size: 12px; }
+    .q .x b { font-size: 16px; } .q .x .nm { font-size: 14px; }
+    .tag { font-size: 12px; }
+    .q .cx { height: 36px; font-size: 14px; }
+    .empty-box { border-radius: 14px; }
+    .empty-box b { font-size: 16px; }
+    .foot { font-size: 12.5px; }
+    .toast { font-size: 14px; }
   </style>
 </head>
 <body>
   <header class="top">
     <div class="top-in">
-      <small>ศูนย์ฝึกกีฬาเยาวชนกรุงเทพมหานคร</small>
-      <h1>จองคิวกายภาพบำบัด</h1>
-      <div class="lineu no" id="lineUser" hidden></div>
+      <div class="hrow">
+        <div class="tt"><small>ศูนย์ฝึกกีฬาเยาวชนกรุงเทพมหานคร</small><h1>จองคิวกายภาพบำบัด</h1></div>
+        <button type="button" class="lineu no" id="lineUser" hidden></button>
+      </div>
       <nav class="tabs" role="tablist">
         <button type="button" id="tabBook" class="on" role="tab" onclick="showTab('book')">จองคิว</button>
         <button type="button" id="tabMine" role="tab" onclick="showTab('mine')">คิวของฉัน<span class="cnt" id="mineCnt" hidden></span></button>
@@ -366,17 +450,19 @@
     }
     function showLineUser() {
       const el = $('lineUser');
+      el.onclick = null;
       if (S.sid) {
         el.className = 'lineu';
-        el.innerHTML = (S.linePic ? '<img src="' + esc(S.linePic) + '" alt="">' : '<i></i>') + 'เชื่อมต่อ LINE: ' + esc(S.lineName || 'แล้ว');
+        el.title = 'เชื่อมต่อ LINE แล้ว';
+        el.innerHTML = (S.linePic ? '<img src="' + esc(S.linePic) + '" alt="">' : '<i></i>') + esc(S.lineName || 'LINE');
+      } else if (!S.inLine && S.liffReady) {
+        el.className = 'lineu no';
+        el.textContent = 'เข้าสู่ระบบ LINE';
+        el.onclick = () => { try { liff.login({ redirectUri: location.href.split('#')[0] }); } catch (e) {} };
       } else {
         el.className = 'lineu no';
-        if (!S.inLine && S.liffReady) {
-          el.innerHTML = '<button type="button" style="all:unset;cursor:pointer">เปิดจากเบราว์เซอร์ · <u>เข้าสู่ระบบด้วย LINE</u></button>';
-          el.querySelector('button').onclick = () => { try { liff.login({ redirectUri: location.href.split('#')[0] }); } catch (e) {} };
-          el.hidden = false; return;
-        }
-        el.textContent = S.inLine ? 'ยังเชื่อมต่อ LINE ไม่สำเร็จ' + (S.lineWhy ? ': ' + S.lineWhy : '') : 'เปิดจากเบราว์เซอร์ · ไม่ได้เชื่อมต่อ LINE';
+        el.innerHTML = '<span class="dot"></span>ยังไม่เชื่อม LINE';
+        el.onclick = () => toast(S.inLine ? 'เชื่อมต่อ LINE ไม่สำเร็จ' + (S.lineWhy ? ': ' + S.lineWhy : '') : 'เปิดผ่าน LINE OA เพื่อเชื่อมบัญชี LINE', true);
       }
       el.hidden = false;
     }
