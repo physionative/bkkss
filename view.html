@@ -132,6 +132,13 @@
     .slot.pt .bar6 i.on { background: #fff; }
     .slot.pt li { padding: 11px 14px; }
     .slot.pt li .no { width: 26px; text-align: left; }
+
+    /* ---------- แถว: เลขคิวชิดชื่อ · กีฬาแสดงเต็ม ---------- */
+    .slot.pt li { gap: 4px; }
+    .slot.pt li .no { width: auto; min-width: 14px; text-align: left; }
+    .slot.pt li.rs .no { min-width: 20px; }
+    .slot li .nm { white-space: normal; overflow: visible; text-overflow: clip; }
+    .slot li .ex { flex: none; max-width: none; overflow: visible; text-overflow: clip; }
   </style>
 </head>
 <body>
@@ -232,8 +239,8 @@
         .catch(() => { if (my !== req) return; $('list').innerHTML = '<div class="empty"><b>โหลดข้อมูลไม่สำเร็จ</b>กรุณาตรวจสอบอินเทอร์เน็ตแล้วกดรีเฟรช</div>'; });
     }
 
-    // ชุดสีประจำนักกายภาพ ชุด A ทะเลลึก: [สีหลัก, สีพื้นอ่อน]
-    const PT_COLORS = [['#1f4e79', '#e8eef5'], ['#0f6e6e', '#e6f2f2'], ['#3d5a99', '#ebeff7'], ['#5a4b8c', '#efecf6'], ['#2b6f8f', '#e7f1f6'], ['#46607a', '#edf0f4']];
+    // ชุดสีประจำนักกายภาพ โทนดำ–เทา: [สีหลัก, สีพื้นอ่อน]
+    const PT_COLORS = [['#16181b', '#eeeff0'], ['#3a3f44', '#f0f1f2'], ['#5a6066', '#f2f3f4'], ['#24282c', '#eeeff0'], ['#4a5056', '#f1f2f3'], ['#6e747a', '#f3f4f5']];
     // ชื่อเดิมได้สีเดิมทุกวัน · ถ้าวันนั้นมีคนได้สีซ้ำ จะเลื่อนไปสีถัดไปที่ยังว่าง
     function colorsFor(names) {
       const used = {}, out = {};
@@ -280,7 +287,7 @@
             '<span class="ex">' + esc(label(x)) + '</span></li>';
           const who = g.who || 'ไม่ระบุนักกายภาพ';
           const times = [...new Set(g.list.map(x => String(x.time || '').replace(/\s*-\s*/, '–')).filter(Boolean))].sort().join(', ');
-          return '<section class="slot pt" style="--c:' + col[0] + ';--cs:' + col[1] + '"><div class="slot-h"><span class="av">' + esc(who.replace(/^(กภ\.?|นักกายภาพ)\s*/, '').charAt(0)) + '</span><div class="whob"><b>' + esc(who) + '</b>' + (times ? '<span class="tms">' + esc(times) + ' น.</span>' : '') +
+          return '<section class="slot pt" style="--c:' + col[0] + ';--cs:' + col[1] + '"><div class="slot-h"><span class="av">' + esc(who.replace(/^(กภ\.?|นักกายภาพ)\s*/, '').charAt(0)) + '</span><div class="whob"><b>' + esc(who) + '</b>' + (times ? '<span class="tms">' + esc(times) + (times.indexOf(',') === -1 ? ' น.' : '') + '</span>' : '') +
               '</div><div class="cnts"><span>นักเรียน ' + reg.length + '/' + R.total + (rs.length ? ' · สำรอง ' + rs.length : '') + (sf.length ? ' · บุคลากร ' + sf.length : '') + '</span>' +
               '<div class="bar6">' + Array.from({ length: R.total }, (_, i) => '<i' + (i < reg.length ? ' class="on"' : '') + '></i>').join('') + '</div></div></div>' +
             (reg.length ? '<ol>' + reg.map(row).join('') + '</ol>' : '') +
