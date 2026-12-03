@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    :root { --green: #0a5833; --green-soft: #e9f2ec; --ink: #1f2a24; --muted: #5c6660; --line: #e3e8e5; --bg: #f3f5f4; --gold: #f2c94c; }
+    :root { --green: #396000; --green-soft: #eef3e2; --ink: #22261c; --muted: #5f6355; --line: #e4e2d6; --bg: #f5f4ee; --gold: #dab716; }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Sarabun', system-ui, sans-serif; font-size: 16px; line-height: 1.5; -webkit-text-size-adjust: 100%; }
     button { font: inherit; color: inherit; cursor: pointer; }
@@ -20,7 +20,7 @@
 
     /* ---------- เลือกวัน ---------- */
     .datebar { display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 8px; }
-    .datebar .nav { flex: none; width: 42px; height: 42px; border: 1px solid #cfd6d2; border-radius: 10px; background: #fff; display: flex; align-items: center; justify-content: center; }
+    .datebar .nav { flex: none; width: 42px; height: 42px; border: 1px solid #d3d0c0; border-radius: 10px; background: #fff; display: flex; align-items: center; justify-content: center; }
     .datebar .mid { position: relative; flex: 1; text-align: center; line-height: 1.25; }
     .datebar .mid b { display: block; font-size: 17px; }
     .datebar .mid span { font-size: 13.5px; color: var(--muted); }
@@ -29,8 +29,8 @@
     .today { border: 0; background: none; color: var(--green); font-weight: 600; font-size: 14px; padding: 6px 2px; }
 
     /* ---------- แห่ง ---------- */
-    .seg { display: flex; margin-top: 12px; border: 1px solid #cfd6d2; border-radius: 10px; overflow: hidden; background: #fff; }
-    .seg button { flex: 1; border: 0; border-right: 1px solid #cfd6d2; background: #fff; padding: 10px 4px; font-weight: 600; color: var(--muted); line-height: 1.2; }
+    .seg { display: flex; margin-top: 12px; border: 1px solid #d3d0c0; border-radius: 10px; overflow: hidden; background: #fff; }
+    .seg button { flex: 1; border: 0; border-right: 1px solid #d3d0c0; background: #fff; padding: 10px 4px; font-weight: 600; color: var(--muted); line-height: 1.2; }
     .seg button:last-child { border-right: 0; }
     .seg button small { display: block; font-weight: 400; font-size: 12.5px; }
     .seg button.on { background: var(--green); color: #fff; }
@@ -40,35 +40,35 @@
 
     /* ---------- รายการ ---------- */
     .slot { background: #fff; border: 1px solid var(--line); border-radius: 12px; margin-bottom: 10px; overflow: hidden; }
-    .slot-h { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 16px; background: #fafbfa; border-bottom: 1px solid var(--line); }
+    .slot-h { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 16px; background: #fbfaf6; border-bottom: 1px solid var(--line); }
     .slot-h b { font-size: 16.5px; }
     .slot-h span { font-size: 13.5px; color: var(--muted); }
     .slot ol { list-style: none; margin: 0; padding: 0; }
-    .slot li { display: flex; align-items: baseline; gap: 12px; padding: 10px 16px; border-bottom: 1px solid #eef1ef; }
+    .slot li { display: flex; align-items: baseline; gap: 12px; padding: 10px 16px; border-bottom: 1px solid #efede4; }
     .slot li:last-child { border-bottom: 0; }
     .slot li .no { flex: none; width: 22px; text-align: right; color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
     .slot li .nm { flex: 1; min-width: 0; font-weight: 600; }
     .slot li .ex { font-size: 13.5px; color: var(--muted); text-align: right; white-space: nowrap; }
-    .slot li .st { color: #1d4e89; }
+    .slot li .st { color: #6b5a00; }
     .slot.past { opacity: .6; }
-    .rule { font-size: 13.5px; color: #3b453f; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; margin-bottom: 10px; }
+    .rule { font-size: 13.5px; color: #3d4135; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; margin-bottom: 10px; }
     .rule b { color: var(--ink); }
     .slot-h small { display: block; font-size: 13px; color: var(--muted); font-weight: 400; }
     .slot li .tm { flex: none; width: 92px; font-size: 13.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
     .slot li .nm small { display: block; font-weight: 400; font-size: 13px; color: var(--muted); }
     .pill { display: inline-block; font-size: 12px; font-weight: 600; padding: 0 7px; border-radius: 6px; margin-left: 6px; vertical-align: 1px; }
-    .pill.x { background: #eef0ef; color: #4a524d; }
-    .sf-h { padding: 8px 16px; font-size: 13px; font-weight: 600; color: #1d4e89; background: #eef4fb; border-top: 1px solid #cfdcec; border-bottom: 1px solid #cfdcec; }
-    .slot li.sf .no { color: #1d4e89; }
-    .rs-h { padding: 8px 16px; font-size: 13px; color: #6b4a00; background: #fdf8e6; border-top: 1px solid #ead9a0; border-bottom: 1px solid #ead9a0; }
-    .slot li.rs .no { color: #8a5a00; }
+    .pill.x { background: #efede4; color: #4b4f42; }
+    .sf-h { padding: 8px 16px; font-size: 13px; font-weight: 600; color: #6b5a00; background: #f7efcf; border-top: 1px solid #ecdc9c; border-bottom: 1px solid #ecdc9c; }
+    .slot li.sf .no { color: #6b5a00; }
+    .rs-h { padding: 8px 16px; font-size: 13px; color: #b23c0a; background: #fff1e6; border-top: 1px solid #ffcfb0; border-bottom: 1px solid #ffcfb0; }
+    .slot li.rs .no { color: #c2410c; }
     .bar6 { display: flex; gap: 3px; margin-top: 4px; }
-    .bar6 i { width: 14px; height: 5px; border-radius: 2px; background: #dfe5e1; }
+    .bar6 i { width: 14px; height: 5px; border-radius: 2px; background: #e6e3d4; }
     .bar6 i.on { background: var(--green); }
     @media (max-width: 380px) { .slot li .tm { width: 78px; font-size: 12.5px; } }
     .empty { text-align: center; color: var(--muted); padding: 44px 16px; background: #fff; border: 1px solid var(--line); border-radius: 12px; }
     .empty b { display: block; color: var(--ink); font-size: 16.5px; margin-bottom: 2px; }
-    .foot { text-align: center; font-size: 13px; color: #7a847e; margin-top: 16px; }
+    .foot { text-align: center; font-size: 13px; color: #7c7f70; margin-top: 16px; }
     .foot button { border: 0; background: none; color: var(--green); font-weight: 600; font-size: 13px; padding: 0 4px; }
 
     /* ขนาดมาตรฐาน: หัวข้อหน้า 18 · หัวการ์ด 16 · เนื้อหา 15–16 · รอง 13–14 */
@@ -80,8 +80,8 @@
     .datebar .nav { width: 44px; height: 44px; }
     .datebar .mid b { font-size: 16px; }
     .datebar .mid span { font-size: 13px; }
-    .seg { margin-top: 10px; padding: 3px; gap: 0; border-radius: 12px; background: #e6eae8; border: 1px solid #d9dfdb; }
-    .seg button { height: 46px; padding: 0 4px; border: 0; border-radius: 9px; background: transparent; font-size: 15px; color: #4a524d; line-height: 1.2; }
+    .seg { margin-top: 10px; padding: 3px; gap: 0; border-radius: 12px; background: #ebe9df; border: 1px solid #dcd9c9; }
+    .seg button { height: 46px; padding: 0 4px; border: 0; border-radius: 9px; background: transparent; font-size: 15px; color: #4b4f42; line-height: 1.2; }
     .seg button small { font-size: 12px; }
     .seg button.on { background: #fff; color: var(--green); box-shadow: 0 1px 3px rgba(0,0,0,.15); }
     .meta { margin: 14px 2px 8px; font-size: 13px; }
@@ -101,17 +101,17 @@
     .foot { font-size: 12.5px; }
 
     /* ---------- การ์ดนักกายภาพ: สีประจำตัว ---------- */
-    .slot.pt { border-color: color-mix(in srgb, var(--c) 22%, #e3e8e5); }
-    .slot.pt .slot-h { align-items: center; gap: 10px; background: var(--cs); border-bottom: 1px solid color-mix(in srgb, var(--c) 18%, #e3e8e5); }
+    .slot.pt { border-color: color-mix(in srgb, var(--c) 22%, #e4e2d6); }
+    .slot.pt .slot-h { align-items: center; gap: 10px; background: var(--cs); border-bottom: 1px solid color-mix(in srgb, var(--c) 18%, #e4e2d6); }
     .slot.pt .slot-h .whob { flex: 1; min-width: 0; }
     .slot.pt .slot-h b { color: var(--c); }
-    .slot.pt .slot-h .cnts { flex: none; color: color-mix(in srgb, var(--c) 70%, #4a524d); text-align: right; }
+    .slot.pt .slot-h .cnts { flex: none; color: color-mix(in srgb, var(--c) 70%, #4b4f42); text-align: right; }
     .slot.pt .av { flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--c); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; }
     .slot.pt .bar6 i { background: color-mix(in srgb, var(--c) 18%, #fff); }
     .slot.pt .bar6 i.on { background: var(--c); }
     .slot.pt li .no { color: var(--c); font-weight: 700; }
-    .slot.pt li.rs .no { color: #8a5a00; }
-    .slot.pt li.sf .no { color: #1d4e89; }
+    .slot.pt li.rs .no { color: #c2410c; }
+    .slot.pt li.sf .no { color: #6b5a00; }
     .slot li { align-items: center; }
     .slot li .nm { flex: 1; min-width: 0; }
     .slot li .ex { flex: 0 1 auto; max-width: 30%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right; }
@@ -120,7 +120,7 @@
     .slot.pt li .pill { margin-left: 5px; padding: 0 6px; font-size: 11.5px; }
 
     /* ---------- แบบ 3: หัวการ์ดสีเข้มตามนักกายภาพ ---------- */
-    .slot.pt { border-color: color-mix(in srgb, var(--c) 25%, #e3e8e5); }
+    .slot.pt { border-color: color-mix(in srgb, var(--c) 25%, #e4e2d6); }
     .slot.pt .slot-h { background: var(--c); border-bottom: 0; padding: 12px 14px; }
     .slot.pt .slot-h b { color: #fff; font-size: 16px; display: block; line-height: 1.3; }
     .slot.pt .slot-h .tms { display: block; margin-top: 1px; font-size: 13px; color: rgba(255,255,255,.82); }
@@ -139,6 +139,19 @@
     .slot.pt li.rs .no { min-width: 20px; }
     .slot li .nm { white-space: normal; overflow: visible; text-overflow: clip; }
     .slot li .ex { flex: none; max-width: none; overflow: visible; text-overflow: clip; }
+  
+    /* การ์ดนักกายภาพ: สีพื้น (--c) · สีตัวอักษรบนหัว (--fg) · สีเลขคิว (--cn) */
+    .slot.pt { border-color: color-mix(in srgb, var(--c) 30%, #e4e2d6); }
+    .slot.pt .slot-h b { color: var(--fg); }
+    .slot.pt .slot-h .tms, .slot.pt .cnts span { color: color-mix(in srgb, var(--fg) 82%, transparent); }
+    .slot.pt .av { background: color-mix(in srgb, var(--fg) 20%, transparent); color: var(--fg); }
+    .slot.pt .bar6 i { background: color-mix(in srgb, var(--fg) 28%, transparent); }
+    .slot.pt .bar6 i.on { background: var(--fg); }
+    .slot.pt li .no { color: var(--cn); }
+
+    /* แถบ 3 สีใต้หัวเว็บ: มัสตาร์ด · ส้ม · แดงส้ม */
+    .top { position: relative; border-bottom: 0 !important; padding-bottom: 16px !important; }
+    .top::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: linear-gradient(90deg, #dab716 0 62%, #ff671a 62% 86%, #fa3518 86% 100%); }
   </style>
 </head>
 <body>
@@ -199,7 +212,7 @@
       let el = document.getElementById('apiErr');
       if (!el) {
         el = document.createElement('div'); el.id = 'apiErr';
-        el.style.cssText = 'background:#fdecec;color:#8b1e1e;border-bottom:1px solid #f0c3c3;padding:12px 16px;font-size:14px;line-height:1.5';
+        el.style.cssText = 'background:#fff0ec;color:#b4260f;border-bottom:1px solid #f9c4b8;padding:12px 16px;font-size:14px;line-height:1.5';
         document.body.insertBefore(el, document.body.firstChild);
       }
       el.innerHTML = '<b>' + title + '</b><br>' + how;
@@ -239,8 +252,8 @@
         .catch(() => { if (my !== req) return; $('list').innerHTML = '<div class="empty"><b>โหลดข้อมูลไม่สำเร็จ</b>กรุณาตรวจสอบอินเทอร์เน็ตแล้วกดรีเฟรช</div>'; });
     }
 
-    // ชุดสีประจำนักกายภาพ โทนดำ–เทา: [สีหลัก, สีพื้นอ่อน]
-    const PT_COLORS = [['#16181b', '#eeeff0'], ['#3a3f44', '#f0f1f2'], ['#5a6066', '#f2f3f4'], ['#24282c', '#eeeff0'], ['#4a5056', '#f1f2f3'], ['#6e747a', '#f3f4f5']];
+    // ชุดสีประจำนักกายภาพ: [สีพื้นหัวการ์ด, สีพื้นอ่อน, สีตัวอักษรบนหัว, สีเลขคิว] จากโทน เขียวมะกอก·มัสตาร์ด·ส้ม·แดงส้ม
+    const PT_COLORS = [['#396000', '#eef3e2', '#ffffff', '#396000'], ['#dab716', '#fbf3cf', '#2a2400', '#8a6f00'], ['#c2410c', '#fff0e6', '#ffffff', '#c2410c'], ['#d42c12', '#fdece8', '#ffffff', '#d42c12'], ['#2a4700', '#eaf0dc', '#ffffff', '#2a4700'], ['#7d6400', '#f8f0d0', '#ffffff', '#7d6400']];
     // ชื่อเดิมได้สีเดิมทุกวัน · ถ้าวันนั้นมีคนได้สีซ้ำ จะเลื่อนไปสีถัดไปที่ยังว่าง
     function colorsFor(names) {
       const used = {}, out = {};
@@ -287,7 +300,7 @@
             '<span class="ex">' + esc(label(x)) + '</span></li>';
           const who = g.who || 'ไม่ระบุนักกายภาพ';
           const times = [...new Set(g.list.map(x => String(x.time || '').replace(/\s*-\s*/, '–')).filter(Boolean))].sort().join(', ');
-          return '<section class="slot pt" style="--c:' + col[0] + ';--cs:' + col[1] + '"><div class="slot-h"><span class="av">' + esc(who.replace(/^(กภ\.?|นักกายภาพ)\s*/, '').charAt(0)) + '</span><div class="whob"><b>' + esc(who) + '</b>' + (times ? '<span class="tms">' + esc(times) + (times.indexOf(',') === -1 ? ' น.' : '') + '</span>' : '') +
+          return '<section class="slot pt" style="--c:' + col[0] + ';--cs:' + col[1] + ';--fg:' + col[2] + ';--cn:' + col[3] + '"><div class="slot-h"><span class="av">' + esc(who.replace(/^(กภ\.?|นักกายภาพ)\s*/, '').charAt(0)) + '</span><div class="whob"><b>' + esc(who) + '</b>' + (times ? '<span class="tms">' + esc(times) + (times.indexOf(',') === -1 ? ' น.' : '') + '</span>' : '') +
               '</div><div class="cnts"><span>นักเรียน ' + reg.length + '/' + R.total + (rs.length ? ' · สำรอง ' + rs.length : '') + (sf.length ? ' · บุคลากร ' + sf.length : '') + '</span>' +
               '<div class="bar6">' + Array.from({ length: R.total }, (_, i) => '<i' + (i < reg.length ? ' class="on"' : '') + '></i>').join('') + '</div></div></div>' +
             (reg.length ? '<ol>' + reg.map(row).join('') + '</ol>' : '') +

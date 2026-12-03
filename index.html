@@ -10,9 +10,9 @@
   <style>
     /* ขนาดมาตรฐาน: เนื้อหา 16px · หัวข้อ 18px · คำอธิบาย 14px · ช่องกรอก/ปุ่มสูง 48px */
     :root {
-      --green: #0a5833; --green-2: #084829; --green-soft: #e9f2ec; --green-line: #b9d3c2;
-      --ink: #1f2a24; --muted: #5c6660; --line: #dfe4e1; --field: #c9d1cc; --bg: #f2f4f3; --card: #fff;
-      --red: #a12d2d; --gold: #f2c94c; --amber: #8a5a00; --amber-bg: #fdf6e3; --amber-line: #e8d49a;
+      --green: #396000; --green-2: #2b4800; --green-soft: #eef3e2; --green-line: #c6d6a8;
+      --ink: #22261c; --muted: #5f6355; --line: #e4e2d6; --field: #d3d0c0; --bg: #f5f4ee; --card: #fff;
+      --red: #d92d12; --gold: #dab716; --amber: #c2410c; --amber-bg: #fff1e6; --amber-line: #ffcfb0;
       --r: 12px;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -32,7 +32,7 @@
     .tabs { display: flex; }
     .tabs button { flex: 1; border: 0; background: transparent; color: rgba(255,255,255,.75); height: 48px; font-weight: 600; font-size: 16px; border-bottom: 3px solid transparent; margin-bottom: -3px; }
     .tabs button.on { color: #fff; border-bottom-color: #fff; }
-    .tabs .cnt { display: inline-block; min-width: 22px; padding: 0 6px; margin-left: 6px; border-radius: 11px; background: var(--gold); color: #3b2c00; font-size: 13px; line-height: 22px; }
+    .tabs .cnt { display: inline-block; min-width: 22px; padding: 0 6px; margin-left: 6px; border-radius: 11px; background: var(--gold); color: #2f2600; font-size: 13px; line-height: 22px; }
 
     .wrap { max-width: 560px; margin: 0 auto; padding: 16px 16px 24px; }
 
@@ -56,18 +56,18 @@
     .label .req { color: var(--red); }
     .input, textarea { width: 100%; height: 48px; border: 1.5px solid var(--field); border-radius: 10px; padding: 0 14px; font-size: 16px; background: #fff; outline: none; }
     textarea { height: auto; min-height: 88px; padding: 12px 14px; resize: vertical; }
-    .input:focus, textarea:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(10,88,51,.14); }
-    .input::placeholder, textarea::placeholder { color: #8a948e; }
+    .input:focus, textarea:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(57,96,0,.16); }
+    .input::placeholder, textarea::placeholder { color: #8c8f80; }
     .help { margin: 6px 0 0; font-size: 14px; color: var(--muted); }
     .step.need .help { color: var(--red); }
     .found { margin: 12px 0 6px; font-size: 14px; color: var(--muted); }
     .list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-height: 360px; overflow-y: auto; }
     .list li { min-height: 56px; padding: 10px 14px; border: 1.5px solid var(--field); border-radius: 10px; background: #fff; display: flex; align-items: center; gap: 12px; cursor: pointer; }
-    .list li:active, .list li:hover { border-color: var(--green); background: #f7fbf8; }
+    .list li:active, .list li:hover { border-color: var(--green); background: #f7faf0; }
     .list li .nm { flex: 1; min-width: 0; font-size: 16px; font-weight: 600; }
-    .list li .nm mark { background: #fbe9a6; color: inherit; border-radius: 3px; padding: 0 1px; }
+    .list li .nm mark { background: #f6e7a3; color: inherit; border-radius: 3px; padding: 0 1px; }
     .list li .ex { flex: none; max-width: 45%; font-size: 14px; color: var(--muted); text-align: right; }
-    .list li .go { flex: none; color: #9aa59f; }
+    .list li .go { flex: none; color: #a09d8b; }
     .list .empty { cursor: default; justify-content: center; color: var(--muted); border-style: dashed; }
     .picked { display: flex; align-items: center; gap: 12px; margin-top: 16px; padding: 12px 14px; border-radius: 10px; background: var(--green-soft); border: 1px solid var(--green-line); }
     .picked b { display: block; font-weight: 700; } .picked span { font-size: 14px; color: var(--muted); }
@@ -76,35 +76,35 @@
     /* ---------- วันที่ (3 วัน) ---------- */
     .dlist { display: grid; gap: 10px; }
     .dcard { display: flex; gap: 12px; align-items: flex-start; width: 100%; text-align: left; border: 1.5px solid var(--field); background: #fff; border-radius: 10px; padding: 14px; }
-    .dcard .r { flex: none; margin-top: 3px; width: 20px; height: 20px; border-radius: 50%; border: 2px solid #9aa59f; }
+    .dcard .r { flex: none; margin-top: 3px; width: 20px; height: 20px; border-radius: 50%; border: 2px solid #a09d8b; }
     .dcard .b { flex: 1; min-width: 0; }
     .dcard .h { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
     .dcard .h b { font-size: 17px; }
     .dcard .h .td { font-size: 15px; font-weight: 600; color: var(--green); }
     .dcard .sp { margin-top: 6px; font-size: 15px; color: var(--ink); }
-    .dcard .sp .lb { display: table; margin: 0 0 4px; font-size: 13px; font-weight: 700; color: #6b4a00; background: #fdf1c4; padding: 1px 8px; border-radius: 6px; }
-    .dcard .st { margin-top: 6px; font-size: 14px; color: #1d4e89; }
+    .dcard .sp .lb { display: table; margin: 0 0 4px; font-size: 13px; font-weight: 700; color: #5c4a00; background: #f8edbd; padding: 1px 8px; border-radius: 6px; }
+    .dcard .st { margin-top: 6px; font-size: 14px; color: #6b5a00; }
     .dcard .xq { margin-top: 8px; }
     .dcard .mine { display: inline-block; margin-left: 0; font-size: 13px; font-weight: 600; color: var(--green); background: var(--green-soft); padding: 1px 8px; border-radius: 6px; }
-    .dcard.on { border-color: var(--green); background: #f7fbf8; box-shadow: inset 0 0 0 1px var(--green); }
+    .dcard.on { border-color: var(--green); background: #f7faf0; box-shadow: inset 0 0 0 1px var(--green); }
     .dcard.on .r { border: 6px solid var(--green); }
 
     /* ---------- ช่วงเวลา ---------- */
     .slots { display: grid; gap: 10px; }
     .slot { width: 100%; text-align: left; border: 1.5px solid var(--field); background: #fff; border-radius: 10px; padding: 14px; }
     .slot .row { display: flex; align-items: center; gap: 12px; }
-    .slot .r { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 2px solid #9aa59f; }
+    .slot .r { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 2px solid #a09d8b; }
     .slot .t { display: block; font-weight: 700; font-size: 17px; line-height: 1.3; }
     .slot .w { display: block; font-size: 14px; color: var(--muted); }
     .slot .c { margin-left: auto; text-align: right; font-size: 14px; color: var(--muted); white-space: nowrap; }
     .slot .c b { display: block; font-size: 15px; color: var(--green); }
     .slot .rsmsg { margin: 10px 0 0 32px; font-size: 14px; color: var(--amber); background: var(--amber-bg); border: 1px solid var(--amber-line); border-radius: 8px; padding: 8px 10px; }
     .slot.rs .c b { color: var(--amber); }
-    .slot.on { border-color: var(--green); background: #f7fbf8; box-shadow: inset 0 0 0 1px var(--green); }
+    .slot.on { border-color: var(--green); background: #f7faf0; box-shadow: inset 0 0 0 1px var(--green); }
     .slot.on .r { border: 6px solid var(--green); }
-    .slot.rs.on { border-color: #b88a1b; background: #fffbf2; box-shadow: inset 0 0 0 1px #b88a1b; }
-    .slot.rs.on .r { border-color: #b88a1b; }
-    .slot:disabled { background: #f5f6f5; color: #8a938d; }
+    .slot.rs.on { border-color: #ff671a; background: #fff7f1; box-shadow: inset 0 0 0 1px #ff671a; }
+    .slot.rs.on .r { border-color: #ff671a; }
+    .slot:disabled { background: #f6f5f0; color: #8e8f82; }
     .slot:disabled .t { font-weight: 600; }
     .msg { padding: 20px 8px; text-align: center; color: var(--muted); font-size: 15px; }
 
@@ -117,12 +117,12 @@
     .bar .sum b { display: block; color: var(--ink); font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .btn { height: 48px; border: 0; border-radius: 10px; padding: 0 22px; font-weight: 700; font-size: 16px; background: var(--green); color: #fff; white-space: nowrap; }
     .btn:active { background: var(--green-2); }
-    .btn.off { background: #d5dcd8; color: #66706a; }
-    .btn.warn { background: #9a6a00; }
+    .btn.off { background: #dcd9cb; color: #696b5e; }
+    .btn.warn { background: #ea580c; }
     .btn.ghost { background: #fff; color: var(--green); border: 1.5px solid var(--green-line); }
     .btn.block { width: 100%; }
 
-    .toast { position: fixed; left: 16px; right: 16px; bottom: calc(92px + env(safe-area-inset-bottom)); max-width: 528px; margin: 0 auto; background: #2b2f2d; color: #fff; padding: 12px 16px; border-radius: 10px; font-size: 15px; z-index: 30; opacity: 0; transform: translateY(8px); transition: all .2s; pointer-events: none; }
+    .toast { position: fixed; left: 16px; right: 16px; bottom: calc(92px + env(safe-area-inset-bottom)); max-width: 528px; margin: 0 auto; background: #2a2c24; color: #fff; padding: 12px 16px; border-radius: 10px; font-size: 15px; z-index: 30; opacity: 0; transform: translateY(8px); transition: all .2s; pointer-events: none; }
     .toast.show { opacity: 1; transform: none; }
     .toast.err { background: var(--red); }
 
@@ -148,13 +148,13 @@
     .q .x b { display: block; font-size: 17px; } .q .x .nm { display: block; font-size: 15px; color: var(--muted); }
     .tag { display: inline-block; margin: 6px 6px 0 0; font-size: 13px; font-weight: 600; color: var(--green); background: var(--green-soft); padding: 2px 8px; border-radius: 6px; }
     .tag.rs { color: var(--amber); background: var(--amber-bg); }
-    .tag.sf { color: #1d4e89; background: #e8f0fa; }
-    .qbig.sf { background: #e8f0fa; color: #1d4e89; }
-    .q .cx { flex: none; height: 40px; border: 1.5px solid #e3c4c4; background: #fff; color: var(--red); border-radius: 8px; padding: 0 14px; font-size: 15px; font-weight: 600; }
+    .tag.sf { color: #6b5a00; background: #f7efcf; }
+    .qbig.sf { background: #f7efcf; color: #6b5a00; }
+    .q .cx { flex: none; height: 40px; border: 1.5px solid #f7c1b6; background: #fff; color: var(--red); border-radius: 8px; padding: 0 14px; font-size: 15px; font-weight: 600; }
     .q .cx.sure { background: var(--red); color: #fff; border-color: var(--red); }
     .empty-box { text-align: center; color: var(--muted); padding: 40px 16px; background: #fff; border: 1px solid var(--line); border-radius: var(--r); }
     .empty-box b { display: block; color: var(--ink); font-size: 17px; margin-bottom: 4px; }
-    .foot { text-align: center; font-size: 13px; color: #737d77; margin-top: 16px; }
+    .foot { text-align: center; font-size: 13px; color: #76786a; margin-top: 16px; }
 
     /* =====================================================================
        ขนาดมาตรฐาน (มือถือ)
@@ -170,7 +170,7 @@
     .lineu { flex: none; display: inline-flex; align-items: center; gap: 6px; margin: 0; max-width: 44%; height: 30px; padding: 0 10px 0 3px; border: 0; border-radius: 15px; background: rgba(255,255,255,.14); color: #fff; font: inherit; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: default; }
     .lineu img, .lineu i { width: 24px; height: 24px; }
     .lineu.no { padding-left: 10px; background: rgba(0,0,0,.22); cursor: pointer; }
-    .lineu .dot { width: 8px; height: 8px; border-radius: 50%; background: #f2c94c; flex: none; }
+    .lineu .dot { width: 8px; height: 8px; border-radius: 50%; background: #dab716; flex: none; }
     .tabs { display: flex; gap: 0; padding: 3px; margin-top: 10px; border-radius: 12px; background: rgba(0,0,0,.22); border: 1px solid rgba(255,255,255,.18); }
     .tabs button { flex: 1; height: 38px; margin: 0; border: 0; border-radius: 9px; background: transparent; color: rgba(255,255,255,.85); font-size: 15px; font-weight: 600; }
     .tabs button.on { background: #fff; color: var(--green); box-shadow: 0 1px 3px rgba(0,0,0,.2); }
@@ -201,7 +201,7 @@
     .dcard .r { margin-top: 2px; }
     .dcard .h b { font-size: 16px; }
     .dcard .h .td { font-size: 14px; }
-    .dcard .sp { margin-top: 6px; font-size: 14px; line-height: 1.5; color: #3b453f; }
+    .dcard .sp { margin-top: 6px; font-size: 14px; line-height: 1.5; color: #3d4135; }
     .dcard .sp .lb { font-size: 12.5px; padding: 1px 8px; margin-bottom: 3px; }
     .dcard .xq { margin-top: 6px; }
     .dcard .mine { font-size: 12px; }
@@ -238,6 +238,14 @@
     .empty-box b { font-size: 16px; }
     .foot { font-size: 12.5px; }
     .toast { font-size: 14px; }
+  
+    /* ปุ่มลงคิวสำรอง / ตัวเลขบนแท็บ */
+    .btn.warn { background: #ea580c; }
+    .tabs .cnt { background: #dab716; color: #2f2600; }
+
+    /* แถบ 3 สีใต้หัวเว็บ: มัสตาร์ด · ส้ม · แดงส้ม */
+    .top { position: relative; border-bottom: 0 !important; padding-bottom: 16px !important; }
+    .top::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: linear-gradient(90deg, #dab716 0 62%, #ff671a 62% 86%, #fa3518 86% 100%); }
   </style>
 </head>
 <body>
@@ -374,7 +382,7 @@
       let el = document.getElementById('apiErr');
       if (!el) {
         el = document.createElement('div'); el.id = 'apiErr';
-        el.style.cssText = 'background:#fdecec;color:#8b1e1e;border-bottom:1px solid #f0c3c3;padding:12px 16px;font-size:14px;line-height:1.5';
+        el.style.cssText = 'background:#fff0ec;color:#b4260f;border-bottom:1px solid #f9c4b8;padding:12px 16px;font-size:14px;line-height:1.5';
         document.body.insertBefore(el, document.body.firstChild);
       }
       el.innerHTML = '<b>' + title + '</b><br>' + how;
