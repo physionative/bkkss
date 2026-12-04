@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>งานกายภาพบำบัด</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <style>
+    /* โทนเดียวกับหน้าจอง: เขียวมะกอก · มัสตาร์ด · ส้ม · แดงส้ม
+       ขนาด: หัวข้อหน้า 18 · หัวการ์ด 17 · เนื้อหา 16 · ป้ายกำกับ 15 · รอง 13–14 · ปุ่ม 44–46 */
+    :root {
+      --green: #396000; --green-2: #2b4800; --green-soft: #eef3e2; --green-line: #c6d6a8;
+      --ink: #22261c; --muted: #5f6355; --line: #e4e2d6; --field: #d3d0c0; --bg: #f5f4ee; --card: #fff;
+      --mustard: #dab716; --mustard-soft: #f8edbd; --mustard-ink: #5c4a00;
+      --orange: #c2410c; --orange-soft: #fff1e6; --orange-line: #ffcfb0;
+      --red: #d92d12; --red-soft: #fff0ec; --red-line: #f7c1b6;
+      --staff: #6b5a00; --staff-soft: #f7efcf;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Sarabun', system-ui, sans-serif; font-size: 16px; line-height: 1.55; -webkit-text-size-adjust: 100%; }
+    button, input, textarea, select { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    [hidden] { display: none !important; }
+
+    /* ---------- หัว ---------- */
+    .top { position: relative; background: var(--green); color: #fff; padding: 10px 16px 16px; }
+    .top::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: linear-gradient(90deg, #dab716 0 62%, #ff671a 62% 86%, #fa3518 86% 100%); }
+    .top-in { max-width: 640px; margin: 0 auto; }
+    .hrow { display: flex; align-items: center; gap: 10px; }
+    .hrow .tt { flex: 1; min-width: 0; }
+    .top small { display: block; font-size: 12.5px; opacity: .8; line-height: 1.35; }
+    .top h1 { margin: 0; font-size: 18px; font-weight: 700; line-height: 1.35; }
+    .me { flex: none; display: inline-flex; align-items: center; gap: 6px; max-width: 46%; height: 30px; padding: 0 10px 0 4px; border-radius: 15px; background: rgba(255,255,255,.14); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .me i { width: 22px; height: 22px; border-radius: 50%; background: var(--mustard); color: #2f2600; font-style: normal; font-weight: 700; font-size: 12px; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+    .seg { display: flex; padding: 3px; border-radius: 12px; background: rgba(0,0,0,.22); border: 1px solid rgba(255,255,255,.18); margin-top: 10px; }
+    .seg button { flex: 1; height: 40px; border: 0; border-radius: 9px; background: transparent; color: rgba(255,255,255,.85); font-size: 15px; font-weight: 600; line-height: 1.15; }
+    .seg button small { display: block; font-size: 11.5px; font-weight: 400; opacity: .85; }
+    .seg button.on { background: #fff; color: var(--green); box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+
+    .wrap { max-width: 640px; margin: 0 auto; padding: 12px 12px 32px; }
+
+    /* ---------- เลือกวัน + ตัวกรอง ---------- */
+    .datebar { display: flex; align-items: center; gap: 6px; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 6px; }
+    .datebar .nav { flex: none; width: 44px; height: 44px; border: 1px solid var(--field); border-radius: 10px; background: #fff; display: flex; align-items: center; justify-content: center; }
+    .datebar .mid { position: relative; flex: 1; text-align: center; line-height: 1.25; }
+    .datebar .mid b { display: block; font-size: 16px; }
+    .datebar .mid span { font-size: 13px; color: var(--muted); }
+    .datebar .mid input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; }
+    .filters { display: flex; gap: 6px; margin: 12px 0 10px; overflow-x: auto; scrollbar-width: none; }
+    .filters::-webkit-scrollbar { display: none; }
+    .filters button { flex: none; height: 36px; padding: 0 12px; border: 1px solid var(--field); border-radius: 18px; background: #fff; font-size: 14px; font-weight: 600; color: var(--muted); }
+    .filters button b { margin-left: 4px; font-weight: 700; color: var(--ink); }
+    .filters button.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .filters button.on b { color: var(--mustard); }
+
+    /* ---------- รายการเคส ---------- */
+    .grp { margin-bottom: 12px; }
+    .grp-h { display: flex; justify-content: space-between; align-items: baseline; padding: 4px 4px 6px; font-size: 13px; color: var(--muted); }
+    .grp-h b { font-size: 15px; color: var(--ink); }
+    .case { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 8px; }
+    .case.mine { border-color: var(--green); box-shadow: inset 3px 0 0 var(--green); }
+    .case.done { background: #fbfaf6; }
+    .case .r1 { display: flex; align-items: center; gap: 8px; }
+    .case .qn { flex: none; min-width: 30px; height: 26px; padding: 0 7px; border-radius: 8px; background: var(--green-soft); color: var(--green); font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+    .case .qn.rs { background: var(--orange-soft); color: var(--orange); }
+    .case .qn.sf { background: var(--staff-soft); color: var(--staff); }
+    .case .nm { flex: 1; min-width: 0; font-size: 16px; font-weight: 700; }
+    .case .sp { flex: none; font-size: 13px; color: var(--muted); text-align: right; }
+    .case .sym { margin: 8px 0 0; padding: 8px 10px; border-radius: 8px; background: var(--bg); font-size: 14px; color: #3d4135; }
+    .case .sym b { font-weight: 600; color: var(--muted); }
+    .case .r3 { display: flex; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .case .st { flex: 1; min-width: 0; font-size: 13px; color: var(--muted); }
+    .case .st .ok { color: var(--green); font-weight: 600; }
+    .case .st .by { color: var(--orange); font-weight: 600; }
+    .btn { height: 44px; border: 0; border-radius: 10px; padding: 0 18px; font-weight: 700; font-size: 15px; background: var(--green); color: #fff; white-space: nowrap; }
+    .btn:active { background: var(--green-2); }
+    .btn.sm { height: 38px; padding: 0 14px; font-size: 14px; }
+    .btn.ghost { background: #fff; color: var(--green); border: 1.5px solid var(--green-line); }
+    .btn.link { background: none; color: var(--muted); padding: 0 6px; font-weight: 600; text-decoration: underline; }
+    .btn:disabled { background: #dcd9cb; color: #696b5e; }
+    .msg { padding: 36px 16px; text-align: center; color: var(--muted); background: #fff; border: 1px solid var(--line); border-radius: 14px; font-size: 14px; }
+    .msg b { display: block; color: var(--ink); font-size: 16px; margin-bottom: 4px; }
+    .foot { text-align: center; font-size: 12.5px; color: #76786a; margin-top: 12px; }
+    .foot button { border: 0; background: none; color: var(--green); font-weight: 600; font-size: 12.5px; }
+
+    /* ---------- ไม่มีสิทธิ์ ---------- */
+    .deny { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 24px 18px; text-align: center; margin-top: 8px; }
+    .deny h2 { margin: 0 0 6px; font-size: 18px; }
+    .deny p { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+    .uid { display: flex; gap: 8px; align-items: center; background: var(--bg); border: 1px dashed var(--field); border-radius: 10px; padding: 10px 12px; text-align: left; }
+    .uid code { flex: 1; min-width: 0; font-size: 13px; word-break: break-all; }
+
+    /* ---------- แบบฟอร์ม ---------- */
+    .fhead { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .fhead .back { flex: none; width: 40px; height: 40px; border: 1px solid var(--field); border-radius: 10px; background: #fff; display: flex; align-items: center; justify-content: center; }
+    .fhead h2 { margin: 0; font-size: 17px; line-height: 1.3; }
+    .fhead small { display: block; font-size: 13px; color: var(--muted); font-weight: 400; }
+    .card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-bottom: 10px; }
+    .card h3 { margin: 0 0 12px; font-size: 17px; }
+    .card h3 .opt { font-size: 13px; font-weight: 400; color: var(--muted); margin-left: 6px; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
+    .f { margin-bottom: 14px; } .f:last-child { margin-bottom: 0; }
+    .lb { display: block; font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+    .lb .req { color: var(--red); }
+    .input, select.input, textarea { width: 100%; height: 46px; border: 1.5px solid var(--field); border-radius: 10px; padding: 0 12px; font-size: 16px; background: #fff; outline: none; }
+    textarea { height: auto; min-height: 76px; padding: 10px 12px; resize: vertical; }
+    .input:focus, textarea:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(57,96,0,.16); }
+    .ro { font-size: 15px; } .ro span { display: block; font-size: 13px; color: var(--muted); }
+    .kind { display: flex; padding: 3px; border-radius: 12px; background: #ebe9df; }
+    .kind button { flex: 1; height: 42px; border: 0; border-radius: 9px; background: transparent; font-size: 15px; font-weight: 600; color: var(--muted); }
+    .kind button.on { background: #fff; color: var(--green); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+    .hist { margin-top: 12px; font-size: 14px; }
+    .hist .hi { padding: 8px 10px; border-radius: 8px; background: var(--bg); margin-bottom: 6px; }
+    .hist .hi b { font-weight: 600; }
+    .hist .hi span { color: var(--muted); font-size: 13px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chips button { min-height: 38px; padding: 6px 12px; border: 1.5px solid var(--field); border-radius: 10px; background: #fff; font-size: 14px; line-height: 1.3; text-align: left; }
+    .chips button.on { background: var(--green); border-color: var(--green); color: #fff; }
+    .chips.multi button.on { background: var(--green-soft); border-color: var(--green); color: var(--green); font-weight: 600; }
+    .chips.multi button.on::before { content: '✓ '; }
+    .chips.col { flex-direction: column; } .chips.col button { width: 100%; }
+    .other { margin-top: 8px; }
+    .fbar { position: -webkit-sticky; position: sticky; bottom: 0; z-index: 10; background: #fff; border-top: 1px solid var(--line); padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); margin: 0 -12px -32px; box-shadow: 0 -4px 16px rgba(0,0,0,.05); }
+    .fbar .in { max-width: 640px; margin: 0 auto; display: flex; gap: 10px; }
+    .fbar .btn { flex: 1; height: 48px; font-size: 16px; }
+    .newonly.off { display: none; }
+    .btn.warn { background: #fff; color: var(--orange); border: 1.5px solid var(--orange-line); }
+    .btn.warn.sure { background: var(--orange); color: #fff; border-color: var(--orange); }
+    .fhead .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    .tagx { display: inline-block; font-size: 12.5px; font-weight: 600; padding: 2px 8px; border-radius: 6px; background: var(--green-soft); color: var(--green); }
+    .tagx.g { background: #ebe9df; color: #4b4f42; }
+    .hrec { padding: 10px 12px; border-radius: 10px; background: var(--bg); margin-bottom: 8px; font-size: 14px; }
+    .hrec .d { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; font-size: 14.5px; }
+    .hrec .d span { font-weight: 600; font-size: 12.5px; padding: 1px 8px; border-radius: 6px; background: #fff; color: var(--muted); }
+    .hrec .d span.n { background: var(--green-soft); color: var(--green); }
+    .hrec dl { display: grid; grid-template-columns: 74px 1fr; gap: 3px 8px; margin: 6px 0 0; }
+    .hrec dt { color: var(--muted); font-size: 13px; } .hrec dd { margin: 0; }
+    .more { width: 100%; height: 40px; border: 1.5px dashed var(--field); border-radius: 10px; background: #fff; color: var(--green); font-weight: 600; font-size: 14px; }
+    .chips.col.en button { font-size: 15px; padding: 10px 14px; }
+
+    .toast { position: fixed; left: 16px; right: 16px; bottom: calc(88px + env(safe-area-inset-bottom)); max-width: 528px; margin: 0 auto; background: #2a2c24; color: #fff; padding: 12px 16px; border-radius: 10px; font-size: 14px; z-index: 30; opacity: 0; transform: translateY(8px); transition: all .2s; pointer-events: none; }
+    .toast.show { opacity: 1; transform: none; }
+    .toast.err { background: var(--red); }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="top-in">
+      <div class="hrow">
+        <div class="tt"><small>ศูนย์ฝึกกีฬาเยาวชนกรุงเทพมหานคร</small><h1>งานกายภาพบำบัด</h1></div>
+        <span class="me" id="me" hidden></span>
+      </div>
+      <nav class="seg" id="branchSeg" hidden>
+        <button type="button" data-v="1">แห่ง 1<small id="c1">-</small></button>
+        <button type="button" data-v="2">แห่ง 2<small id="c2">-</small></button>
+        <button type="button" data-v="3">แห่ง 3<small id="c3">-</small></button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div id="boot" class="msg">กำลังตรวจสอบสิทธิ์...</div>
+
+    <!-- ไม่มีสิทธิ์ -->
+    <section id="deny" hidden>
+      <div class="deny">
+        <h2>หน้านี้สำหรับนักกายภาพ</h2>
+        <p id="denyText">บัญชี LINE นี้ยังไม่ได้รับสิทธิ์ ส่ง LINE ID ด้านล่างให้ผู้ดูแลเพิ่มในชีต physio_staff</p>
+        <div class="uid" id="uidBox" hidden><code id="uid"></code><button type="button" class="btn sm ghost" onclick="copyUid()">คัดลอก</button></div>
+      </div>
+    </section>
+
+    <!-- รายการเคส -->
+    <section id="pageList" hidden>
+      <div class="datebar">
+        <button type="button" class="nav" onclick="shiftDay(-1)" aria-label="วันก่อนหน้า"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <div class="mid"><b id="dateMain">-</b><span id="dateSub"></span><input type="date" id="picker" aria-label="เลือกวันที่" onchange="if (this.value) setDate(this.value)"></div>
+        <button type="button" class="nav" onclick="shiftDay(1)" aria-label="วันถัดไป"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+      </div>
+      <div class="filters" id="filters"></div>
+      <div id="list"></div>
+      <p class="foot">อัปเดต <span id="updated">-</span> น. <button type="button" onclick="loadCases()">รีเฟรช</button></p>
+    </section>
+
+    <!-- แบบฟอร์มการบาดเจ็บ -->
+    <section id="pageForm" hidden></section>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // ===== ตั้งค่า: วาง URL ของ Apps Script (Deploy > Web app) ที่ลงท้ายด้วย /exec =====
+    const API_URL = 'https://script.google.com/macros/s/AKfycby8LyybZqdxu-KUguf4d-2ttTyriy6yl6DvQ-8MUJJIhw-Ti9eRckLsJJrRCQLI1O8L/exec';
+    // เรียกฟังก์ชันใน Code.gs ผ่าน doPost (ส่งเป็น text/plain เพื่อไม่ให้เบราว์เซอร์บล็อกข้ามโดเมน)
+    // ถ้าติดต่อไม่ได้ จะแสดงสาเหตุที่แถบสีแดงด้านบนของหน้า
+    async function api(action, ...args) {
+      if (!/^https:\/\/script\.google\.com\/(a\/macros\/[^/]+|macros)\/s\/[\w-]+\/exec$/.test(API_URL.trim())) {
+        apiFail('ยังไม่ได้ใส่ API_URL หรือรูปแบบไม่ถูกต้อง', 'ต้องเป็น URL ของ Web app ที่ขึ้นต้นด้วย https://script.google.com/macros/s/ และลงท้ายด้วย /exec (ไม่ใช่ /dev และไม่ใช่ลิงก์หน้าแก้โค้ด)');
+        throw new Error('API_URL');
+      }
+      let r, text;
+      try {
+        r = await fetch(API_URL.trim(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, args }) });
+        text = await r.text();
+      } catch (e) {
+        apiFail('ติดต่อ Apps Script ไม่ได้', 'ตรวจใน Deploy > Manage deployments ว่า Execute as = Me และ Who has access = Anyone แล้วกด Deploy เป็น New version (ถ้าเป็นบัญชีองค์กรที่เลือก Anyone ไม่ได้ ต้อง Deploy จาก Gmail ส่วนตัว)');
+        throw e;
+      }
+      let j;
+      try { j = JSON.parse(text); }
+      catch (e) {
+        apiFail('Apps Script ตอบกลับมาไม่ใช่ข้อมูลของระบบ', /doPost/i.test(text) ? 'ยังไม่มีฟังก์ชัน doPost: วาง Code.gs ชุดใหม่แล้ว Deploy เป็น New version' : 'วาง Code.gs ชุดใหม่ แล้วกด Run ฟังก์ชันใดก็ได้ 1 ครั้งเพื่ออนุญาตสิทธิ์ จากนั้น Deploy เป็น New version');
+        throw e;
+      }
+      if (!j.ok) { apiFail('Apps Script แจ้งข้อผิดพลาด', j.error || ''); throw new Error(j.error || 'error'); }
+      return j.data;
+    }
+    function apiFail(title, how) {
+      let el = document.getElementById('apiErr');
+      if (!el) {
+        el = document.createElement('div'); el.id = 'apiErr';
+        el.style.cssText = 'background:#fff0ec;color:#b4260f;border-bottom:1px solid #f9c4b8;padding:12px 16px;font-size:14px;line-height:1.5';
+        document.body.insertBefore(el, document.body.firstChild);
+      }
+      el.innerHTML = '<b>' + title + '</b><br>' + how;
+    }
+    const LIFF_ID = "2012139010-7fIW6ayB";
+    const DAYS_LONG = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
+    const MONTHS_FULL = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const pad = n => String(n).padStart(2, '0');
+    const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+    const parseYmd = s => { const p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); };
+    const S = { sid: '', me: null, branch: '1', date: ymd(new Date()), data: null, filter: 'all', form: null, f: null, uid: '' };
+
+    let toastT;
+    function toast(msg, err) {
+      const t = $('toast'); t.textContent = msg; t.className = 'toast show' + (err ? ' err' : '');
+      clearTimeout(toastT); toastT = setTimeout(() => { t.className = 'toast' + (err ? ' err' : ''); }, 3600);
+    }
+    function show(id) { ['boot', 'deny', 'pageList', 'pageForm'].forEach(x => $(x).hidden = x !== id); $('branchSeg').hidden = id !== 'pageList'; window.scrollTo(0, 0); }
+
+    // ---------------- เข้าสู่ระบบ LINE + ตรวจสิทธิ์ ----------------
+    async function main() {
+      let token = '';
+      try {
+        await liff.init({ liffId: LIFF_ID });
+        if (liff.isLoggedIn()) token = liff.getAccessToken() || '';
+        else { liff.login({ redirectUri: location.href.split('#')[0] }); return; }
+      } catch (e) {
+        $('boot').innerHTML = '<b>เปิดหน้านี้ไม่ได้</b>กรุณาเปิดจากเมนูใน LINE OA ของศูนย์ฝึก';
+        return;
+      }
+      try {
+        const r = await api('lineLogin', token);
+        if (!r || !r.ok) throw new Error((r && r.message) || '');
+        S.sid = r.sid;
+      } catch (e) { $('boot').innerHTML = '<b>เชื่อมต่อ LINE ไม่สำเร็จ</b>' + esc(e.message); return; }
+      const me = await api('physioMe', S.sid).catch(() => null);
+      if (!me) { $('boot').innerHTML = '<b>ติดต่อระบบไม่ได้</b>กรุณาลองใหม่'; return; }
+      if (!me.ok) {
+        S.uid = me.userId || '';
+        $('uid').textContent = S.uid; $('uidBox').hidden = !S.uid;
+        show('deny'); return;
+      }
+      S.me = me.staff; S.branch = me.staff.branch || '1';
+      if (me.today) S.date = me.today;
+      $('me').innerHTML = '<i>' + esc(S.me.name.charAt(0)) + '</i>' + esc(S.me.name); $('me').hidden = false;
+      $('branchSeg').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { S.branch = b.dataset.v; markBranch(); loadCases(); }));
+      markBranch(); renderDate(); show('pageList'); loadCases();
+      setInterval(() => { if (!document.hidden && !$('pageList').hidden) loadCases(true); }, 60000);
+    }
+    function copyUid() {
+      const done = () => toast('คัดลอก LINE ID แล้ว');
+      if (navigator.clipboard) navigator.clipboard.writeText(S.uid).then(done, () => toast('คัดลอกไม่ได้ กดค้างที่รหัสเพื่อคัดลอก', true));
+      else toast('กดค้างที่รหัสเพื่อคัดลอก', true);
+    }
+
+    // ---------------- วัน / แห่ง ----------------
+    function markBranch() { $('branchSeg').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === S.branch)); }
+    function setDate(v) { S.date = v; renderDate(); loadCases(); }
+    function shiftDay(n) { const d = parseYmd(S.date); d.setDate(d.getDate() + n); setDate(ymd(d)); }
+    function renderDate() {
+      const d = parseYmd(S.date), diff = Math.round((d - parseYmd(ymd(new Date()))) / 86400000);
+      $('dateMain').textContent = 'วัน' + DAYS_LONG[d.getDay()] + ' ' + d.getDate() + ' ' + MONTHS_FULL[d.getMonth()] + ' ' + (d.getFullYear() + 543);
+      $('dateSub').textContent = diff === 0 ? 'วันนี้' : diff === 1 ? 'พรุ่งนี้' : diff === -1 ? 'เมื่อวาน' : '';
+      $('picker').value = S.date;
+    }
+
+    // ---------------- รายการเคส ----------------
+    let req = 0;
+    async function loadCases(silent) {
+      const my = ++req;
+      if (!silent) $('list').innerHTML = '<div class="msg">กำลังโหลด...</div>';
+      try { const d = await api('physioCases', S.sid, S.date, S.branch); if (my !== req) return; S.data = d; renderCases(); }
+      catch (e) { if (my === req && !silent) $('list').innerHTML = '<div class="msg"><b>โหลดไม่สำเร็จ</b>' + esc(e.message) + '</div>'; }
+    }
+    function caseState(x) { return x.injNo ? 'done' : x.mine ? 'mine' : x.caseBy ? 'other' : 'wait'; }
+    function renderCases() {
+      const D = S.data, items = D.items;
+      ['1', '2', '3'].forEach(b => { $('c' + b).textContent = D.counts[b] ? D.counts[b] + ' คิว' : 'ไม่มีคิว'; });
+      $('updated').textContent = D.updated;
+      const n = { all: items.length, wait: 0, mine: 0, done: 0 };
+      items.forEach(x => { const s = caseState(x); if (s === 'wait') n.wait++; if (s === 'mine') n.mine++; if (s === 'done') n.done++; });
+      const F = [['all', 'ทั้งหมด'], ['wait', 'รอรับเคส'], ['mine', 'เคสของฉัน'], ['done', 'บันทึกแล้ว']];
+      $('filters').innerHTML = F.map(f => '<button type="button" class="' + (S.filter === f[0] ? 'on' : '') + '" data-f="' + f[0] + '">' + f[1] + '<b>' + n[f[0]] + '</b></button>').join('');
+      $('filters').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { S.filter = b.dataset.f; renderCases(); }));
+      const list = items.filter(x => S.filter === 'all' || caseState(x) === S.filter);
+      if (!items.length) { $('list').innerHTML = '<div class="msg"><b>ไม่มีคิวกายภาพ</b>แห่ง ' + S.branch + ' ในวันที่เลือก</div>'; return; }
+      if (!list.length) { $('list').innerHTML = '<div class="msg">ไม่มีเคสในหัวข้อนี้</div>'; return; }
+      const groups = [];
+      list.forEach(x => { const k = x.time + '|' + x.who; let g = groups.find(g => g.k === k); if (!g) groups.push(g = { k, time: x.time, who: x.who, list: [] }); g.list.push(x); });
+      $('list').innerHTML = groups.map(g => '<div class="grp"><div class="grp-h"><b>' + esc(String(g.time).replace(/\s*-\s*/, '–')) + ' น.</b><span>' + esc(g.who) + '</span></div>' +
+        g.list.map(caseHtml).join('') + '</div>').join('');
+      $('list').querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => act(b.dataset.act, +b.dataset.row, b)));
+    }
+    function caseHtml(x) {
+      const s = caseState(x);
+      const q = x.cat === 'staff' ? '<span class="qn sf">บ' + x.staffNo + '</span>' : x.reserve ? '<span class="qn rs">ส' + x.reserveNo + '</span>' : x.queueNo ? '<span class="qn">' + x.queueNo + '</span>' : '';
+      const sp = x.type === 'บุคลากร' ? 'บุคลากร' + (x.extra ? ' · ' + x.extra : '') : (x.extra || 'นักเรียน');
+      let st, btn;
+      if (s === 'done') { st = '<span class="ok">✓ บันทึกแล้ว</span> · ลำดับที่ ' + esc(x.injNo) + (x.caseBy ? ' · ' + esc(x.caseBy) : ''); btn = x.mine ? '<button type="button" class="btn sm ghost" data-act="form" data-row="' + x.row + '">บันทึกเพิ่ม</button>' : ''; }
+      else if (s === 'mine') { st = 'คุณรับเคสนี้' + (x.caseAt ? ' เวลา ' + esc(x.caseAt) + ' น.' : ''); btn = '<button type="button" class="btn link sm" data-act="release" data-row="' + x.row + '">ยกเลิกรับเคส</button><button type="button" class="btn sm" data-act="form" data-row="' + x.row + '">บันทึกการบาดเจ็บ</button>'; }
+      else if (s === 'other') { st = '<span class="by">' + esc(x.caseBy) + '</span> รับเคสแล้ว' + (x.caseAt ? ' · ' + esc(x.caseAt) + ' น.' : ''); btn = '<button type="button" class="btn sm warn" data-act="takeover" data-row="' + x.row + '">รับแทน</button>'; }
+      else { st = 'ยังไม่มีผู้รับเคส'; btn = '<button type="button" class="btn sm" data-act="accept" data-row="' + x.row + '">รับเคส</button>'; }
+      return '<div class="case ' + (s === 'mine' ? 'mine' : s === 'done' ? 'done' : '') + '"><div class="r1">' + q + '<span class="nm">' + esc(x.name) + '</span><span class="sp">' + esc(sp) + '</span></div>' +
+        (x.note ? '<div class="sym"><b>อาการ:</b> ' + esc(x.note) + '</div>' : '') +
+        '<div class="r3"><span class="st">' + st + '</span>' + btn + '</div></div>';
+    }
+    async function act(a, row, el) {
+      if (a === 'form') return openForm(row);
+      // รับแทน / ยกเลิก: แตะสองครั้งเพื่อยืนยัน กันกดพลาด
+      if ((a === 'takeover' || a === 'release') && !el.classList.contains('sure')) {
+        const old = el.textContent;
+        el.classList.add('sure'); el.textContent = a === 'takeover' ? 'แตะอีกครั้งเพื่อรับแทน' : 'แตะอีกครั้งเพื่อยกเลิก';
+        setTimeout(() => { if (el.isConnected && !el.disabled) { el.classList.remove('sure'); el.textContent = old; } }, 4000);
+        return;
+      }
+      el.disabled = true;
+      try {
+        const r = a === 'release' ? await api('releaseCase', S.sid, row) : await api('acceptCase', S.sid, row, a === 'takeover');
+        if (!r.ok) toast(r.message, true);
+        else if (a !== 'release') { toast(r.from ? 'รับเคสแทน ' + r.from + ' แล้ว' : 'รับเคสแล้ว'); await loadCases(true); return openForm(row); }
+        else toast('ยกเลิกการรับเคสแล้ว');
+      } catch (e) { toast('ทำรายการไม่สำเร็จ', true); }
+      loadCases(true);
+    }
+
+    // ---------------- แบบฟอร์มการบาดเจ็บ ----------------
+    async function openForm(row) {
+      show('pageForm');
+      $('pageForm').innerHTML = '<div class="msg">กำลังเปิดแบบฟอร์ม...</div>';
+      let F;
+      try { F = await api('getInjuryForm', S.sid, row); } catch (e) { $('pageForm').innerHTML = '<div class="msg"><b>เปิดแบบฟอร์มไม่ได้</b>' + esc(e.message) + '<br><br><button type="button" class="btn ghost" onclick="backToList()">กลับ</button></div>'; return; }
+      S.form = F;
+      const b = F.booking;
+      S.f = { row, kind: F.suggestFollow ? 'follow' : 'new', position: b.position || '', part: '', side: '', period: '', mechanism: '', type: '', diagnosis: '', surgery: '', treatment: [], note: '', histOpen: false };
+      renderForm();
+    }
+    function chips(name, list, multi, col, label, extraCls) {
+      const cur = S.f[name];
+      return '<div class="chips' + (multi ? ' multi' : '') + (col ? ' col' : '') + (extraCls ? ' ' + extraCls : '') + '" data-name="' + name + '">' +
+        list.map(o => '<button type="button" class="' + ((multi ? cur.indexOf(o) !== -1 : cur === o) ? 'on' : '') + '" data-v="' + esc(o) + '">' + esc(label ? label(o) : o) + '</button>').join('') + '</div>';
+    }
+    // ส่วนที่บาดเจ็บ: แสดงเฉพาะภาษาอังกฤษ (บันทึกค่าเต็มตามชีต code)
+    const enOnly = o => { const m = String(o).match(/[A-Za-z].*$/); return m ? m[0].trim() : o; };
+    function histHtml(h, first) {
+      const isNew = /ใหม่/.test(h.kind || '');
+      const inj = [h.diagnosis, h.part ? enOnly(h.part) : '', h.side].filter(Boolean).join(' · ');
+      return '<div class="hrec"><div class="d">' + esc(h.date || '-') + '<span class="' + (isNew ? 'n' : '') + '">' + (isNew ? 'บาดเจ็บใหม่' : 'ติดตามผล') + '</span></div><dl>' +
+        '<dt>การบาดเจ็บ</dt><dd>' + (inj ? esc(inj) : '<span style="color:#76786a">-</span>') + '</dd>' +
+        '<dt>การรักษา</dt><dd>' + esc(h.treatment || '-') + '</dd>' +
+        '<dt>ผู้รักษา</dt><dd>' + esc(h.by || '-') + '</dd></dl></div>';
+    }
+    function renderForm() {
+      const F = S.form, b = F.booking, f = S.f, O = F.options, isNew = f.kind === 'new';
+      // ประวัติ: แสดงครั้งล่าสุด ที่เหลือซ่อนไว้ กดดูเพิ่มได้
+      // ครั้งติดตามผลไม่มีข้อมูลการบาดเจ็บ จึงอ้างอิงการบาดเจ็บใหม่ครั้งก่อนหน้า
+      const H = F.history.map((h, i) => { if (/ใหม่/.test(h.kind || '') || h.diagnosis) return h; const base = F.history.slice(i + 1).find(x => /ใหม่/.test(x.kind || '')); return base ? Object.assign({}, h, { diagnosis: base.diagnosis, part: base.part, side: base.side }) : h; });
+      const hist = H.length
+        ? '<div class="hist"><div class="lb" style="font-size:14px;margin-bottom:6px">ประวัติล่าสุด</div>' + histHtml(H[0]) +
+          (H.length > 1 ? (f.histOpen ? H.slice(1).map(h => histHtml(h)).join('') + '<button type="button" class="more" id="histBtn">ซ่อนประวัติ</button>'
+                                      : '<button type="button" class="more" id="histBtn">ดูประวัติเพิ่ม (' + (H.length - 1) + ' ครั้ง)</button>') : '') + '</div>'
+        : '<div class="hist" style="color:var(--muted);font-size:14px">ยังไม่มีประวัติการรักษา</div>';
+      const sel = (name, list, ph) => '<select class="input" data-in="' + name + '"><option value="">' + ph + '</option>' + list.map(o => '<option' + (f[name] === o ? ' selected' : '') + '>' + esc(o) + '</option>').join('') +
+        (f[name] && list.indexOf(f[name]) === -1 ? '<option selected>' + esc(f[name]) + '</option>' : '') + '</select>';
+      $('pageForm').innerHTML =
+        '<div class="fhead"><button type="button" class="back" onclick="backToList()" aria-label="กลับ"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>' +
+          '<h2>' + esc(b.name) + '<small>' + esc(b.dateText) + ' · ' + esc(b.time) + ' น.</small>' +
+          '<div class="tags"><span class="tagx">' + esc(b.type === 'บุคลากร' ? 'บุคลากร' : (b.sport || b.extra || 'นักเรียน')) + '</span><span class="tagx g">แห่ง ' + esc(b.branch) + '</span>' +
+          (b.type === 'บุคลากร' && b.extra ? '<span class="tagx g">' + esc(b.extra) + '</span>' : '') + '</div></h2></div>' +
+        (b.note ? '<div class="card" style="padding:12px 14px"><span class="ro"><span>อาการที่แจ้งตอนจอง</span>' + esc(b.note) + '</span></div>' : '') +
+        '<div class="card"><h3>ประเภทการบันทึก</h3><div class="kind" id="kind"><button type="button" data-v="new" class="' + (isNew ? 'on' : '') + '">การบาดเจ็บใหม่</button><button type="button" data-v="follow" class="' + (!isNew ? 'on' : '') + '">ติดตามผล (follow up)</button></div>' + hist + '</div>' +
+        '<div class="newonly ' + (isNew ? '' : 'off') + '">' +
+          '<div class="card"><h3>การบาดเจ็บ</h3>' +
+            '<div class="f"><label class="lb">ตำแหน่งที่เล่น</label><input class="input" data-in="position" value="' + esc(f.position) + '" placeholder="เช่น กองหน้า ผู้รักษาประตู" maxlength="120"></div>' +
+            '<div class="f"><label class="lb">Part of injury <span class="req">*</span></label>' + chips('part', O.part, false, true, enOnly, 'en') + '</div>' +
+            '<div class="f"><label class="lb">ข้างที่ได้รับบาดเจ็บ <span class="req">*</span></label>' + chips('side', O.side) + '</div>' +
+            '<div class="f"><label class="lb">ช่วงเวลาที่ได้รับบาดเจ็บ <span class="req">*</span></label>' + chips('period', O.period, false, true) + '</div>' +
+            '<div class="f"><label class="lb">Main mechanism of injury <span class="req">*</span></label>' + chips('mechanism', O.mechanism, false, true) + '</div>' +
+            '<div class="f"><label class="lb">Type of Injury</label>' + sel('type', O.type, 'เลือก (ไม่บังคับ)') + '</div>' +
+            '<div class="f"><label class="lb">การวินิจฉัยทางกายภาพบำบัด <span class="req">*</span></label><input class="input" data-in="diagnosis" list="diagList" value="' + esc(f.diagnosis) + '" placeholder="พิมพ์ หรือเลือกจากที่เคยบันทึก" maxlength="250">' +
+              '<datalist id="diagList">' + F.diagnoses.map(d => '<option value="' + esc(d) + '">').join('') + '</datalist></div>' +
+            '<div class="f"><label class="lb">วันที่ผ่าตัด <span class="opt" style="font-weight:400;color:var(--muted);font-size:13px">ถ้ามี</span></label><input type="date" class="input" data-in="surgery" value="' + esc(f.surgery) + '"></div>' +
+          '</div></div>' +
+        '<div class="card"><h3>Treatment <span class="opt">เลือกได้หลายอย่าง</span></h3>' + chips('treatment', O.treatment, true) +
+          '<input class="input other" data-in="treatOther" placeholder="อื่นๆ (ถ้ามี) เช่น ไล่น้ำเหลือง" maxlength="120" value="' + esc(f.treatOther || '') + '"></div>' +
+        '<div class="card"><h3>Note (หมายเหตุ)</h3><textarea data-in="note" maxlength="500" placeholder="ไม่บังคับ">' + esc(f.note) + '</textarea>' +
+          '<div class="ro" style="margin-top:10px"><span>ผู้รักษา</span>' + esc(F.me) + '</div></div>' +
+        '<div class="fbar"><div class="in"><button type="button" class="btn ghost" style="flex:0 0 auto" onclick="backToList()">ยกเลิก</button><button type="button" class="btn" id="saveBtn" onclick="saveForm()">บันทึกลงชีต Injuries</button></div></div>';
+      // ผูกเหตุการณ์
+      $('kind').querySelectorAll('button').forEach(x => x.addEventListener('click', () => { S.f.kind = x.dataset.v; renderForm(); }));
+      if ($('histBtn')) $('histBtn').addEventListener('click', () => { S.f.histOpen = !S.f.histOpen; renderForm(); });
+      $('pageForm').querySelectorAll('[data-in]').forEach(el => el.addEventListener('input', () => { S.f[el.dataset.in] = el.value; }));
+      $('pageForm').querySelectorAll('.chips').forEach(box => box.querySelectorAll('button').forEach(x => x.addEventListener('click', () => {
+        const name = box.dataset.name, v = x.dataset.v;
+        if (box.classList.contains('multi')) { const a = S.f[name], i = a.indexOf(v); if (i === -1) a.push(v); else a.splice(i, 1); x.classList.toggle('on', i === -1); }
+        else { S.f[name] = S.f[name] === v ? '' : v; box.querySelectorAll('button').forEach(y => y.classList.toggle('on', y.dataset.v === S.f[name])); }
+      })));
+    }
+    function backToList() { show('pageList'); loadCases(true); }
+    async function saveForm() {
+      const f = S.f, O = S.form.options;
+      // เรียงการรักษาตามลำดับในชีต code แล้วต่อด้วย "อื่นๆ"
+      const treat = O.treatment.filter(t => f.treatment.indexOf(t) !== -1);
+      if (String(f.treatOther || '').trim()) treat.push(String(f.treatOther).trim());
+      const miss = [];
+      if (f.kind === 'new') {
+        if (!f.part) miss.push('ส่วนที่ได้รับบาดเจ็บ'); if (!f.side) miss.push('ข้าง'); if (!f.period) miss.push('ช่วงเวลา');
+        if (!f.mechanism) miss.push('Main mechanism'); if (!String(f.diagnosis).trim()) miss.push('การวินิจฉัย');
+      }
+      if (!treat.length) miss.push('Treatment');
+      if (miss.length) return toast('กรุณากรอก: ' + miss.join(', '), true);
+      const btn = $('saveBtn'); btn.disabled = true; btn.textContent = 'กำลังบันทึก...';
+      let r;
+      try { r = await api('saveInjury', S.sid, f.row, { kind: f.kind, position: f.position, part: f.part, side: f.side, period: f.period, mechanism: f.mechanism, type: f.type, diagnosis: f.diagnosis, surgery: f.surgery, treatment: treat, note: f.note }); }
+      catch (e) { r = { ok: false, message: 'บันทึกไม่สำเร็จ: ' + e.message }; }
+      if (!r.ok) { btn.disabled = false; btn.textContent = 'บันทึกลงชีต Injuries'; return toast(r.message, true); }
+      toast('บันทึกแล้ว ลำดับที่ ' + r.no);
+      backToList();
+    }
+
+    main();
+  </script>
+</body>
+</html>
