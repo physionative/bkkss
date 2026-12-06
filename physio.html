@@ -140,6 +140,59 @@
     .more { width: 100%; height: 40px; border: 1.5px dashed var(--field); border-radius: 10px; background: #fff; color: var(--green); font-weight: 600; font-size: 14px; }
     select.input { text-overflow: ellipsis; padding-right: 32px; }
 
+    /* ---------- แท็บหลัก: คิว / ค้นหานักกีฬา ---------- */
+    .modes { display: flex; gap: 4px; margin-top: 10px; }
+    .modes button { flex: 1; height: 38px; border: 0; border-radius: 10px; background: rgba(255,255,255,.12); color: rgba(255,255,255,.88); font-size: 15px; font-weight: 600; }
+    .modes button.on { background: var(--mustard); color: #2f2600; }
+
+    /* ---------- ค้นหานักกีฬา ---------- */
+    .sbox { position: relative; margin-bottom: 10px; }
+    .sbox .input { padding-left: 40px; }
+    .sbox svg { position: absolute; left: 12px; top: 13px; color: var(--muted); }
+    .sfil { display: flex; gap: 6px; margin-bottom: 10px; }
+    .sfil button { height: 34px; padding: 0 12px; border: 1px solid var(--field); border-radius: 17px; background: #fff; font-size: 13.5px; font-weight: 600; color: var(--muted); }
+    .sfil button.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .ath { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 6px; }
+    .ath:active { border-color: var(--green); background: #f7faf0; }
+    .ath .bd { flex: 1; min-width: 0; }
+    .ath .bd b { display: block; font-size: 16px; }
+    .ath .bd b mark { background: #f6e7a3; color: inherit; border-radius: 3px; }
+    .ath .bd span { font-size: 13px; color: var(--muted); }
+    .ath .bg { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+    .pill { display: inline-block; font-size: 12px; font-weight: 700; padding: 1px 7px; border-radius: 6px; background: var(--mustard-soft); color: var(--mustard-ink); white-space: nowrap; }
+    .pill.x { background: var(--orange-soft); color: var(--orange); }
+    .pill.i { background: #ebe9df; color: #4b4f42; }
+    .sec-h { display: flex; justify-content: space-between; align-items: baseline; margin: 16px 4px 8px; }
+    .sec-h h3 { margin: 0; font-size: 16px; } .sec-h span { font-size: 13px; color: var(--muted); }
+    .mr { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 8px; }
+    .mr .h { display: flex; align-items: center; gap: 8px; }
+    .mr .h b { flex: 1; font-size: 15px; }
+    .mr .h small { color: var(--muted); font-size: 12.5px; }
+    .mr .meta { font-size: 13.5px; color: #3d4135; margin-top: 6px; }
+    .mr .meta div { margin-top: 2px; } .mr .meta span { color: var(--muted); }
+    .thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
+    .th { position: relative; aspect-ratio: 1; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #ebe9df; padding: 0; }
+    .th img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .th .lbl { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: var(--muted); text-align: center; padding: 4px; }
+    .th .lbl.pdf { color: var(--red); font-size: 14px; }
+    .ir { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 6px; font-size: 14px; }
+    .ir .d { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; }
+    .ir .d span { font-weight: 600; font-size: 12px; padding: 1px 7px; border-radius: 6px; background: #ebe9df; color: var(--muted); }
+    .ir .d span.n { background: var(--green-soft); color: var(--green); }
+    .ir dl { display: grid; grid-template-columns: 74px 1fr; gap: 2px 8px; margin: 6px 0 0; }
+    .ir dt { color: var(--muted); font-size: 13px; } .ir dd { margin: 0; }
+    .viewer { position: fixed; inset: 0; z-index: 60; background: rgba(15,16,12,.94); display: flex; flex-direction: column; }
+    .viewer .vb { display: flex; align-items: center; gap: 8px; padding: calc(8px + env(safe-area-inset-top)) 10px 8px; color: #fff; }
+    .viewer .vb span { flex: 1; min-width: 0; font-size: 13px; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .viewer .vb button, .viewer .vb a { flex: none; height: 38px; padding: 0 14px; border: 1px solid rgba(255,255,255,.35); border-radius: 10px; background: transparent; color: #fff; font-size: 14px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; }
+    .viewer .vc { flex: 1; min-height: 0; overflow: auto; display: flex; align-items: center; justify-content: center; -webkit-overflow-scrolling: touch; }
+    .viewer .vc img { max-width: 100%; max-height: 100%; object-fit: contain; touch-action: pinch-zoom; }
+    .viewer .vc iframe { width: 100%; height: 100%; border: 0; background: #fff; }
+    .viewer .vc .ld { color: #fff; font-size: 14px; }
+    .viewer .vn { display: flex; justify-content: space-between; padding: 8px 10px calc(10px + env(safe-area-inset-bottom)); }
+    .viewer .vn button { height: 42px; min-width: 96px; border: 0; border-radius: 10px; background: rgba(255,255,255,.14); color: #fff; font-weight: 600; }
+    .viewer .vn button:disabled { opacity: .3; }
+
     .toast { position: fixed; left: 16px; right: 16px; bottom: calc(88px + env(safe-area-inset-bottom)); max-width: 528px; margin: 0 auto; background: #2a2c24; color: #fff; padding: 12px 16px; border-radius: 10px; font-size: 14px; z-index: 30; opacity: 0; transform: translateY(8px); transition: all .2s; pointer-events: none; }
     .toast.show { opacity: 1; transform: none; }
     .toast.err { background: var(--red); }
@@ -152,6 +205,9 @@
         <div class="tt"><small>ศูนย์ฝึกกีฬาเยาวชนกรุงเทพมหานคร</small><h1>งานกายภาพบำบัด</h1></div>
         <span class="me" id="me" hidden></span>
       </div>
+      <nav class="modes" id="modes" hidden>
+        <button type="button" data-m="queue">คิวกายภาพ</button><button type="button" data-m="search">ค้นหานักกีฬา</button>
+      </nav>
       <nav class="seg" id="branchSeg" hidden>
         <button type="button" data-v="1">แห่ง 1<small id="c1">-</small></button>
         <button type="button" data-v="2">แห่ง 2<small id="c2">-</small></button>
@@ -186,7 +242,21 @@
 
     <!-- แบบฟอร์มการบาดเจ็บ -->
     <section id="pageForm" hidden></section>
+
+    <!-- ค้นหานักกีฬา -->
+    <section id="pageSearch" hidden>
+      <div class="sbox">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <input type="search" class="input" id="athQ" placeholder="พิมพ์ชื่อ-นามสกุล หรือกีฬา" autocomplete="off" enterkeyhint="search">
+      </div>
+      <div class="sfil" id="athFil"></div>
+      <div id="athList"><div class="msg">กำลังโหลดรายชื่อ...</div></div>
+    </section>
+
+    <!-- ข้อมูลนักกีฬา -->
+    <section id="pageAthlete" hidden></section>
   </main>
+  <div class="viewer" id="viewer" hidden></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
@@ -240,26 +310,50 @@
       const t = $('toast'); t.textContent = msg; t.className = 'toast show' + (err ? ' err' : '');
       clearTimeout(toastT); toastT = setTimeout(() => { t.className = 'toast' + (err ? ' err' : ''); }, 3600);
     }
-    function show(id) { ['boot', 'deny', 'pageList', 'pageForm'].forEach(x => $(x).hidden = x !== id); $('branchSeg').hidden = id !== 'pageList'; window.scrollTo(0, 0); }
+    function show(id) {
+      ['boot', 'deny', 'pageList', 'pageForm', 'pageSearch', 'pageAthlete'].forEach(x => $(x).hidden = x !== id);
+      $('branchSeg').hidden = id !== 'pageList';
+      $('modes').hidden = !(id === 'pageList' || id === 'pageSearch');
+      $('modes').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.m === (id === 'pageSearch' ? 'search' : 'queue')));
+      window.scrollTo(0, 0);
+    }
 
     // ---------------- เข้าสู่ระบบ LINE + ตรวจสิทธิ์ ----------------
+    // จำรหัสเซสชันไว้ในเครื่อง (อายุ 12 ชม. ตามที่ระบบออกให้) เปิดครั้งต่อไปไม่ต้องยืนยัน LINE ใหม่
+    const SESS_KEY = 'physio_staff_sess';
+    function savedSid() {
+      try { const sid = localStorage.getItem(SESS_KEY) || ''; const exp = +sid.split('.')[1] || 0; return exp > Date.now() + 60000 ? sid : ''; } catch (e) { return ''; }
+    }
+    function saveSid(sid) { try { sid ? localStorage.setItem(SESS_KEY, sid) : localStorage.removeItem(SESS_KEY); } catch (e) {} }
+
     async function main() {
-      let token = '';
-      try {
-        await liff.init({ liffId: LIFF_ID });
-        if (liff.isLoggedIn()) token = liff.getAccessToken() || '';
-        else { liff.login({ redirectUri: location.href.split('#')[0] }); return; }
-      } catch (e) {
-        $('boot').innerHTML = '<b>เปิดหน้านี้ไม่ได้</b>กรุณาเปิดจากเมนูใน LINE OA ของศูนย์ฝึก';
+      // 1) ถ้ามีรหัสเซสชันเดิม เริ่มเรียกระบบทันที พร้อมกับเปิด LIFF (ไม่ต้องรอกัน)
+      const cached = savedSid();
+      const fast = cached ? api('physioInit', '', cached, S.date, '').catch(() => null) : Promise.resolve(null);
+      let liffReady = null;
+      const getToken = async () => {
+        if (!liffReady) liffReady = (async () => {
+          await liff.init({ liffId: LIFF_ID });
+          if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href.split('#')[0] }); return null; }
+          return liff.getAccessToken() || '';
+        })();
+        return liffReady;
+      };
+      if (!cached) getToken().catch(() => {});
+      let me = await fast;
+      // 2) ไม่มีรหัสเดิม / หมดอายุ -> ใช้ token ของ LINE (ตรวจสิทธิ์ + โหลดเคสในการเรียกครั้งเดียว)
+      if (!me || me.reason === 'nologin') {
+        let token = '';
+        try { token = await getToken(); if (token === null) return; }
+        catch (e) { $('boot').innerHTML = '<b>เปิดหน้านี้ไม่ได้</b>กรุณาเปิดจากเมนูใน LINE OA ของศูนย์ฝึก'; return; }
+        me = await api('physioInit', token, '', S.date, '').catch(e => ({ ok: false, reason: 'error', message: e.message }));
+      } else getToken().catch(() => {});   // เปิด LIFF ไว้เบื้องหลัง (ใช้ปิดหน้าต่าง ฯลฯ)
+      if (me && me.sid) { S.sid = me.sid; saveSid(me.sid); }
+      if (!me || me.reason === 'error' || me.reason === 'loginfail') {
+        saveSid('');
+        $('boot').innerHTML = '<b>' + (me && me.reason === 'loginfail' ? 'เชื่อมต่อ LINE ไม่สำเร็จ' : 'ติดต่อระบบไม่ได้') + '</b>' + esc((me && me.message) || 'กรุณาลองใหม่');
         return;
       }
-      try {
-        const r = await api('lineLogin', token);
-        if (!r || !r.ok) throw new Error((r && r.message) || '');
-        S.sid = r.sid;
-      } catch (e) { $('boot').innerHTML = '<b>เชื่อมต่อ LINE ไม่สำเร็จ</b>' + esc(e.message); return; }
-      const me = await api('physioMe', S.sid).catch(() => null);
-      if (!me) { $('boot').innerHTML = '<b>ติดต่อระบบไม่ได้</b>กรุณาลองใหม่'; return; }
       if (!me.ok) {
         S.uid = me.userId || '';
         $('uid').textContent = S.uid; $('uidBox').hidden = !S.uid;
@@ -269,8 +363,13 @@
       if (me.today) S.date = me.today;
       $('me').innerHTML = '<i>' + esc(S.me.name.charAt(0)) + '</i>' + esc(S.me.name); $('me').hidden = false;
       $('branchSeg').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { S.branch = b.dataset.v; markBranch(); loadCases(); }));
-      markBranch(); renderDate(); show('pageList'); loadCases();
+      $('modes').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { if (b.dataset.m === 'search') openSearch(); else { show('pageList'); loadCases(true); } }));
+      markBranch(); renderDate(); show('pageList');
+      if (me.cases && me.cases.branch === S.branch && me.cases.date === S.date) { S.data = me.cases; renderCases(); }
+      else loadCases();
       setInterval(() => { if (!document.hidden && !$('pageList').hidden) loadCases(true); }, 60000);
+      // โหลดรายชื่อสำหรับหน้า "ค้นหานักกีฬา" ไว้ล่วงหน้า กดเข้าไปแล้วไม่ต้องรอ
+      setTimeout(preloadIndex, 1500);
     }
     function copyUid() {
       const done = () => toast('คัดลอก LINE ID แล้ว');
@@ -442,6 +541,103 @@
       toast('บันทึกแล้ว ลำดับที่ ' + r.no);
       backToList();
     }
+
+    // ================= ค้นหานักกีฬา + ผล MRI / X-ray =================
+    const MON = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+    const dShort = s => { const p = String(s || '').split(/[- :]/); return p.length < 3 || !+p[0] ? '' : (+p[2]) + ' ' + MON[+p[1] - 1] + ' ' + String(+p[0] + 543).slice(-2); };
+    const A = { index: null, loading: false, fil: 'all', cur: null, files: {}, view: null };
+    function preloadIndex(strict) {
+      if (A.index) return Promise.resolve(A.index);
+      if (!A.loading) A.loading = api('physioSearchIndex', S.sid).then(d => (A.index = d || [])).finally(() => { A.loading = null; });
+      return strict ? A.loading : A.loading.catch(() => null);
+    }
+    async function openSearch() {
+      show('pageSearch');
+      if (!A.index) {
+        if (!A.loading) $('athList').innerHTML = '<div class="msg">กำลังโหลดรายชื่อ...</div>';
+        try { await preloadIndex(true); }
+        catch (e) { $('athList').innerHTML = '<div class="msg"><b>โหลดรายชื่อไม่สำเร็จ</b>' + esc(e.message) + '</div>'; return; }
+      }
+      renderSearch();
+      setTimeout(() => $('athQ').focus(), 50);
+    }
+    $('athQ').addEventListener('input', () => renderSearch());
+    function hlName(name, words) {
+      let out = esc(name);
+      words.forEach(w => { const i = name.toLowerCase().indexOf(w); if (i !== -1 && w.length > 1) out = esc(name.slice(0, i)) + '<mark>' + esc(name.slice(i, i + w.length)) + '</mark>' + esc(name.slice(i + w.length)); });
+      return out;
+    }
+    function renderSearch() {
+      if (!A.index) return;
+      const F = [['all', 'ทั้งหมด'], ['scan', 'มีผล MRI / X-ray']];
+      const nScan = A.index.filter(x => x.mri || x.xray).length;
+      $('athFil').innerHTML = F.map(f => '<button type="button" class="' + (A.fil === f[0] ? 'on' : '') + '" data-f="' + f[0] + '">' + f[1] + (f[0] === 'scan' ? ' · ' + nScan : '') + '</button>').join('');
+      $('athFil').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { A.fil = b.dataset.f; renderSearch(); }));
+      const raw = $('athQ').value.trim().toLowerCase(), words = raw.split(/\s+/).filter(Boolean);
+      let list = A.index.filter(x => A.fil === 'all' || x.mri || x.xray);
+      if (words.length) list = list.filter(x => { const t = (x.name + ' ' + x.sport).toLowerCase(); return words.every(w => t.indexOf(w) !== -1); });
+      else if (A.fil === 'all') list = list.filter(x => x.mri || x.xray || x.last);
+      list.sort((a, b) => (b.mri + b.xray > 0) - (a.mri + a.xray > 0) || String(b.last).localeCompare(String(a.last)) || a.name.localeCompare(b.name, 'th'));
+      const shown = list.slice(0, 60);
+      if (!shown.length) { $('athList').innerHTML = '<div class="msg">' + (raw ? 'ไม่พบ "' + esc(raw) + '"<br>ลองพิมพ์แค่ชื่อหรือแค่นามสกุล' : 'ยังไม่มีข้อมูล') + '</div>'; return; }
+      $('athList').innerHTML = (raw ? '' : '<p class="foot" style="margin:0 0 8px;text-align:left">' + (A.fil === 'scan' ? 'ทุกคนที่มีผลตรวจ' : 'ล่าสุดก่อน · พิมพ์ชื่อเพื่อค้นหาทุกคน') + '</p>') +
+        shown.map((x, k) => '<button type="button" class="ath" data-k="' + k + '"><div class="bd"><b>' + hlName(x.name, words) + '</b><span>' +
+          esc([x.sport, x.branch].filter(Boolean).join(' · ') || '-') + (x.last ? ' · รักษาล่าสุด ' + dShort(x.last) : '') + '</span></div><div class="bg">' +
+          (x.mri ? '<span class="pill">MRI ' + x.mri + '</span>' : '') + (x.xray ? '<span class="pill x">X-ray ' + x.xray + '</span>' : '') +
+          (x.inj ? '<span class="pill i">บาดเจ็บ ' + x.inj + '</span>' : '') + '</div></button>').join('') +
+        (list.length > shown.length ? '<p class="foot">แสดง ' + shown.length + ' จาก ' + list.length + ' คน · พิมพ์เพิ่มเพื่อให้แคบลง</p>' : '');
+      $('athList').querySelectorAll('.ath').forEach(b => b.addEventListener('click', () => openAthlete(shown[+b.dataset.k])));
+    }
+    async function openAthlete(x) {
+      show('pageAthlete');
+      const el = $('pageAthlete');
+      el.innerHTML = '<div class="fhead"><button type="button" class="back" onclick="show(\'pageSearch\')" aria-label="กลับ"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><h2>' + esc(x.name) + '<small>' + esc([x.sport, x.branch].filter(Boolean).join(' · ')) + '</small></h2></div><div class="msg">กำลังโหลด...</div>';
+      let d;
+      try { d = await api('physioAthlete', S.sid, x.name); } catch (e) { el.querySelector('.msg').innerHTML = '<b>โหลดไม่สำเร็จ</b>' + esc(e.message); return; }
+      A.cur = d;
+      const scans = d.mri.map((m, i) => '<div class="mr"><div class="h"><span class="pill' + (/x/i.test(m.kind) ? ' x' : '') + '">' + esc(m.kind) + '</span><b>' + (m.part ? esc(m.part) : 'ผลตรวจ') + '</b><small>' + m.files.length + ' ไฟล์</small></div>' +
+        '<div class="meta">' + (m.date ? '<div><span>วันที่ตรวจ</span> ' + dShort(m.date) + '</div>' : '') + '<div><span>ส่งเมื่อ</span> ' + dShort(m.at) + ' ' + esc(String(m.at).slice(11)) + ' น.' + (m.sender ? ' · จาก LINE ' + esc(m.sender) : '') + '</div>' +
+        (m.note ? '<div><span>ข้อความ</span> ' + esc(m.note) + '</div>' : '') + '</div>' +
+        '<div class="thumbs">' + m.files.map((f, j) => '<button type="button" class="th" data-i="' + i + '" data-j="' + j + '">' + (/^image\/(jpeg|png|webp|gif)/.test(f.mime) ? '<img data-id="' + esc(f.id) + '" alt="">' : '') +
+          '<span class="lbl' + (/pdf/.test(f.mime) ? ' pdf' : '') + '">' + (/pdf/.test(f.mime) ? 'PDF' : /^image/.test(f.mime) ? '...' : 'ไฟล์') + '</span></button>').join('') + '</div></div>').join('');
+      const inj = d.injuries.map(h => '<div class="ir"><div class="d">' + (dShort(h.date) || '-') + '<span class="' + (/ใหม่/.test(h.kind) ? 'n' : '') + '">' + (/ใหม่/.test(h.kind) ? 'ใหม่' : 'ติดตามผล') + ' · #' + esc(h.no) + '</span></div><dl>' +
+        (h.diagnosis ? '<dt>วินิจฉัย</dt><dd>' + esc(h.diagnosis) + '</dd>' : '') +
+        (h.part || h.side ? '<dt>ส่วนที่เจ็บ</dt><dd>' + esc([String(h.part).replace(/^[\u0E00-\u0E7F\s]+(?=[A-Za-z])/, ''), h.side].filter(Boolean).join(' · ')) + '</dd>' : '') +
+        (h.type ? '<dt>Type</dt><dd>' + esc(h.type) + '</dd>' : '') +
+        (h.treatment ? '<dt>Treatment</dt><dd>' + esc(h.treatment) + '</dd>' : '') +
+        (h.note ? '<dt>หมายเหตุ</dt><dd>' + esc(h.note) + '</dd>' : '') +
+        (h.by ? '<dt>ผู้รักษา</dt><dd>' + esc(h.by) + '</dd>' : '') + '</dl></div>').join('');
+      el.innerHTML = el.querySelector('.fhead').outerHTML +
+        '<div class="sec-h"><h3>ผล MRI / X-ray</h3><span>' + d.mri.length + ' ครั้ง</span></div>' + (scans || '<div class="msg">ยังไม่มีผลตรวจที่ส่งเข้ามา</div>') +
+        '<div class="sec-h"><h3>ประวัติการบาดเจ็บ</h3><span>' + d.injTotal + ' ครั้ง</span></div>' + (inj || '<div class="msg">ยังไม่มีประวัติในชีต Injuries</div>') +
+        (d.injTotal > d.injuries.length ? '<p class="foot">แสดง ' + d.injuries.length + ' ครั้งล่าสุด</p>' : '');
+      el.querySelectorAll('.th').forEach(b => b.addEventListener('click', () => openViewer(+b.dataset.i, +b.dataset.j)));
+      el.querySelectorAll('img[data-id]').forEach(img => loadFile(img.dataset.id).then(u => { img.src = u; const l = img.nextElementSibling; if (l) l.remove(); }).catch(() => { const l = img.nextElementSibling; if (l) l.textContent = 'เปิดไม่ได้'; }));
+    }
+    // ดึงไฟล์ผ่านระบบ (ไม่ต้องแชร์ Drive) แล้วเก็บไว้ใช้ซ้ำ
+    function loadFile(id) {
+      if (!A.files[id]) A.files[id] = api('physioMriFile', S.sid, id).then(r => {
+        const bin = atob(r.data), u8 = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+        return URL.createObjectURL(new Blob([u8], { type: r.mime }));
+      }).catch(e => { delete A.files[id]; throw e; });
+      return A.files[id];
+    }
+    function openViewer(i, j) {
+      const m = A.cur.mri[i], f = m.files[j], v = $('viewer');
+      A.view = { i, j };
+      v.hidden = false; document.body.style.overflow = 'hidden';
+      v.innerHTML = '<div class="vb"><span>' + esc(m.kind) + ' · ' + (j + 1) + '/' + m.files.length + (m.part ? ' · ' + esc(m.part) : '') + '</span>' +
+        (f.url ? '<a href="' + esc(f.url) + '" target="_blank" rel="noopener">Drive</a>' : '') + '<button type="button" onclick="closeViewer()">ปิด</button></div>' +
+        '<div class="vc"><span class="ld">กำลังเปิดไฟล์...</span></div>' +
+        '<div class="vn"><button type="button" ' + (j ? '' : 'disabled') + ' onclick="openViewer(' + i + ',' + (j - 1) + ')">‹ ก่อนหน้า</button><button type="button" ' + (j < m.files.length - 1 ? '' : 'disabled') + ' onclick="openViewer(' + i + ',' + (j + 1) + ')">ถัดไป ›</button></div>';
+      loadFile(f.id).then(u => {
+        if (!A.view || A.view.i !== i || A.view.j !== j) return;
+        v.querySelector('.vc').innerHTML = /pdf/.test(f.mime) ? '<iframe src="' + u + '" title="PDF"></iframe>' : /^image\/(jpeg|png|webp|gif)/.test(f.mime) ? '<img src="' + u + '" alt="">' :
+          '<span class="ld">แสดงไฟล์ชนิดนี้ในหน้านี้ไม่ได้ (' + esc(f.mime) + ')<br>กดปุ่ม Drive ด้านบนเพื่อเปิด</span>';
+      }).catch(e => { v.querySelector('.vc').innerHTML = '<span class="ld">เปิดไฟล์ไม่ได้: ' + esc(e.message) + '</span>'; });
+    }
+    function closeViewer() { A.view = null; $('viewer').hidden = true; $('viewer').innerHTML = ''; document.body.style.overflow = ''; }
 
     main();
   </script>

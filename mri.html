@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ส่งผล MRI / X-ray</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <style>
+    /* โทนเดียวกับหน้าจอง/หน้านักกายภาพ: เขียวมะกอก · มัสตาร์ด · ส้ม · แดงส้ม */
+    :root {
+      --green: #396000; --green-2: #2b4800; --green-soft: #eef3e2; --green-line: #c6d6a8;
+      --ink: #22261c; --muted: #5f6355; --line: #e4e2d6; --field: #d3d0c0; --bg: #f5f4ee; --card: #fff;
+      --mustard: #dab716; --mustard-soft: #f8edbd; --mustard-ink: #5c4a00;
+      --orange: #c2410c; --orange-soft: #fff1e6; --orange-line: #ffcfb0;
+      --red: #d92d12; --red-soft: #fff0ec; --red-line: #f7c1b6;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Sarabun', system-ui, sans-serif; font-size: 16px; line-height: 1.55; -webkit-text-size-adjust: 100%; }
+    button, input, textarea, select { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    [hidden] { display: none !important; }
+
+    .top { position: relative; background: var(--green); color: #fff; padding: 10px 16px 16px; }
+    .top::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: linear-gradient(90deg, #dab716 0 62%, #ff671a 62% 86%, #fa3518 86% 100%); }
+    .top-in { max-width: 640px; margin: 0 auto; }
+    .hrow { display: flex; align-items: center; gap: 10px; }
+    .hrow .tt { flex: 1; min-width: 0; }
+    .top small { display: block; font-size: 12.5px; opacity: .8; line-height: 1.35; }
+    .top h1 { margin: 0; font-size: 18px; font-weight: 700; line-height: 1.35; }
+    .me { flex: none; display: inline-flex; align-items: center; gap: 6px; max-width: 46%; height: 30px; padding: 0 10px 0 4px; border-radius: 15px; background: rgba(255,255,255,.14); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .me img, .me i { width: 22px; height: 22px; border-radius: 50%; flex: none; object-fit: cover; }
+    .me i { background: var(--mustard); }
+
+    .wrap { max-width: 640px; margin: 0 auto; padding: 12px 12px 32px; }
+    .card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-bottom: 10px; }
+    .card h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font-size: 17px; }
+    .card h2 .n { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--green); color: #fff; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; }
+    .card h2 .opt { font-size: 13px; font-weight: 400; color: var(--muted); }
+    .card.need { border-color: var(--red-line); box-shadow: 0 0 0 3px rgba(217,45,18,.08); }
+    .f { margin-bottom: 14px; } .f:last-child { margin-bottom: 0; }
+    .lb { display: block; font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+    .lb .req { color: var(--red); } .lb .opt { font-size: 13px; font-weight: 400; color: var(--muted); }
+    .input, textarea { width: 100%; height: 46px; border: 1.5px solid var(--field); border-radius: 10px; padding: 0 12px; font-size: 16px; background: #fff; outline: none; }
+    textarea { height: auto; min-height: 76px; padding: 10px 12px; resize: vertical; }
+    .input:focus, textarea:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(57,96,0,.16); }
+    .hint { font-size: 13px; color: var(--muted); margin-top: 6px; }
+
+    .kind { display: flex; padding: 3px; border-radius: 12px; background: #ebe9df; margin-bottom: 14px; }
+    .kind:last-child { margin-bottom: 0; }
+    .kind button { flex: 1; height: 44px; border: 0; border-radius: 9px; background: transparent; font-size: 15px; font-weight: 600; color: var(--muted); line-height: 1.2; }
+    .kind button small { display: block; font-size: 12px; font-weight: 400; }
+    .kind button.on { background: #fff; color: var(--green); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+
+    .found { margin: 10px 0 6px; font-size: 13px; color: var(--muted); }
+    .list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-height: 340px; overflow-y: auto; }
+    .list li { min-height: 52px; padding: 10px 14px; border: 1.5px solid var(--field); border-radius: 10px; background: #fff; display: flex; align-items: center; gap: 12px; cursor: pointer; }
+    .list li:active, .list li:hover { border-color: var(--green); background: #f7faf0; }
+    .list li .nm { flex: 1; min-width: 0; font-size: 16px; font-weight: 600; }
+    .list li .nm mark { background: #f6e7a3; color: inherit; border-radius: 3px; padding: 0 1px; }
+    .list li .ex { flex: none; max-width: 45%; font-size: 13px; color: var(--muted); text-align: right; }
+    .list .empty { cursor: default; justify-content: center; text-align: center; color: var(--muted); border-style: dashed; font-size: 14px; }
+    .picked { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 10px; background: var(--green-soft); border: 1px solid var(--green-line); }
+    .picked b { display: block; font-size: 16px; } .picked span { font-size: 13px; color: var(--muted); }
+    .picked button { margin-left: auto; flex: none; height: 36px; border: 1px solid var(--green-line); background: #fff; border-radius: 8px; padding: 0 14px; font-size: 14px; color: var(--green); font-weight: 600; }
+
+    .drop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 100%; min-height: 104px; border: 2px dashed var(--green-line); border-radius: 12px; background: #fafcf5; color: var(--green); font-weight: 700; font-size: 16px; text-align: center; padding: 14px; }
+    .drop span { font-weight: 400; font-size: 13px; color: var(--muted); }
+    .files { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .fi { position: relative; aspect-ratio: 1; border-radius: 10px; overflow: hidden; background: #ebe9df; border: 1px solid var(--line); }
+    .fi img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .fi .doc { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px; font-size: 12px; color: var(--muted); text-align: center; word-break: break-all; }
+    .fi .doc b { font-size: 15px; color: var(--red); }
+    .fi .x { position: absolute; top: 4px; right: 4px; width: 30px; height: 30px; border: 0; border-radius: 50%; background: rgba(0,0,0,.6); color: #fff; font-size: 18px; line-height: 1; display: flex; align-items: center; justify-content: center; }
+    .fi .st { position: absolute; left: 0; right: 0; bottom: 0; padding: 3px 6px; font-size: 11.5px; font-weight: 600; background: rgba(255,255,255,.9); }
+    .fi .st.ok { color: var(--green); } .fi .st.err { color: var(--red); }
+    .fi.add { display: flex; align-items: center; justify-content: center; border: 2px dashed var(--field); background: #fff; color: var(--muted); font-size: 28px; }
+
+    .btn { height: 46px; border: 0; border-radius: 10px; padding: 0 18px; font-weight: 700; font-size: 16px; background: var(--green); color: #fff; white-space: nowrap; }
+    .btn:active { background: var(--green-2); }
+    .btn.ghost { background: #fff; color: var(--green); border: 1.5px solid var(--green-line); }
+    .btn:disabled { background: #dcd9cb; color: #696b5e; }
+    .fbar { position: -webkit-sticky; position: sticky; bottom: 0; z-index: 10; background: #fff; border-top: 1px solid var(--line); padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); margin: 0 -12px -32px; box-shadow: 0 -4px 16px rgba(0,0,0,.05); }
+    .fbar .in { max-width: 640px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
+    .fbar .sum { flex: 1; min-width: 0; font-size: 13px; color: var(--muted); line-height: 1.35; }
+    .fbar .sum b { display: block; font-size: 14.5px; color: var(--ink); }
+    .fbar .btn { flex: none; min-width: 140px; height: 48px; }
+
+    .msg { padding: 36px 16px; text-align: center; color: var(--muted); background: #fff; border: 1px solid var(--line); border-radius: 14px; font-size: 14px; }
+    .msg b { display: block; color: var(--ink); font-size: 16px; margin-bottom: 4px; }
+    .done { text-align: center; padding: 28px 18px; }
+    .done .ic { width: 64px; height: 64px; margin: 0 auto 10px; border-radius: 50%; background: var(--green-soft); color: var(--green); display: flex; align-items: center; justify-content: center; }
+    .done h2 { justify-content: center; margin-bottom: 4px; }
+    .done p { margin: 0 0 16px; color: var(--muted); font-size: 14.5px; }
+    .done .acts { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .hist h3 { margin: 4px 4px 8px; font-size: 15px; }
+    .hi { display: flex; gap: 10px; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 6px; font-size: 14px; }
+    .hi .tg { flex: none; min-width: 52px; text-align: center; font-size: 12.5px; font-weight: 700; padding: 3px 6px; border-radius: 6px; background: var(--mustard-soft); color: var(--mustard-ink); }
+    .hi .tg.x { background: var(--orange-soft); color: var(--orange); }
+    .hi .bd { flex: 1; min-width: 0; } .hi .bd b { display: block; font-size: 15px; } .hi .bd span { color: var(--muted); font-size: 13px; }
+
+    .toast { position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px); max-width: calc(100% - 32px); background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 14.5px; opacity: 0; pointer-events: none; transition: .2s; z-index: 50; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .toast.err { background: var(--red); }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="top-in hrow">
+      <div class="tt"><small>งานกายภาพบำบัด · ศูนย์ฝึกกีฬา</small><h1>ส่งผล MRI / X-ray</h1></div>
+      <span class="me" id="me" hidden></span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="msg" id="boot"><b>กำลังเปิด...</b>กำลังเชื่อมต่อบัญชี LINE</div>
+
+    <section id="pageForm" hidden>
+      <div class="card" id="c1">
+        <h2><span class="n">1</span>ผลตรวจที่จะส่ง</h2>
+        <div class="kind" id="kindSeg">
+          <button type="button" data-v="mri">MRI</button><button type="button" data-v="xray">X-ray<small>เอกซเรย์</small></button>
+        </div>
+      </div>
+
+      <div class="card" id="c2">
+        <h2><span class="n">2</span>ผู้บาดเจ็บ</h2>
+        <div class="kind" id="typeSeg">
+          <button type="button" data-v="student">นักเรียน</button><button type="button" data-v="staff">บุคลากร</button>
+        </div>
+        <div id="searchBox">
+          <label class="lb" for="nameInput">ชื่อ-นามสกุล <span class="req">*</span></label>
+          <input type="search" class="input" id="nameInput" placeholder="พิมพ์ชื่อ-นามสกุล เช่น สมชาย ใจดี" autocomplete="off" enterkeyhint="search">
+          <div class="found" id="nameFound" hidden></div>
+          <ul class="list" id="nameList" hidden></ul>
+        </div>
+        <div class="picked" id="picked" hidden>
+          <div><b id="pickedName"></b><span id="pickedExtra"></span></div>
+          <button type="button" onclick="clearPerson()">เปลี่ยน</button>
+        </div>
+      </div>
+
+      <div class="card" id="c3">
+        <h2><span class="n">3</span>แนบไฟล์ผลตรวจ</h2>
+        <input type="file" id="fileInput" accept="image/*,application/pdf,.heic,.heif" multiple hidden>
+        <button type="button" class="drop" id="dropBtn" onclick="$('fileInput').click()">
+          ถ่ายรูป หรือเลือกไฟล์
+          <span>รูปฟิล์ม รูปจากจอ ใบรายงานผล หรือไฟล์ PDF · สูงสุด 10 ไฟล์</span>
+        </button>
+        <div class="files" id="files" hidden></div>
+        <div class="hint">ถ่ายให้เห็นตัวหนังสือในใบรายงานผลชัดๆ ไฟล์ละไม่เกิน 15 MB</div>
+      </div>
+
+      <div class="card">
+        <h2><span class="n">4</span>รายละเอียด <span class="opt">ไม่บังคับ</span></h2>
+        <div class="f">
+          <label class="lb" for="dateInput">วันที่ไปตรวจ</label>
+          <input type="date" class="input" id="dateInput">
+        </div>
+        <div class="f">
+          <label class="lb" for="partInput">ส่วนที่ตรวจ</label>
+          <input type="text" class="input" id="partInput" maxlength="150" placeholder="เช่น เข่าขวา, ข้อเท้าซ้าย">
+        </div>
+        <div class="f">
+          <label class="lb" for="noteInput">ข้อความถึงนักกายภาพ</label>
+          <textarea id="noteInput" maxlength="500" placeholder="เช่น ตรวจที่โรงพยาบาลไหน แพทย์บอกว่าอย่างไร"></textarea>
+        </div>
+      </div>
+
+      <div class="hist" id="hist" hidden></div>
+
+      <div class="fbar">
+        <div class="in">
+          <div class="sum" id="sum"><b>ยังไม่ครบ</b>เลือกชื่อและแนบไฟล์</div>
+          <button type="button" class="btn" id="sendBtn" onclick="send()">ส่งผลตรวจ</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="pageDone" hidden></section>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // ===== ตั้งค่า: วาง URL ของ Apps Script (Deploy > Web app) ที่ลงท้ายด้วย /exec =====
+    const API_URL = 'https://script.google.com/macros/s/AKfycby8LyybZqdxu-KUguf4d-2ttTyriy6yl6DvQ-8MUJJIhw-Ti9eRckLsJJrRCQLI1O8L/exec';
+    // เรียกฟังก์ชันใน Code.gs ผ่าน doPost (ส่งเป็น text/plain เพื่อไม่ให้เบราว์เซอร์บล็อกข้ามโดเมน)
+    // ถ้าติดต่อไม่ได้ จะแสดงสาเหตุที่แถบสีแดงด้านบนของหน้า
+    async function api(action, ...args) {
+      if (!/^https:\/\/script\.google\.com\/(a\/macros\/[^/]+|macros)\/s\/[\w-]+\/exec$/.test(API_URL.trim())) {
+        apiFail('ยังไม่ได้ใส่ API_URL หรือรูปแบบไม่ถูกต้อง', 'ต้องเป็น URL ของ Web app ที่ขึ้นต้นด้วย https://script.google.com/macros/s/ และลงท้ายด้วย /exec (ไม่ใช่ /dev และไม่ใช่ลิงก์หน้าแก้โค้ด)');
+        throw new Error('API_URL');
+      }
+      let r, text;
+      try {
+        r = await fetch(API_URL.trim(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, args }) });
+        text = await r.text();
+      } catch (e) {
+        apiFail('ติดต่อ Apps Script ไม่ได้', 'ตรวจใน Deploy > Manage deployments ว่า Execute as = Me และ Who has access = Anyone แล้วกด Deploy เป็น New version (ถ้าเป็นบัญชีองค์กรที่เลือก Anyone ไม่ได้ ต้อง Deploy จาก Gmail ส่วนตัว)');
+        throw e;
+      }
+      let j;
+      try { j = JSON.parse(text); }
+      catch (e) {
+        apiFail('Apps Script ตอบกลับมาไม่ใช่ข้อมูลของระบบ', /doPost/i.test(text) ? 'ยังไม่มีฟังก์ชัน doPost: วาง Code.gs ชุดใหม่แล้ว Deploy เป็น New version' : 'วาง Code.gs ชุดใหม่ แล้วกด Run ฟังก์ชันใดก็ได้ 1 ครั้งเพื่ออนุญาตสิทธิ์ จากนั้น Deploy เป็น New version');
+        throw e;
+      }
+      if (!j.ok) { apiFail('Apps Script แจ้งข้อผิดพลาด', j.error || ''); throw new Error(j.error || 'error'); }
+      return j.data;
+    }
+    function apiFail(title, how) {
+      let el = document.getElementById('apiErr');
+      if (!el) {
+        el = document.createElement('div'); el.id = 'apiErr';
+        el.style.cssText = 'background:#fff0ec;color:#b4260f;border-bottom:1px solid #f9c4b8;padding:12px 16px;font-size:14px;line-height:1.5';
+        document.body.insertBefore(el, document.body.firstChild);
+      }
+      el.innerHTML = '<b>' + title + '</b><br>' + how;
+    }
+    const LIFF_ID = "2012139010-7fIW6ayB";
+    const MAX_FILES = 10, MAX_BYTES = 15 * 1024 * 1024;
+    const MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const thaiDate = s => { const p = String(s || '').split(/[- :]/); return p.length < 3 ? '' : (+p[2]) + ' ' + MONTHS[+p[1] - 1] + ' ' + String(+p[0] + 543).slice(-2); };
+    const S = { sid: '', kind: 'mri', type: 'student', person: null, names: {}, files: [], busy: false };
+
+    let toastT;
+    function toast(msg, err) {
+      const t = $('toast'); t.textContent = msg; t.className = 'toast show' + (err ? ' err' : '');
+      clearTimeout(toastT); toastT = setTimeout(() => { t.className = 'toast' + (err ? ' err' : ''); }, 3600);
+    }
+    function markSeg(id, v) { $(id).querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); }
+    const kindLabel = () => S.kind === 'xray' ? 'X-ray' : 'MRI';
+
+    // ---------------- เข้าสู่ระบบ LINE ----------------
+    const LINE_KEY = 'line_sess';   // ใช้ร่วมกับหน้าจองคิว: จำการเข้าสู่ระบบ LINE ไว้ในเครื่อง
+    function savedLine() {
+      try { const o = JSON.parse(localStorage.getItem(LINE_KEY) || 'null'); return o && o.sid && (+o.sid.split('.')[1] || 0) > Date.now() + 60000 ? o : null; } catch (e) { return null; }
+    }
+    function saveLine(o) { try { o ? localStorage.setItem(LINE_KEY, JSON.stringify({ sid: o.sid, name: o.name || '', picture: o.picture || '' })) : localStorage.removeItem(LINE_KEY); } catch (e) {} }
+    async function lineLoginFresh() {
+      let token = '';
+      try {
+        await liff.init({ liffId: LIFF_ID });
+        if (liff.isLoggedIn()) token = liff.getAccessToken() || '';
+        else { liff.login({ redirectUri: location.href.split('#')[0] }); return null; }
+      } catch (e) { $('boot').innerHTML = '<b>เปิดหน้านี้ไม่ได้</b>กรุณาเปิดจากเมนูใน LINE OA ของศูนย์ฝึก'; return null; }
+      try {
+        const r = await api('lineLogin', token);
+        if (!r || !r.ok) throw new Error((r && r.message) || '');
+        saveLine(r); return r;
+      } catch (e) { $('boot').innerHTML = '<b>เชื่อมต่อ LINE ไม่สำเร็จ</b>' + esc(e.message); return null; }
+    }
+    async function main() {
+      let r = savedLine();
+      if (r) {
+        // ใช้ข้อมูลที่จำไว้ทันที ตรวจกับระบบเบื้องหลัง ถ้าใช้ไม่ได้แล้วค่อยเชื่อม LINE ใหม่
+        liff.init({ liffId: LIFF_ID }).catch(() => {});
+        api('checkSid', r.sid).then(async ok => {
+          if (ok) return;
+          saveLine(null);
+          const n = await lineLoginFresh(); if (n) { S.sid = n.sid; loadHist(); }
+        }).catch(() => {});
+      } else {
+        r = await lineLoginFresh();
+        if (!r) return;
+      }
+      S.sid = r.sid;
+      const me = $('me'); me.hidden = false;
+      me.innerHTML = (r.picture ? '<img src="' + esc(r.picture) + '" alt="">' : '<i></i>') + esc(r.name || 'LINE');
+      $('boot').hidden = true; $('pageForm').hidden = false;
+      const q = new URLSearchParams(location.search).get('type');
+      if (q === 'xray' || q === 'mri') S.kind = q;
+      markSeg('kindSeg', S.kind); markSeg('typeSeg', S.type);
+      loadNames(S.type); loadHist(); update();
+    }
+
+    // ---------------- 1. ชนิดผล ----------------
+    $('kindSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.kind = b.dataset.v; markSeg('kindSeg', S.kind); update(); });
+
+    // ---------------- 2. ผู้บาดเจ็บ ----------------
+    async function loadNames(type) {
+      if (S.names[type] || S.names[type + '_loading']) return;
+      S.names[type + '_loading'] = true;
+      if (type === S.type) $('nameInput').placeholder = 'กำลังโหลดรายชื่อ...';
+      try { S.names[type] = await api('getNames', type) || []; }
+      catch (e) { toast('โหลดรายชื่อไม่สำเร็จ กรุณาลองใหม่', true); }
+      S.names[type + '_loading'] = false;
+      if (type === S.type) { $('nameInput').placeholder = 'พิมพ์ชื่อ-นามสกุล เช่น สมชาย ใจดี'; if (document.activeElement === $('nameInput')) filterNames(); }
+    }
+    $('typeSeg').addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b || b.dataset.v === S.type) return;
+      S.type = b.dataset.v; markSeg('typeSeg', S.type); clearPerson(); loadNames(S.type);
+    });
+    function hl(name, words) {
+      const low = name.toLowerCase(), on = new Array(name.length).fill(false);
+      words.forEach(w => {
+        const i = low.indexOf(w); if (i === -1) return;
+        let e = i + w.length;
+        while (e < name.length && /[ัิ-ฺ็-๎]/.test(name[e])) e++;
+        for (let k = i; k < e; k++) on[k] = true;
+      });
+      let out = '', open = false;
+      for (let k = 0; k < name.length; k++) {
+        if (on[k] && !open) { out += '<mark>'; open = true; }
+        if (!on[k] && open) { out += '</mark>'; open = false; }
+        out += esc(name[k]);
+      }
+      return out + (open ? '</mark>' : '');
+    }
+    function filterNames() {
+      const list = $('nameList'), found = $('nameFound'), raw = $('nameInput').value.trim().toLowerCase(), all = S.names[S.type];
+      if (!raw) { list.hidden = true; found.hidden = true; return; }
+      found.hidden = false;
+      if (!all) { found.textContent = 'กำลังโหลดรายชื่อ...'; list.hidden = true; return; }
+      const words = raw.split(/\s+/).filter(Boolean);
+      const m = all.map(p => {
+        const n = p.name.toLowerCase(), parts = n.split(' ');
+        if (!words.every(w => n.indexOf(w) !== -1)) return null;
+        return { p, score: n.indexOf(raw) === 0 ? 0 : parts.some(x => x.indexOf(words[0]) === 0) ? 1 : 2 };
+      }).filter(Boolean).sort((a, b) => a.score - b.score || a.p.name.localeCompare(b.p.name, 'th'));
+      const show = m.slice(0, 30);
+      found.textContent = m.length ? 'พบ ' + m.length + ' ชื่อ · แตะชื่อผู้บาดเจ็บ' : '';
+      found.hidden = !m.length;
+      list.innerHTML = show.length
+        ? show.map((x, k) => '<li data-k="' + k + '" role="button"><span class="nm">' + hl(x.p.name, words) + '</span><span class="ex">' + esc(x.p.extra) + '</span></li>').join('')
+        : '<li class="empty">ไม่พบชื่อ "' + esc(raw) + '"<br>ลองพิมพ์แค่ชื่อหรือแค่นามสกุล</li>';
+      list.querySelectorAll('li[data-k]').forEach(li => li.addEventListener('click', () => pickPerson(show[+li.dataset.k].p)));
+      list.hidden = false;
+    }
+    $('nameInput').addEventListener('input', filterNames);
+    $('nameInput').addEventListener('focus', filterNames);
+    function pickPerson(p) {
+      S.person = p;
+      $('pickedName').textContent = p.name;
+      $('pickedExtra').textContent = p.extra ? (S.type === 'staff' ? 'ตำแหน่ง ' : 'กีฬา ') + p.extra : (S.type === 'staff' ? 'บุคลากร' : 'นักเรียน');
+      $('picked').hidden = false; $('searchBox').hidden = true;
+      $('c2').classList.remove('need'); update();
+    }
+    function clearPerson() {
+      S.person = null;
+      $('picked').hidden = true; $('searchBox').hidden = false; $('nameInput').value = ''; $('nameList').hidden = true; $('nameFound').hidden = true;
+      update();
+    }
+
+    // ---------------- 3. แนบไฟล์ ----------------
+    function mimeOf(f) {
+      if (f.type) return f.type.toLowerCase();
+      const ext = (f.name.split('.').pop() || '').toLowerCase();
+      return { heic: 'image/heic', heif: 'image/heif', pdf: 'application/pdf', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png' }[ext] || '';
+    }
+    $('fileInput').addEventListener('change', e => {
+      const list = Array.from(e.target.files || []); e.target.value = '';
+      for (const f of list) {
+        if (S.files.length >= MAX_FILES) { toast('แนบได้สูงสุด ' + MAX_FILES + ' ไฟล์', true); break; }
+        const mime = mimeOf(f);
+        if (!/^image\/(jpeg|png|webp|heic|heif)$|^application\/pdf$/.test(mime)) { toast('ไฟล์ ' + f.name + ' ไม่รองรับ (ใช้รูปภาพหรือ PDF)', true); continue; }
+        if (f.size > MAX_BYTES && !/^image\/(jpeg|png|webp)$/.test(mime)) { toast('ไฟล์ ' + f.name + ' ใหญ่เกิน 15 MB', true); continue; }
+        S.files.push({ file: f, mime, url: /^image\/(jpeg|png|webp)$/.test(mime) ? URL.createObjectURL(f) : '', state: '', id: '' });
+      }
+      $('c3').classList.remove('need'); renderFiles(); update();
+    });
+    function renderFiles() {
+      const box = $('files');
+      box.hidden = !S.files.length; $('dropBtn').hidden = !!S.files.length;
+      box.innerHTML = S.files.map((x, i) =>
+        '<div class="fi">' + (x.url ? '<img src="' + x.url + '" alt="">' : '<div class="doc"><b>' + (x.mime === 'application/pdf' ? 'PDF' : 'รูป') + '</b>' + esc(x.file.name.slice(0, 40)) + '</div>') +
+        (x.state ? '<div class="st ' + (x.state === 'ส่งแล้ว' ? 'ok' : x.state === 'ไม่สำเร็จ' ? 'err' : '') + '">' + x.state + '</div>' : '') +
+        (S.busy ? '' : '<button type="button" class="x" aria-label="ลบไฟล์" onclick="removeFile(' + i + ')">×</button>') + '</div>').join('') +
+        (S.files.length < MAX_FILES && !S.busy ? '<button type="button" class="fi add" aria-label="เพิ่มไฟล์" onclick="$(\'fileInput\').click()">+</button>' : '');
+    }
+    function removeFile(i) { const x = S.files.splice(i, 1)[0]; if (x && x.url) URL.revokeObjectURL(x.url); renderFiles(); update(); }
+
+    // ย่อรูปใหญ่ให้ส่งเร็วขึ้น (ยังอ่านตัวหนังสือในใบรายงานได้ชัด)
+    function readB64(blob) { return new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = no; r.readAsDataURL(blob); }); }
+    async function prepare(x) {
+      if (!/^image\/(jpeg|png|webp)$/.test(x.mime) || x.file.size < 1.5 * 1024 * 1024) return { mime: x.mime, data: await readB64(x.file) };
+      try {
+        const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = x.url; });
+        const k = Math.min(1, 2400 / Math.max(img.naturalWidth, img.naturalHeight));
+        const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        return { mime: 'image/jpeg', data: c.toDataURL('image/jpeg', 0.88) };
+      } catch (e) { return { mime: x.mime, data: await readB64(x.file) }; }
+    }
+
+    // ---------------- ส่ง ----------------
+    function update() {
+      const miss = [];
+      if (!S.person) miss.push('เลือกชื่อ');
+      if (!S.files.length) miss.push('แนบไฟล์');
+      $('sum').innerHTML = miss.length ? '<b>ยังไม่ครบ</b>' + miss.join(' และ ') : '<b>ส่งผล ' + kindLabel() + ' · ' + S.files.length + ' ไฟล์</b>' + esc(S.person.name);
+      $('sendBtn').textContent = 'ส่งผล ' + kindLabel();
+    }
+    async function send() {
+      if (S.busy) return;
+      if (!S.person) { $('c2').classList.add('need'); $('c2').scrollIntoView({ behavior: 'smooth', block: 'center' }); toast('กรุณาเลือกชื่อผู้บาดเจ็บ', true); return; }
+      if (!S.files.length) { $('c3').classList.add('need'); $('c3').scrollIntoView({ behavior: 'smooth', block: 'center' }); toast('กรุณาแนบไฟล์ผลตรวจ', true); return; }
+      S.busy = true; const btn = $('sendBtn'); btn.disabled = true;
+      try {
+        for (let i = 0; i < S.files.length; i++) {
+          const x = S.files[i];
+          if (x.id) continue;
+          x.state = 'กำลังส่ง...'; renderFiles(); btn.textContent = 'กำลังส่ง ' + (i + 1) + '/' + S.files.length;
+          try {
+            const p = await prepare(x);
+            const r = await api('mriUpload', S.sid, { mime: p.mime, data: p.data, who: S.person.name, no: i, kind: S.kind });
+            x.id = r.id; x.state = 'ส่งแล้ว';
+          } catch (e) { x.state = 'ไม่สำเร็จ'; renderFiles(); throw e; }
+          renderFiles();
+        }
+        btn.textContent = 'กำลังบันทึก...';
+        await api('mriSubmit', S.sid, {
+          kind: S.kind, type: S.type, name: S.person.name, extra: S.person.extra || '',
+          date: $('dateInput').value, part: $('partInput').value.trim(), note: $('noteInput').value.trim(),
+          files: S.files.map(x => x.id)
+        });
+        showDone();
+      } catch (e) {
+        toast('ส่งไม่สำเร็จ: ' + (e.message || 'กรุณาลองใหม่') + ' · กดส่งอีกครั้งได้', true);
+        btn.textContent = 'ส่งอีกครั้ง';
+      } finally { S.busy = false; btn.disabled = false; renderFiles(); }
+    }
+    function showDone() {
+      const n = S.files.length, who = S.person.name;
+      $('pageForm').hidden = true; $('pageDone').hidden = false; window.scrollTo(0, 0);
+      $('pageDone').innerHTML = '<div class="card done"><div class="ic"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>' +
+        '<h2>ส่งผล ' + kindLabel() + ' แล้ว</h2><p>' + esc(who) + ' · ' + n + ' ไฟล์<br>นักกายภาพจะตรวจดูและติดต่อกลับ</p>' +
+        '<div class="acts"><button type="button" class="btn ghost" onclick="again()">ส่งไฟล์เพิ่ม</button>' +
+        (liff.isInClient() ? '<button type="button" class="btn" onclick="liff.closeWindow()">ปิดหน้านี้</button>' : '') + '</div></div>';
+    }
+    function again() {
+      S.files.forEach(x => x.url && URL.revokeObjectURL(x.url)); S.files = [];
+      $('dateInput').value = ''; $('partInput').value = ''; $('noteInput').value = '';
+      renderFiles(); update(); loadHist();
+      $('pageDone').hidden = true; $('pageForm').hidden = false; window.scrollTo(0, 0);
+    }
+
+    // ---------------- ที่เคยส่ง ----------------
+    async function loadHist() {
+      let h = [];
+      try { h = await api('mriMine', S.sid) || []; } catch (e) { return; }
+      const el = $('hist');
+      el.hidden = !h.length;
+      el.innerHTML = '<h3>ที่เคยส่งจากบัญชีนี้</h3>' + h.slice(0, 5).map(x =>
+        '<div class="hi"><span class="tg' + (/x/i.test(x.kind) ? ' x' : '') + '">' + esc(x.kind || 'MRI') + '</span><div class="bd"><b>' + esc(x.name) + '</b><span>ส่งเมื่อ ' + thaiDate(x.at) + ' · ' + x.count + ' ไฟล์' + (x.part ? ' · ' + esc(x.part) : '') + '</span></div></div>').join('');
+    }
+
+    document.addEventListener('click', e => { if (!e.target.closest('#searchBox')) { $('nameList').hidden = true; $('nameFound').hidden = true; } });
+    main();
+  </script>
+</body>
+</html>

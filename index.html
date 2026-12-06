@@ -417,7 +417,25 @@
     // ---------------- เชื่อมบัญชี LINE ----------------
     // เปิดผ่าน LINE: LIFF ให้ access token -> เซิร์ฟเวอร์ตรวจกับ LINE แล้วออกรหัสเซสชัน
     // เปิดจากเบราว์เซอร์ทั่วไป: กดปุ่ม "เข้าสู่ระบบด้วย LINE" ได้ (ไม่บังคับ)
+    // จำการเข้าสู่ระบบ LINE ไว้ในเครื่อง (ใช้ร่วมกับหน้าส่งผล MRI) เปิดครั้งต่อไปไม่ต้องยืนยันใหม่
+    const LINE_KEY = 'line_sess';
+    function savedLine() {
+      try { const o = JSON.parse(localStorage.getItem(LINE_KEY) || 'null'); return o && o.sid && (+o.sid.split('.')[1] || 0) > Date.now() + 60000 ? o : null; } catch (e) { return null; }
+    }
+    function saveLine(o) { try { o ? localStorage.setItem(LINE_KEY, JSON.stringify({ sid: o.sid, name: o.name || '', picture: o.picture || '' })) : localStorage.removeItem(LINE_KEY); } catch (e) {} }
+
     async function connectLine(loc) {
+      const saved = savedLine();
+      if (saved) {
+        // ใช้ข้อมูลที่จำไว้ทันที แล้วตรวจกับระบบเบื้องหลัง ถ้าใช้ไม่ได้แล้วค่อยเชื่อม LINE ใหม่
+        S.sid = saved.sid; S.lineName = saved.name; S.linePic = saved.picture; S.inLine = /Line\//i.test(navigator.userAgent);
+        showLineUser(); refreshMineCount();
+        liff.init({ liffId: LIFF_ID }).then(() => { S.liffReady = true; S.inLine = liff.isInClient() || S.inLine; $('btnClose').hidden = !S.inLine; }).catch(() => {});
+        $('btnClose').hidden = !S.inLine;
+        const ok = await run('checkSid', saved.sid).catch(() => true);
+        if (ok) return;
+        saveLine(null); S.sid = '';
+      }
       let token = '', why = '';
       const lineUA = /Line\//i.test(navigator.userAgent);
       S.inLine = lineUA;
@@ -445,12 +463,9 @@
       if (token) {
         try {
           const r = await run('lineLogin', token);
-          if (r && r.ok) { S.sid = r.sid; S.lineName = r.name; S.linePic = r.picture; try { sessionStorage.setItem('physio_sid', JSON.stringify(r)); } catch (e) {} }
+          if (r && r.ok) { S.sid = r.sid; S.lineName = r.name; S.linePic = r.picture; saveLine(r); }
           else why = (r && r.message) || 'ตรวจสอบบัญชี LINE ไม่ผ่าน';
         } catch (e) { why = 'ติดต่อเซิร์ฟเวอร์ไม่ได้ขณะเชื่อม LINE'; }
-      }
-      if (!S.sid) {   // ใช้เซสชันเดิม (อายุ 12 ชม.) ถ้าเคยเชื่อมแล้ว
-        try { const o = JSON.parse(sessionStorage.getItem('physio_sid') || 'null'); if (o && o.sid) { S.sid = o.sid; S.lineName = o.name; S.linePic = o.picture; } } catch (e) {}
       }
       S.lineWhy = why;
       showLineUser();
