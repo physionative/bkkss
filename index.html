@@ -2,6 +2,25 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8">
+  <script>
+    // เปิดจากลิงก์ LIFF ที่ต่อท้ายด้วยหน้าอื่น (เช่น .../mri.html, .../physio.html)
+    // LINE จะส่งมาที่หน้านี้ก่อนพร้อม liff.state -> พาไปหน้านั้นทันที ไม่ต้องรอโหลดหน้าจองคิว
+    (function () {
+      try {
+        var q = new URLSearchParams(location.search), st = q.get('liff.state');
+        if (!st) return;
+        var m = /^\/?([\w-]+\.html)(\?[^#]*)?(#.*)?$/.exec(st);
+        if (!m || m[1] === 'index.html') return;
+        q.delete('liff.state');
+        var extra = new URLSearchParams((m[2] || '').slice(1));
+        extra.forEach(function (v, k) { q.set(k, v); });
+        var qs = q.toString();
+        var base = location.pathname.replace(/[^/]*$/, '');
+        location.replace(base + m[1] + (qs ? '?' + qs : '') + (location.hash || m[3] || ''));
+        document.documentElement.style.display = 'none';
+      } catch (e) {}
+    })();
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>จองคิวกายภาพบำบัด</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
