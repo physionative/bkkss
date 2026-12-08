@@ -146,6 +146,7 @@
     .hrec .d span { font-weight: 600; font-size: var(--fs-tag); padding: 1px 8px; border-radius: 6px; background: #fff; color: var(--muted); }
     .hrec .d span.n { background: var(--green-soft); color: var(--green); }
     .hrec dl { display: grid; grid-template-columns: 74px 1fr; gap: 3px 8px; margin: 6px 0 0; }
+    .dfrom { display: block; color: var(--muted); font-size: var(--fs-tag); }
     .hrec dt { color: var(--muted); font-size: var(--fs-meta); } .hrec dd { margin: 0; }
     .more { width: 100%; height: 40px; border: 1.5px dashed var(--field); border-radius: 10px; background: #fff; color: var(--green); font-weight: 600; font-size: var(--fs-body); }
     select.input { text-overflow: ellipsis; padding-right: 32px; }
@@ -536,7 +537,7 @@
       const isNew = /ใหม่/.test(h.kind || '');
       const inj = [h.diagnosis, h.part ? enOnly(h.part) : '', h.side].filter(Boolean).join(' · ');
       return '<div class="hrec"><div class="d">' + esc(h.date || '-') + '<span class="' + (isNew ? 'n' : '') + '">' + (isNew ? 'บาดเจ็บใหม่' : 'ติดตามผล') + '</span></div><dl>' +
-        '<dt>การบาดเจ็บ</dt><dd>' + (inj ? esc(inj) : '<span style="color:#76786a">-</span>') + '</dd>' +
+        '<dt>การบาดเจ็บ</dt><dd>' + (inj ? esc(inj) : '<span style="color:#76786a">-</span>') + (h.diagFrom ? '<small class="dfrom">วินิจฉัยล่าสุด (' + esc(dShort(h.diagFrom) || h.diagFrom) + ')</small>' : '') + '</dd>' +
         '<dt>การรักษา</dt><dd>' + esc(h.treatment || '-') + '</dd>' +
         '<dt>ผู้รักษา</dt><dd>' + esc(h.by || '-') + '</dd></dl></div>';
     }
@@ -681,7 +682,7 @@
         '<div class="thumbs">' + m.files.map((f, j) => '<button type="button" class="th" data-i="' + i + '" data-j="' + j + '">' + (/^image\/(jpeg|png|webp|gif)/.test(f.mime) ? '<img data-id="' + esc(f.id) + '" alt="">' : '') +
           '<span class="lbl' + (/pdf/.test(f.mime) ? ' pdf' : '') + '">' + (/pdf/.test(f.mime) ? 'PDF' : /^image/.test(f.mime) ? '...' : 'ไฟล์') + '</span></button>').join('') + '</div></div>').join('');
       const inj = d.injuries.map(h => '<div class="ir"><div class="d">' + (dShort(h.date) || '-') + '<span class="' + (/ใหม่/.test(h.kind) ? 'n' : '') + '">' + (/ใหม่/.test(h.kind) ? 'ใหม่' : 'ติดตามผล') + ' · #' + esc(h.no) + '</span></div><dl>' +
-        (h.diagnosis ? '<dt>วินิจฉัย</dt><dd>' + esc(h.diagnosis) + '</dd>' : '') +
+        (h.diagnosis ? '<dt>วินิจฉัย</dt><dd>' + esc(h.diagnosis) + (h.diagFrom ? '<small class="dfrom">วินิจฉัยล่าสุด (' + esc(dShort(h.diagFrom) || h.diagFrom) + ')</small>' : '') + '</dd>' : '') +
         (h.part || h.side ? '<dt>ส่วนที่เจ็บ</dt><dd>' + esc([String(h.part).replace(/^[\u0E00-\u0E7F\s]+(?=[A-Za-z])/, ''), h.side].filter(Boolean).join(' · ')) + '</dd>' : '') +
         (h.type ? '<dt>Type</dt><dd>' + esc(h.type) + '</dd>' : '') +
         (h.treatment ? '<dt>Treatment</dt><dd>' + esc(h.treatment) + '</dd>' : '') +
