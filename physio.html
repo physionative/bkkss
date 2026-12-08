@@ -173,6 +173,9 @@
     .sbox { position: relative; margin-bottom: 10px; }
     .sbox .input { padding-left: 40px; }
     .sbox svg { position: absolute; left: 12px; top: 13px; color: var(--muted); }
+    .bseg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; padding: 3px; margin-bottom: 8px; border-radius: 12px; background: #ebe9df; }
+    .bseg button { height: 36px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font-size: var(--fs-body); font-weight: 600; }
+    .bseg button.on { background: #fff; color: var(--green); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
     .sfil { display: flex; gap: 6px; margin-bottom: 10px; }
     .sfil button { height: 34px; padding: 0 12px; border: 1px solid var(--field); border-radius: 17px; background: #fff; font-size: var(--fs-body); font-weight: 600; color: var(--muted); }
     .pager { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 14px 0 4px; }
@@ -277,6 +280,7 @@
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
         <input type="search" class="input" id="athQ" placeholder="พิมพ์ชื่อ-นามสกุล หรือกีฬา" autocomplete="off" enterkeyhint="search">
       </div>
+      <div class="bseg" id="athBr"></div>
       <div class="sfil" id="athFil"></div>
       <div id="athList"><div class="msg">กำลังโหลดรายชื่อ...</div></div>
     </section>
@@ -608,7 +612,7 @@
     // ================= ค้นหานักกีฬา + ผล MRI / X-ray =================
     const MON = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
     const dShort = s => { const p = String(s || '').split(/[- :]/); return p.length < 3 || !+p[0] ? '' : (+p[2]) + ' ' + MON[+p[1] - 1] + ' ' + String(+p[0] + 543).slice(-2); };
-    const A = { index: null, loading: false, fil: 'all', page: 1, cur: null, files: {}, view: null };
+    const A = { index: null, loading: false, fil: 'all', br: '', page: 1, cur: null, files: {}, view: null };
     const PER_PAGE = 20;
     function preloadIndex(strict) {
       if (A.index) return Promise.resolve(A.index);
@@ -634,11 +638,16 @@
     function renderSearch() {
       if (!A.index) return;
       const F = [['all', 'ทั้งหมด'], ['scan', 'มีผล MRI / X-ray']];
-      const nScan = A.index.filter(x => x.mri || x.xray).length;
+      const nScan = A.index.filter(x => (x.mri || x.xray) && (!A.br || (String(x.branch).match(/\d/) || [''])[0] === A.br)).length;
       $('athFil').innerHTML = F.map(f => '<button type="button" class="' + (A.fil === f[0] ? 'on' : '') + '" data-f="' + f[0] + '">' + f[1] + (f[0] === 'scan' ? ' · ' + nScan : '') + '</button>').join('');
       $('athFil').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { A.fil = b.dataset.f; A.page = 1; renderSearch(); }));
       const raw = $('athQ').value.trim().toLowerCase(), words = raw.split(/\s+/).filter(Boolean);
-      let list = A.index.filter(x => A.fil === 'all' || x.mri || x.xray);
+      // แถบแยกแห่ง
+      const brOf = x => (String(x.branch).match(/\d/) || [''])[0];
+      const B = [['', 'ทุกแห่ง'], ['1', 'แห่ง 1'], ['2', 'แห่ง 2'], ['3', 'แห่ง 3']];
+      $('athBr').innerHTML = B.map(b => '<button type="button" class="' + (A.br === b[0] ? 'on' : '') + '" data-b="' + b[0] + '">' + b[1] + '</button>').join('');
+      $('athBr').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { A.br = b.dataset.b; A.page = 1; renderSearch(); }));
+      let list = A.index.filter(x => (A.fil === 'all' || x.mri || x.xray) && (!A.br || brOf(x) === A.br));
       if (words.length) list = list.filter(x => { const t = (x.name + ' ' + x.sport).toLowerCase(); return words.every(w => t.indexOf(w) !== -1); });
       else list = list.filter(x => x.saved || x.last || x.mri || x.xray);
       // คนที่เพิ่งบันทึกการรักษา / ส่งผลตรวจล่าสุดอยู่บนสุด
