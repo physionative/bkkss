@@ -153,6 +153,20 @@
     /* ---------- แท็บหลัก: คิว / ค้นหานักกีฬา ---------- */
     .modes { display: flex; gap: 4px; margin-top: 10px; }
     .modes button { flex: 1; height: 38px; border: 0; border-radius: 10px; background: rgba(255,255,255,.12); color: rgba(255,255,255,.88); font-size: var(--fs-body); font-weight: 600; }
+    .modes button { position: relative; }
+    .bdg { display: inline-block; min-width: 18px; height: 18px; margin-left: 5px; padding: 0 5px; border-radius: 9px; background: var(--red, #c62828); color: #fff; font-size: var(--fs-tag); font-style: normal; font-weight: 700; line-height: 18px; vertical-align: 1px; }
+    .sc { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 8px; }
+    .sc.new { border-color: var(--green-line); box-shadow: inset 3px 0 0 var(--green); }
+    .sc .h { display: flex; align-items: center; gap: 8px; }
+    .sc .who { flex: 1; min-width: 0; border: 0; background: none; padding: 0; text-align: left; color: var(--ink); }
+    .sc .who b { display: block; font-size: var(--fs-strong); text-decoration: underline; text-decoration-color: var(--field); text-underline-offset: 3px; }
+    .sc .who span { display: block; font-size: var(--fs-meta); color: var(--muted); }
+    .sc .when { flex: none; text-align: right; font-size: var(--fs-meta); color: var(--muted); }
+    .sc .when .nw { display: inline-block; margin-bottom: 2px; padding: 0 6px; border-radius: 6px; background: var(--green); color: #fff; font-size: var(--fs-tag); font-weight: 700; }
+    .sc .meta { font-size: var(--fs-meta); color: #3d4135; margin-top: 8px; display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; }
+    .sc .meta dt { color: var(--muted); } .sc .meta dd { margin: 0; }
+    .sc .seen { margin-top: 8px; font-size: var(--fs-tag); color: var(--muted); }
+    .loadmore { display: block; width: 100%; height: 44px; margin: 6px 0; border: 1px solid var(--field); border-radius: 10px; background: #fff; color: var(--green); font-size: var(--fs-body); font-weight: 600; }
     .modes button.on { background: var(--mustard); color: #2f2600; }
 
     /* ---------- ค้นหานักกีฬา ---------- */
@@ -220,7 +234,7 @@
         <span class="me" id="me" hidden></span>
       </div>
       <nav class="modes" id="modes" hidden>
-        <button type="button" data-m="queue">คิวกายภาพ</button><button type="button" data-m="search">ค้นหานักกีฬา</button>
+        <button type="button" data-m="queue">คิวกายภาพ</button><button type="button" data-m="scans">ผลตรวจ<i class="bdg" id="scanBdg" hidden></i></button><button type="button" data-m="search">ค้นหานักกีฬา</button>
       </nav>
       <nav class="seg" id="branchSeg" hidden>
         <button type="button" data-v="1">แห่ง 1<small id="c1">-</small></button>
@@ -265,6 +279,11 @@
       </div>
       <div class="sfil" id="athFil"></div>
       <div id="athList"><div class="msg">กำลังโหลดรายชื่อ...</div></div>
+    </section>
+
+    <!-- ผล MRI / X-ray ที่ส่งเข้ามาล่าสุด -->
+    <section id="pageScans" hidden>
+      <div id="scanList"><div class="msg">กำลังโหลด...</div></div>
     </section>
 
     <!-- ข้อมูลนักกีฬา -->
@@ -325,10 +344,10 @@
       clearTimeout(toastT); toastT = setTimeout(() => { t.className = 'toast' + (err ? ' err' : ''); }, 3600);
     }
     function show(id) {
-      ['boot', 'deny', 'pageList', 'pageForm', 'pageSearch', 'pageAthlete'].forEach(x => $(x).hidden = x !== id);
+      ['boot', 'deny', 'pageList', 'pageForm', 'pageSearch', 'pageScans', 'pageAthlete'].forEach(x => $(x).hidden = x !== id);
       $('branchSeg').hidden = id !== 'pageList';
-      $('modes').hidden = !(id === 'pageList' || id === 'pageSearch');
-      $('modes').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.m === (id === 'pageSearch' ? 'search' : 'queue')));
+      $('modes').hidden = !(id === 'pageList' || id === 'pageSearch' || id === 'pageScans');
+      $('modes').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.m === (id === 'pageSearch' ? 'search' : id === 'pageScans' ? 'scans' : 'queue')));
       window.scrollTo(0, 0);
     }
 
@@ -355,7 +374,7 @@
       S.branch = staff.branch || '1';
       if (today) S.date = today;
       $('branchSeg').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { S.branch = b.dataset.v; markBranch(); loadCases(); }));
-      $('modes').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { if (b.dataset.m === 'search') openSearch(); else { show('pageList'); loadCases(true); } }));
+      $('modes').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { if (b.dataset.m === 'search') openSearch(); else if (b.dataset.m === 'scans') openScans(); else { show('pageList'); loadCases(true); } }));
       markBranch(); renderDate(); show('pageList');
       if (cases && cases.branch === S.branch && cases.date === S.date) { S.data = cases; renderCases(); }
       else $('list').innerHTML = '<div class="msg">กำลังโหลด...</div>';
@@ -408,6 +427,7 @@
         show('deny'); return;
       }
       saveMe({ staff: me.staff, cases: me.cases || null });
+      if (me.mriNew != null) setScanBadge(me.mriNew);
       enterApp(me.staff, me.today, me.cases);
       if (me.today && me.today !== S.date && !S.touched) { S.date = me.today; renderDate(); }
       if (me.cases && me.cases.branch === S.branch && me.cases.date === S.date) { S.data = me.cases; renderCases(); }
@@ -596,6 +616,7 @@
       return strict ? A.loading : A.loading.catch(() => null);
     }
     async function openSearch() {
+      A.back = 'pageSearch';
       show('pageSearch');
       if (!A.index) {
         if (!A.loading) $('athList').innerHTML = '<div class="msg">กำลังโหลดรายชื่อ...</div>';
@@ -641,10 +662,10 @@
     async function openAthlete(x) {
       show('pageAthlete');
       const el = $('pageAthlete');
-      el.innerHTML = '<div class="fhead"><button type="button" class="back" onclick="show(\'pageSearch\')" aria-label="กลับ"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><h2>' + esc(x.name) + '<small>' + esc([x.sport, x.branch].filter(Boolean).join(' · ')) + '</small></h2></div><div class="msg">กำลังโหลด...</div>';
+      el.innerHTML = '<div class="fhead"><button type="button" class="back" onclick="show(A.back || \'pageSearch\')" aria-label="กลับ"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><h2>' + esc(x.name) + '<small>' + esc([x.sport, x.branch].filter(Boolean).join(' · ')) + '</small></h2></div><div class="msg">กำลังโหลด...</div>';
       let d;
       try { d = await api('physioAthlete', S.sid, x.name); } catch (e) { el.querySelector('.msg').innerHTML = '<b>โหลดไม่สำเร็จ</b>' + esc(e.message); return; }
-      A.cur = d;
+      A.cur = d; A.vlist = d.mri;
       const scans = d.mri.map((m, i) => '<div class="mr"><div class="h"><span class="pill' + (/x/i.test(m.kind) ? ' x' : '') + '">' + esc(m.kind) + '</span><b>' + (m.part ? esc(m.part) : 'ผลตรวจ') + '</b><small>' + m.files.length + ' ไฟล์</small></div>' +
         '<div class="meta">' + (m.date ? '<div><span>วันที่ตรวจ</span> ' + dShort(m.date) + '</div>' : '') + '<div><span>ส่งเมื่อ</span> ' + dShort(m.at) + ' ' + esc(String(m.at).slice(11)) + ' น.' + (m.sender ? ' · จาก LINE ' + esc(m.sender) : '') + '</div>' +
         (m.note ? '<div><span>ข้อความ</span> ' + esc(m.note) + '</div>' : '') + '</div>' +
@@ -662,29 +683,92 @@
         '<div class="sec-h"><h3>ประวัติการบาดเจ็บ</h3><span>' + d.injTotal + ' ครั้ง</span></div>' + (inj || '<div class="msg">ยังไม่มีประวัติในชีต Injuries</div>') +
         (d.injTotal > d.injuries.length ? '<p class="foot">แสดง ' + d.injuries.length + ' ครั้งล่าสุด</p>' : '');
       el.querySelectorAll('.th').forEach(b => b.addEventListener('click', () => openViewer(+b.dataset.i, +b.dataset.j)));
-      el.querySelectorAll('img[data-id]').forEach(img => loadFile(img.dataset.id).then(u => { img.src = u; const l = img.nextElementSibling; if (l) l.remove(); }).catch(() => { const l = img.nextElementSibling; if (l) l.textContent = 'เปิดไม่ได้'; }));
+      el.querySelectorAll('img[data-id]').forEach(img => loadFile(img.dataset.id).then(r => { img.src = r.url; const l = img.nextElementSibling; if (l) l.remove(); }).catch(() => { const l = img.nextElementSibling; if (l) l.textContent = 'เปิดไม่ได้'; }));
     }
     // ดึงไฟล์ผ่านระบบ (ไม่ต้องแชร์ Drive) แล้วเก็บไว้ใช้ซ้ำ
+    // ---------------- ผลตรวจที่ส่งเข้ามาล่าสุด ----------------
+    const SC = { items: [], total: 0, loading: false, loaded: false };
+    function setScanBadge(n) { const b = $('scanBdg'); b.textContent = n > 99 ? '99+' : n; b.hidden = !(n > 0); }
+    function agoText(at) {
+      const t = new Date(String(at).replace(' ', 'T') + ':00+07:00'), m = Math.round((Date.now() - t) / 60000);
+      if (isNaN(m)) return '';
+      if (m < 1) return 'เมื่อสักครู่'; if (m < 60) return m + ' นาทีที่แล้ว';
+      if (m < 60 * 24) return Math.floor(m / 60) + ' ชม.ที่แล้ว';
+      if (m < 60 * 24 * 7) return Math.floor(m / 1440) + ' วันที่แล้ว';
+      return dShort(at);
+    }
+    async function openScans(more) {
+      show('pageScans');
+      if (SC.loading) return;
+      if (!more && SC.loaded) renderScans();
+      SC.loading = true;
+      try {
+        const d = await api('physioMriFeed', S.sid, more ? SC.items.length : 0);
+        SC.items = more ? SC.items.concat(d.items) : d.items; SC.total = d.total; SC.loaded = true;
+        setScanBadge(d.newCount);
+        renderScans();
+      } catch (e) { if (!SC.loaded) $('scanList').innerHTML = '<div class="msg"><b>โหลดไม่สำเร็จ</b>' + esc(e.message) + '</div>'; else toast(e.message, true); }
+      SC.loading = false;
+    }
+    function renderScans() {
+      const el = $('scanList');
+      if (!SC.items.length) { el.innerHTML = '<div class="msg"><b>ยังไม่มีผลตรวจ</b>เมื่อนักกีฬาส่งผล MRI / X-ray ทาง LINE จะขึ้นที่นี่</div>'; return; }
+      A.vlist = SC.items;
+      SC.items.forEach(m => { m.onOpen = () => markSeen(m); });
+      el.innerHTML = '<p class="foot" style="margin:0 0 8px;text-align:left">ส่งล่าสุดก่อน · ' + SC.total + ' รายการ · แตะรูปเพื่อดูผล</p>' +
+        SC.items.map((m, i) => { const isNew = m.status.trim() === 'ใหม่';
+          return '<div class="sc' + (isNew ? ' new' : '') + '" data-i="' + i + '"><div class="h"><span class="pill' + (/x/i.test(m.kind) ? ' x' : '') + '">' + esc(m.kind) + '</span>' +
+          '<button type="button" class="who" data-i="' + i + '"><b>' + esc(m.name || '-') + '</b><span>' + esc([m.type, m.sport].filter(Boolean).join(' · ')) + '</span></button>' +
+          '<div class="when">' + (isNew ? '<span class="nw">ใหม่</span><br>' : '') + esc(agoText(m.at)) + '</div></div>' +
+          '<dl class="meta">' + (m.part ? '<dt>ส่วนที่ตรวจ</dt><dd>' + esc(m.part) + '</dd>' : '') + (m.date ? '<dt>วันที่ตรวจ</dt><dd>' + dShort(m.date) + '</dd>' : '') +
+          (m.note ? '<dt>ข้อความ</dt><dd>' + esc(m.note) + '</dd>' : '') + '<dt>ส่งเมื่อ</dt><dd>' + dShort(m.at) + ' ' + esc(String(m.at).slice(11)) + ' น.' + (m.sender ? ' · LINE ' + esc(m.sender) : '') + '</dd></dl>' +
+          '<div class="thumbs">' + m.files.map((f, j) => '<button type="button" class="th" data-i="' + i + '" data-j="' + j + '"><img data-id="' + esc(f.id) + '" alt="" hidden><span class="lbl">' + (j + 1) + '</span></button>').join('') + '</div>' +
+          (!isNew && m.status ? '<div class="seen">' + esc(m.status) + '</div>' : '') + '</div>'; }).join('') +
+        (SC.items.length < SC.total ? '<button type="button" class="loadmore" id="scanMore">ดูเพิ่มอีก ' + Math.min(20, SC.total - SC.items.length) + ' รายการ</button>' : '');
+      el.querySelectorAll('.th').forEach(b => b.addEventListener('click', () => openViewer(+b.dataset.i, +b.dataset.j)));
+      el.querySelectorAll('.who').forEach(b => b.addEventListener('click', () => { const m = SC.items[+b.dataset.i]; A.back = 'pageScans'; openAthlete({ name: m.name, sport: m.sport, branch: '' }); }));
+      if ($('scanMore')) $('scanMore').addEventListener('click', () => openScans(true));
+      // โหลดรูปย่อเฉพาะการ์ดที่เลื่อนมาเห็น
+      const io = new IntersectionObserver(es => es.forEach(e => {
+        if (!e.isIntersecting) return; io.unobserve(e.target);
+        e.target.querySelectorAll('img[data-id]').forEach(img => loadFile(img.dataset.id).then(r => {
+          const l = img.nextElementSibling;
+          if (/^image\/(jpeg|png|webp|gif)/.test(r.mime)) { img.src = r.url; img.hidden = false; if (l) l.remove(); }
+          else if (l) { l.textContent = /pdf/.test(r.mime) ? 'PDF' : 'ไฟล์'; if (/pdf/.test(r.mime)) l.classList.add('pdf'); }
+        }).catch(() => { const l = img.nextElementSibling; if (l) l.textContent = 'เปิดไม่ได้'; }));
+      }), { rootMargin: '200px' });
+      el.querySelectorAll('.sc').forEach(c => io.observe(c));
+    }
+    function markSeen(m) {
+      if (m.status.trim() !== 'ใหม่') return;
+      m.status = 'ดูแล้ว (' + S.me.name + ')';
+      const c = document.querySelector('.sc[data-i="' + SC.items.indexOf(m) + '"]');
+      if (c) { c.classList.remove('new'); const nw = c.querySelector('.nw'); if (nw) { nw.nextSibling && nw.nextSibling.remove(); nw.remove(); } }
+      api('physioMriSeen', S.sid, m.row).then(setScanBadge).catch(() => {});
+    }
+
     function loadFile(id) {
       if (!A.files[id]) A.files[id] = api('physioMriFile', S.sid, id).then(r => {
         const bin = atob(r.data), u8 = new Uint8Array(bin.length);
         for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
-        return URL.createObjectURL(new Blob([u8], { type: r.mime }));
+        return { url: URL.createObjectURL(new Blob([u8], { type: r.mime })), mime: r.mime || '' };
       }).catch(e => { delete A.files[id]; throw e; });
       return A.files[id];
     }
     function openViewer(i, j) {
-      const m = A.cur.mri[i], f = m.files[j], v = $('viewer');
+      const m = A.vlist[i], f = m.files[j], v = $('viewer');
+      if (m.onOpen) m.onOpen();
       A.view = { i, j };
       v.hidden = false; document.body.style.overflow = 'hidden';
       v.innerHTML = '<div class="vb"><span>' + esc(m.kind) + ' · ' + (j + 1) + '/' + m.files.length + (m.part ? ' · ' + esc(m.part) : '') + '</span>' +
         (f.url ? '<a href="' + esc(f.url) + '" target="_blank" rel="noopener">Drive</a>' : '') + '<button type="button" onclick="closeViewer()">ปิด</button></div>' +
         '<div class="vc"><span class="ld">กำลังเปิดไฟล์...</span></div>' +
         '<div class="vn"><button type="button" ' + (j ? '' : 'disabled') + ' onclick="openViewer(' + i + ',' + (j - 1) + ')">‹ ก่อนหน้า</button><button type="button" ' + (j < m.files.length - 1 ? '' : 'disabled') + ' onclick="openViewer(' + i + ',' + (j + 1) + ')">ถัดไป ›</button></div>';
-      loadFile(f.id).then(u => {
+      loadFile(f.id).then(r => {
         if (!A.view || A.view.i !== i || A.view.j !== j) return;
-        v.querySelector('.vc').innerHTML = /pdf/.test(f.mime) ? '<iframe src="' + u + '" title="PDF"></iframe>' : /^image\/(jpeg|png|webp|gif)/.test(f.mime) ? '<img src="' + u + '" alt="">' :
-          '<span class="ld">แสดงไฟล์ชนิดนี้ในหน้านี้ไม่ได้ (' + esc(f.mime) + ')<br>กดปุ่ม Drive ด้านบนเพื่อเปิด</span>';
+        const u = r.url, mime = f.mime || r.mime;
+        v.querySelector('.vc').innerHTML = /pdf/.test(mime) ? '<iframe src="' + u + '" title="PDF"></iframe>' : /^image\/(jpeg|png|webp|gif)/.test(mime) ? '<img src="' + u + '" alt="">' :
+          '<span class="ld">แสดงไฟล์ชนิดนี้ในหน้านี้ไม่ได้ (' + esc(mime) + ')<br>กดปุ่ม Drive ด้านบนเพื่อเปิด</span>';
       }).catch(e => { v.querySelector('.vc').innerHTML = '<span class="ld">เปิดไฟล์ไม่ได้: ' + esc(e.message) + '</span>'; });
     }
     function closeViewer() { A.view = null; $('viewer').hidden = true; $('viewer').innerHTML = ''; document.body.style.overflow = ''; }
