@@ -539,6 +539,7 @@
       return '<div class="hrec"><div class="d">' + esc(h.date || '-') + '<span class="' + (isNew ? 'n' : '') + '">' + (isNew ? 'บาดเจ็บใหม่' : 'ติดตามผล') + '</span></div><dl>' +
         '<dt>การบาดเจ็บ</dt><dd>' + (inj ? esc(inj) : '<span style="color:#76786a">-</span>') + (h.diagFrom ? '<small class="dfrom">วินิจฉัยล่าสุด (' + esc(dShort(h.diagFrom) || h.diagFrom) + ')</small>' : '') + '</dd>' +
         '<dt>การรักษา</dt><dd>' + esc(h.treatment || '-') + '</dd>' +
+        (h.note ? '<dt>หมายเหตุ</dt><dd>' + esc(h.note) + '</dd>' : '') +
         '<dt>ผู้รักษา</dt><dd>' + esc(h.by || '-') + '</dd></dl></div>';
     }
     function renderForm() {
