@@ -533,12 +533,14 @@
     }
     // ส่วนที่บาดเจ็บ: แสดงเฉพาะภาษาอังกฤษ (บันทึกค่าเต็มตามชีต code)
     const enOnly = o => { const m = String(o).match(/[A-Za-z].*$/); return m ? m[0].trim() : o; };
+    // "US - Ultrasound, TENS, EXS - Exercise" -> "US, TENS, EXS"
+    function txShort(t) { return String(t || '').split(/\s*,\s*/).map(x => x.split(/\s+-\s+/)[0].trim()).filter(Boolean).join(', '); }
     function histHtml(h, first) {
       const isNew = /ใหม่/.test(h.kind || '');
       const inj = [h.diagnosis, h.part ? enOnly(h.part) : '', h.side].filter(Boolean).join(' · ');
       return '<div class="hrec"><div class="d">' + esc(h.date || '-') + '<span class="' + (isNew ? 'n' : '') + '">' + (isNew ? 'บาดเจ็บใหม่' : 'ติดตามผล') + '</span></div><dl>' +
         '<dt>การบาดเจ็บ</dt><dd>' + (inj ? esc(inj) : '<span style="color:#76786a">-</span>') + (h.diagFrom ? '<small class="dfrom">วินิจฉัยล่าสุด (' + esc(dShort(h.diagFrom) || h.diagFrom) + ')</small>' : '') + '</dd>' +
-        '<dt>การรักษา</dt><dd>' + esc(h.treatment || '-') + '</dd>' +
+        '<dt>การรักษา</dt><dd>' + esc(txShort(h.treatment) || '-') + '</dd>' +
         (h.note ? '<dt>หมายเหตุ</dt><dd>' + esc(h.note) + '</dd>' : '') +
         '<dt>ผู้รักษา</dt><dd>' + esc(h.by || '-') + '</dd></dl></div>';
     }
@@ -686,7 +688,7 @@
         (h.diagnosis ? '<dt>วินิจฉัย</dt><dd>' + esc(h.diagnosis) + (h.diagFrom ? '<small class="dfrom">วินิจฉัยล่าสุด (' + esc(dShort(h.diagFrom) || h.diagFrom) + ')</small>' : '') + '</dd>' : '') +
         (h.part || h.side ? '<dt>ส่วนที่เจ็บ</dt><dd>' + esc([String(h.part).replace(/^[\u0E00-\u0E7F\s]+(?=[A-Za-z])/, ''), h.side].filter(Boolean).join(' · ')) + '</dd>' : '') +
         (h.type ? '<dt>Type</dt><dd>' + esc(h.type) + '</dd>' : '') +
-        (h.treatment ? '<dt>Treatment</dt><dd>' + esc(h.treatment) + '</dd>' : '') +
+        (h.treatment ? '<dt>Treatment</dt><dd>' + esc(txShort(h.treatment)) + '</dd>' : '') +
         (h.note ? '<dt>หมายเหตุ</dt><dd>' + esc(h.note) + '</dd>' : '') +
         (h.by ? '<dt>ผู้รักษา</dt><dd>' + esc(h.by) + '</dd>' : '') + '</dl></div>').join('');
       el.innerHTML = el.querySelector('.fhead').outerHTML +
