@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ติดต่อนักกายภาพ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <style>
+    :root {
+      /* ระบบขนาดตัวอักษร (ใช้เหมือนกันทุกหน้า) */
+      --fs-title: 20px;   /* หัวหน้า / หัวข้อใหญ่ */
+      --fs-head: 17px;    /* หัวข้อการ์ด / ส่วน */
+      --fs-strong: 16px;  /* ชื่อรายการ ช่องกรอก ข้อมูลหลัก */
+      --fs-body: 15px;    /* ปุ่ม ป้ายกำกับ เนื้อหา */
+      --fs-meta: 13px;    /* ข้อความรอง คำอธิบาย เวลา */
+      --fs-tag: 12px;     /* ป้าย/แท็ก ตัวเลขในวงกลม */
+    }
+
+    /* โทนเดียวกับหน้าจอง/หน้านักกายภาพ: เขียวมะกอก · มัสตาร์ด · ส้ม · แดงส้ม */
+    :root {
+      --green: #396000; --green-2: #2b4800; --green-soft: #eef3e2; --green-line: #c6d6a8;
+      --ink: #22261c; --muted: #5f6355; --line: #e4e2d6; --field: #d3d0c0; --bg: #f5f4ee; --card: #fff;
+      --mustard: #dab716; --mustard-soft: #f8edbd; --mustard-ink: #5c4a00;
+      --orange: #c2410c; --orange-soft: #fff1e6; --orange-line: #ffcfb0;
+      --red: #d92d12; --red-soft: #fff0ec; --red-line: #f7c1b6;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Sarabun', system-ui, sans-serif; font-size: 16px; line-height: 1.55; -webkit-text-size-adjust: 100%; }
+    button, input, textarea, select { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    [hidden] { display: none !important; }
+
+    .top { position: relative; background: var(--green); color: #fff; padding: 10px 16px 16px; }
+    .top::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: linear-gradient(90deg, #dab716 0 62%, #ff671a 62% 86%, #fa3518 86% 100%); }
+    .top-in { max-width: 640px; margin: 0 auto; }
+    .hrow { display: flex; align-items: center; gap: 10px; }
+    .hrow .tt { flex: 1; min-width: 0; }
+    .top small { display: block; font-size: var(--fs-meta); opacity: .8; line-height: 1.35; }
+    .top h1 { margin: 0; font-size: var(--fs-title); font-weight: 700; line-height: 1.35; }
+    .me { flex: none; display: inline-flex; align-items: center; gap: 6px; max-width: 46%; height: 30px; padding: 0 10px 0 4px; border-radius: 15px; background: rgba(255,255,255,.14); font-size: var(--fs-meta); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .me img, .me i { width: 22px; height: 22px; border-radius: 50%; flex: none; object-fit: cover; }
+    .me i { background: var(--mustard); }
+
+    .wrap { max-width: 640px; margin: 0 auto; padding: 12px 12px 32px; }
+    .card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-bottom: 10px; }
+    .card h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font-size: var(--fs-head); }
+    .card h2 .n { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--green); color: #fff; font-size: var(--fs-tag); display: inline-flex; align-items: center; justify-content: center; }
+    .card h2 .opt { font-size: var(--fs-meta); font-weight: 400; color: var(--muted); }
+    .card.need { border-color: var(--red-line); box-shadow: 0 0 0 3px rgba(217,45,18,.08); }
+    .f { margin-bottom: 14px; } .f:last-child { margin-bottom: 0; }
+    .lb { display: block; font-size: var(--fs-body); font-weight: 600; margin-bottom: 6px; }
+    .lb .req { color: var(--red); } .lb .opt { font-size: var(--fs-meta); font-weight: 400; color: var(--muted); }
+    .input, textarea { width: 100%; height: 46px; border: 1.5px solid var(--field); border-radius: 10px; padding: 0 12px; font-size: 16px; background: #fff; outline: none; }
+    textarea { height: auto; min-height: 76px; padding: 10px 12px; resize: vertical; }
+    .input:focus, textarea:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(57,96,0,.16); }
+    .hint { font-size: var(--fs-meta); color: var(--muted); margin-top: 6px; }
+
+    .brs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .brs button { height: 64px; border: 1.5px solid var(--field); border-radius: 12px; background: #fff; font-size: var(--fs-head); font-weight: 700; color: var(--ink); }
+    .brs button small { display: block; font-size: var(--fs-tag); font-weight: 500; color: var(--muted); line-height: 1.2; }
+    .brs button.on { border-color: var(--green); background: var(--green-soft); color: var(--green); box-shadow: 0 0 0 3px rgba(57,96,0,.12); }
+    .card.need .brs button { border-color: var(--red-line); }
+    .btn { display: flex; align-items: center; justify-content: center; width: 100%; height: 52px; border: 0; border-radius: 12px; background: var(--green); color: #fff; font-size: var(--fs-strong); font-weight: 700; }
+    .btn:disabled { opacity: .5; }
+    .btn.ghost { background: #fff; color: var(--green); border: 1.5px solid var(--green-line); margin-top: 8px; }
+    .msg { text-align: center; padding: 28px 16px; color: var(--muted); font-size: var(--fs-body); }
+    .msg b { display: block; font-size: var(--fs-head); color: var(--ink); margin-bottom: 4px; }
+    .ok-ic { width: 56px; height: 56px; margin: 0 auto 10px; border-radius: 50%; background: var(--green-soft); color: var(--green); display: flex; align-items: center; justify-content: center; }
+    .copybox { margin-top: 12px; padding: 12px; border-radius: 10px; background: var(--bg); text-align: left; white-space: pre-wrap; font-size: var(--fs-body); color: var(--ink); }
+  </style>
+</head>
+<body>
+  <header class="top"><div class="top-in"><div class="hrow"><div class="tt"><small>ศูนย์ฝึกกีฬาเยาวชนกรุงเทพมหานคร</small><h1>ติดต่อนักกายภาพ</h1></div></div></div></header>
+  <main class="wrap">
+    <section id="form">
+      <div class="card" id="brCard">
+        <h2><span class="n">1</span>เลือกแห่งที่ต้องการติดต่อ</h2>
+        <div class="brs" id="brs">
+          <button type="button" data-b="1">แห่ง 1<small>นักกายภาพแห่ง 1</small></button>
+          <button type="button" data-b="2">แห่ง 2<small>นักกายภาพแห่ง 2</small></button>
+          <button type="button" data-b="3">แห่ง 3<small>นักกายภาพแห่ง 3</small></button>
+        </div>
+      </div>
+      <div class="card">
+        <h2><span class="n">2</span>ข้อความ<span class="opt">ไม่บังคับ</span></h2>
+        <textarea id="text" maxlength="500" placeholder="เช่น เจ็บเข่าขวาตอนวิ่ง อยากปรึกษาว่าควรทำอย่างไร"></textarea>
+        <div class="hint">ข้อความจะส่งเข้าแชทนี้พร้อมระบุแห่ง นักกายภาพของแห่งนั้นจะตอบกลับในแชท</div>
+      </div>
+      <button type="button" class="btn" id="send">ส่งถึงนักกายภาพ</button>
+    </section>
+    <section id="done" hidden>
+      <div class="card msg"><div class="ok-ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+        <b id="doneT">ส่งแล้ว</b><span id="doneS">นักกายภาพจะตอบกลับในแชทนี้</span></div>
+    </section>
+    <section id="fallback" hidden>
+      <div class="card msg"><b>ส่งอัตโนมัติไม่ได้</b>กรุณาคัดลอกข้อความด้านล่าง แล้ววางในแชท LINE OA
+        <div class="copybox" id="copyText"></div>
+        <button type="button" class="btn" id="copyBtn" style="margin-top:12px">คัดลอกข้อความ</button>
+        <button type="button" class="btn ghost" onclick="closeMe()">กลับไปที่แชท</button></div>
+    </section>
+  </main>
+  <script>
+    const LIFF_ID = "2012139010-7fIW6ayB";
+    const $ = id => document.getElementById(id);
+    const S = { b: '', ready: null };
+    try { S.b = new URLSearchParams(location.search).get('b') || localStorage.getItem('contact_branch') || ''; } catch (e) {}
+    if (!/^[123]$/.test(S.b)) S.b = '';
+    function mark() { $('brs').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.b === S.b)); $('send').textContent = S.b ? 'ส่งถึงนักกายภาพแห่ง ' + S.b : 'ส่งถึงนักกายภาพ'; }
+    $('brs').querySelectorAll('button').forEach(x => x.addEventListener('click', () => { S.b = x.dataset.b; $('brCard').classList.remove('need'); mark(); }));
+    mark();
+    S.ready = liff.init({ liffId: LIFF_ID }).catch(() => null);
+    function closeMe() { try { if (liff.isInClient()) return liff.closeWindow(); } catch (e) {} history.length > 1 ? history.back() : null; }
+    $('send').addEventListener('click', async () => {
+      if (!S.b) { $('brCard').classList.add('need'); $('brCard').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+      try { localStorage.setItem('contact_branch', S.b); } catch (e) {}
+      const t = $('text').value.trim();
+      const text = '📍 ติดต่อนักกายภาพ แห่ง ' + S.b + (t ? '\n' + t : '');
+      $('send').disabled = true; $('send').textContent = 'กำลังส่ง...';
+      await S.ready;
+      try {
+        if (!liff.isInClient()) throw new Error('not in LINE');
+        await liff.sendMessages([{ type: 'text', text }]);
+        $('form').hidden = true; $('done').hidden = false;
+        $('doneT').textContent = 'ส่งถึงนักกายภาพแห่ง ' + S.b + ' แล้ว';
+        setTimeout(closeMe, 1200);
+      } catch (e) {
+        // ส่งเองไม่ได้ (เปิดนอก LINE / ยังไม่ได้เปิดสิทธิ์ส่งข้อความ) -> ให้คัดลอกไปวางเอง
+        $('form').hidden = true; $('fallback').hidden = false; $('copyText').textContent = text;
+      }
+    });
+    $('copyBtn').addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText($('copyText').textContent); $('copyBtn').textContent = 'คัดลอกแล้ว ✓'; } catch (e) { $('copyBtn').textContent = 'กดค้างที่ข้อความเพื่อคัดลอก'; }
+    });
+  </script>
+</body>
+</html>
