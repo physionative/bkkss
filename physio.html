@@ -83,7 +83,12 @@
     .case .r3 { display: flex; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
     .case .st { flex: 1; min-width: 0; font-size: var(--fs-meta); color: var(--muted); }
     .case .st .ok { color: var(--green); font-weight: 600; }
-    .case .st .by { color: var(--orange); font-weight: 600; }
+    .case .st .by { color: var(--ink); font-weight: 700; }
+    .case .st .by.byme { color: var(--green); }
+    .case.mine .st { flex-basis: 100%; }
+    .case.mine .r3 .btn.link { margin-left: auto; }
+    .case .st .unsaved { display: block; margin-top: 3px; color: var(--orange); font-weight: 600; }
+    .case.other { box-shadow: inset 3px 0 0 var(--orange-soft); }
     .btn { height: 44px; border: 0; border-radius: 10px; padding: 0 18px; font-weight: 700; font-size: var(--fs-strong); background: var(--green); color: #fff; white-space: nowrap; }
     .btn:active { background: var(--green-2); }
     .btn.sm { height: 38px; padding: 0 14px; font-size: var(--fs-body); }
@@ -176,6 +181,7 @@
     .sbox svg { position: absolute; left: 12px; top: 13px; color: var(--muted); }
     .bseg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; padding: 3px; margin-bottom: 8px; border-radius: 12px; background: #ebe9df; }
     .bseg button { height: 36px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font-size: var(--fs-body); font-weight: 600; }
+    .bseg button small { margin-left: 4px; font-size: var(--fs-tag); font-weight: 600; opacity: .7; }
     .bseg button.on { background: #fff; color: var(--green); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
     .sfil { display: flex; gap: 6px; margin-bottom: 10px; }
     .sfil button { height: 34px; padding: 0 12px; border: 1px solid var(--field); border-radius: 17px; background: #fff; font-size: var(--fs-body); font-weight: 600; color: var(--muted); }
@@ -238,7 +244,7 @@
         <span class="me" id="me" hidden></span>
       </div>
       <nav class="modes" id="modes" hidden>
-        <button type="button" data-m="queue">คิวกายภาพ</button><button type="button" data-m="scans">ผลตรวจ<i class="bdg" id="scanBdg" hidden></i></button><button type="button" data-m="search">ค้นหานักกีฬา</button>
+        <button type="button" data-m="queue">คิวกายภาพ</button><button type="button" data-m="scans">MRI / X-ray<i class="bdg" id="scanBdg" hidden></i></button><button type="button" data-m="search">ค้นหานักกีฬา</button>
       </nav>
       <nav class="seg" id="branchSeg" hidden>
         <button type="button" data-v="1">แห่ง 1<small id="c1">-</small></button>
@@ -288,6 +294,7 @@
 
     <!-- ผล MRI / X-ray ที่ส่งเข้ามาล่าสุด -->
     <section id="pageScans" hidden>
+      <div class="bseg" id="scanBr"></div>
       <div id="scanList"><div class="msg">กำลังโหลด...</div></div>
     </section>
 
@@ -479,7 +486,7 @@
       if (!list.length) { $('list').innerHTML = '<div class="msg">ไม่มีเคสในหัวข้อนี้</div>'; return; }
       const groups = [];
       list.forEach(x => { const k = x.time + '|' + x.who; let g = groups.find(g => g.k === k); if (!g) groups.push(g = { k, time: x.time, who: x.who, list: [] }); g.list.push(x); });
-      $('list').innerHTML = groups.map(g => '<div class="grp"><div class="grp-h"><b>' + esc(String(g.time).replace(/\s*-\s*/, '–')) + ' น.</b><span>' + esc(g.who) + '</span></div>' +
+      $('list').innerHTML = groups.map(g => '<div class="grp"><div class="grp-h"><b>' + (g.who ? esc(g.who) : 'ไม่ระบุนักกายภาพ') + '</b><span>' + esc(String(g.time).replace(/\s*-\s*/, '–')) + ' น.</span></div>' +
         g.list.map(caseHtml).join('') + '</div>').join('');
       $('list').querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => act(b.dataset.act, +b.dataset.row, b)));
     }
@@ -489,27 +496,30 @@
       const sp = x.type === 'บุคลากร' ? 'บุคลากร' + (x.extra ? ' · ' + x.extra : '') : (x.extra || 'นักเรียน');
       let st, btn;
       if (s === 'done') { st = '<span class="ok">✓ บันทึกแล้ว</span> · ลำดับที่ ' + esc(x.injNo) + (x.caseBy ? ' · ' + esc(x.caseBy) : ''); btn = x.mine ? '<button type="button" class="btn sm ghost" data-act="form" data-row="' + x.row + '">บันทึกเพิ่ม</button>' : ''; }
-      else if (s === 'mine') { st = 'คุณรับเคสนี้' + (x.caseAt ? ' เวลา ' + esc(x.caseAt) + ' น.' : ''); btn = '<button type="button" class="btn link sm" data-act="release" data-row="' + x.row + '">ยกเลิกรับเคส</button><button type="button" class="btn sm" data-act="form" data-row="' + x.row + '">บันทึกการบาดเจ็บ</button>'; }
-      else if (s === 'other') { st = '<span class="by">' + esc(x.caseBy) + '</span> รับเคสแล้ว' + (x.caseAt ? ' · ' + esc(x.caseAt) + ' น.' : ''); btn = '<button type="button" class="btn sm warn" data-act="takeover" data-row="' + x.row + '">รับแทน</button>'; }
+      else if (s === 'mine' || s === 'other') {
+        // รับเคสแล้วแต่ยังไม่ได้บันทึกลงชีต: แสดงชื่อคนที่รับ + เตือนว่ายังไม่ได้บันทึก
+        st = '<span class="by' + (s === 'mine' ? ' byme' : '') + '">' + esc(x.caseBy) + '</span> รับเคส' + (x.caseAt ? ' ' + esc(x.caseAt) + ' น.' : '') + '<span class="unsaved">ยังไม่ได้บันทึกข้อมูล</span>';
+        btn = s === 'mine' ? '<button type="button" class="btn link sm" data-act="release" data-row="' + x.row + '">ยกเลิกรับเคส</button><button type="button" class="btn sm" data-act="form" data-row="' + x.row + '">บันทึกการบาดเจ็บ</button>' : '';
+      }
       else { st = 'ยังไม่มีผู้รับเคส'; btn = '<button type="button" class="btn sm" data-act="accept" data-row="' + x.row + '">รับเคส</button>'; }
-      return '<div class="case ' + (s === 'mine' ? 'mine' : s === 'done' ? 'done' : '') + '"><div class="r1">' + q + '<span class="nm">' + esc(x.name) + '</span><span class="sp">' + esc(sp) + '</span></div>' +
+      return '<div class="case ' + (s === 'mine' ? 'mine' : s === 'other' ? 'other' : s === 'done' ? 'done' : '') + '"><div class="r1">' + q + '<span class="nm">' + esc(x.name) + '</span><span class="sp">' + esc(sp) + '</span></div>' +
         (x.note ? '<div class="sym"><b>อาการ:</b> ' + esc(x.note) + '</div>' : '') +
         '<div class="r3"><span class="st">' + st + '</span>' + btn + '</div></div>';
     }
     async function act(a, row, el) {
       if (a === 'form') return openForm(row);
       // รับแทน / ยกเลิก: แตะสองครั้งเพื่อยืนยัน กันกดพลาด
-      if ((a === 'takeover' || a === 'release') && !el.classList.contains('sure')) {
+      if (a === 'release' && !el.classList.contains('sure')) {
         const old = el.textContent;
-        el.classList.add('sure'); el.textContent = a === 'takeover' ? 'แตะอีกครั้งเพื่อรับแทน' : 'แตะอีกครั้งเพื่อยกเลิก';
+        el.classList.add('sure'); el.textContent = 'แตะอีกครั้งเพื่อยกเลิก';
         setTimeout(() => { if (el.isConnected && !el.disabled) { el.classList.remove('sure'); el.textContent = old; } }, 4000);
         return;
       }
       el.disabled = true;
       try {
-        const r = a === 'release' ? await api('releaseCase', S.sid, row) : await api('acceptCase', S.sid, row, a === 'takeover');
+        const r = a === 'release' ? await api('releaseCase', S.sid, row) : await api('acceptCase', S.sid, row, false);
         if (!r.ok) toast(r.message, true);
-        else if (a !== 'release') { toast(r.from ? 'รับเคสแทน ' + r.from + ' แล้ว' : 'รับเคสแล้ว'); await loadCases(true); return openForm(row); }
+        else if (a !== 'release') { toast('รับเคสแล้ว'); await loadCases(true); return openForm(row); }
         else toast('ยกเลิกการรับเคสแล้ว');
       } catch (e) { toast('ทำรายการไม่สำเร็จ', true); }
       loadCases(true);
@@ -700,7 +710,7 @@
     }
     // ดึงไฟล์ผ่านระบบ (ไม่ต้องแชร์ Drive) แล้วเก็บไว้ใช้ซ้ำ
     // ---------------- ผลตรวจที่ส่งเข้ามาล่าสุด ----------------
-    const SC = { items: [], total: 0, loading: false, loaded: false };
+    const SC = { items: [], total: 0, loading: false, loaded: false, br: '', counts: null, req: 0 };
     function setScanBadge(n) { const b = $('scanBdg'); b.textContent = n > 99 ? '99+' : n; b.hidden = !(n > 0); }
     function agoText(at) {
       const t = new Date(String(at).replace(' ', 'T') + ':00+07:00'), m = Math.round((Date.now() - t) / 60000);
@@ -710,28 +720,39 @@
       if (m < 60 * 24 * 7) return Math.floor(m / 1440) + ' วันที่แล้ว';
       return dShort(at);
     }
+    function renderScanBr() {
+      const B = [['', 'ทุกแห่ง'], ['1', 'แห่ง 1'], ['2', 'แห่ง 2'], ['3', 'แห่ง 3']], c = SC.counts;
+      $('scanBr').innerHTML = B.map(b => '<button type="button" class="' + (SC.br === b[0] ? 'on' : '') + '" data-b="' + b[0] + '">' + b[1] + (c && c[b[0]] != null ? '<small>' + c[b[0]] + '</small>' : '') + '</button>').join('');
+      $('scanBr').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+        if (SC.br === b.dataset.b) return;
+        SC.br = b.dataset.b; SC.loaded = false; SC.items = [];
+        $('scanList').innerHTML = '<div class="msg">กำลังโหลด...</div>'; renderScanBr(); openScans();
+      }));
+    }
     async function openScans(more) {
-      show('pageScans');
-      if (SC.loading) return;
+      show('pageScans'); renderScanBr();
+      if (more && SC.loading) return;
       if (!more && SC.loaded) renderScans();
       SC.loading = true;
+      const my = ++SC.req, br = SC.br;
       try {
-        const d = await api('physioMriFeed', S.sid, more ? SC.items.length : 0);
-        SC.items = more ? SC.items.concat(d.items) : d.items; SC.total = d.total; SC.loaded = true;
+        const d = await api('physioMriFeed', S.sid, more ? SC.items.length : 0, br);
+        if (my !== SC.req || br !== SC.br) return;
+        SC.items = more ? SC.items.concat(d.items) : d.items; SC.total = d.total; SC.loaded = true; SC.counts = d.counts || null;
         setScanBadge(d.newCount);
-        renderScans();
-      } catch (e) { if (!SC.loaded) $('scanList').innerHTML = '<div class="msg"><b>โหลดไม่สำเร็จ</b>' + esc(e.message) + '</div>'; else toast(e.message, true); }
-      SC.loading = false;
+        renderScanBr(); renderScans();
+      } catch (e) { if (my !== SC.req) return; if (!SC.loaded) $('scanList').innerHTML = '<div class="msg"><b>โหลดไม่สำเร็จ</b>' + esc(e.message) + '</div>'; else toast(e.message, true); }
+      finally { if (my === SC.req) SC.loading = false; }
     }
     function renderScans() {
       const el = $('scanList');
-      if (!SC.items.length) { el.innerHTML = '<div class="msg"><b>ยังไม่มีผลตรวจ</b>เมื่อนักกีฬาส่งผล MRI / X-ray ทาง LINE จะขึ้นที่นี่</div>'; return; }
+      if (!SC.items.length) { el.innerHTML = '<div class="msg"><b>ยังไม่มีผลตรวจ' + (SC.br ? 'ของแห่ง ' + SC.br : '') + '</b>เมื่อนักกีฬาส่งผล MRI / X-ray ทาง LINE จะขึ้นที่นี่</div>'; return; }
       A.vlist = SC.items;
       SC.items.forEach(m => { m.onOpen = () => markSeen(m); });
       el.innerHTML = '<p class="foot" style="margin:0 0 8px;text-align:left">ส่งล่าสุดก่อน · ' + SC.total + ' รายการ · แตะรูปเพื่อดูผล</p>' +
         SC.items.map((m, i) => { const isNew = m.status.trim() === 'ใหม่';
           return '<div class="sc' + (isNew ? ' new' : '') + '" data-i="' + i + '"><div class="h"><span class="pill' + (/x/i.test(m.kind) ? ' x' : '') + '">' + esc(m.kind) + '</span>' +
-          '<button type="button" class="who" data-i="' + i + '"><b>' + esc(m.name || '-') + '</b><span>' + esc([m.type, m.sport].filter(Boolean).join(' · ')) + '</span></button>' +
+          '<button type="button" class="who" data-i="' + i + '"><b>' + esc(m.name || '-') + '</b><span>' + esc([m.type, m.sport, m.branch ? 'แห่ง ' + m.branch : ''].filter(Boolean).join(' · ')) + '</span></button>' +
           '<div class="when">' + (isNew ? '<span class="nw">ใหม่</span><br>' : '') + esc(agoText(m.at)) + '</div></div>' +
           '<dl class="meta">' + (m.part ? '<dt>ส่วนที่ตรวจ</dt><dd>' + esc(m.part) + '</dd>' : '') + (m.date ? '<dt>วันที่ตรวจ</dt><dd>' + dShort(m.date) + '</dd>' : '') +
           (m.note ? '<dt>ข้อความ</dt><dd>' + esc(m.note) + '</dd>' : '') + '<dt>ส่งเมื่อ</dt><dd>' + dShort(m.at) + ' ' + esc(String(m.at).slice(11)) + ' น.' + (m.sender ? ' · LINE ' + esc(m.sender) : '') + '</dd></dl>' +
@@ -739,7 +760,7 @@
           (!isNew && m.status ? '<div class="seen">' + esc(m.status) + '</div>' : '') + '</div>'; }).join('') +
         (SC.items.length < SC.total ? '<button type="button" class="loadmore" id="scanMore">ดูเพิ่มอีก ' + Math.min(20, SC.total - SC.items.length) + ' รายการ</button>' : '');
       el.querySelectorAll('.th').forEach(b => b.addEventListener('click', () => openViewer(+b.dataset.i, +b.dataset.j)));
-      el.querySelectorAll('.who').forEach(b => b.addEventListener('click', () => { const m = SC.items[+b.dataset.i]; A.back = 'pageScans'; openAthlete({ name: m.name, sport: m.sport, branch: '' }); }));
+      el.querySelectorAll('.who').forEach(b => b.addEventListener('click', () => { const m = SC.items[+b.dataset.i]; A.back = 'pageScans'; openAthlete({ name: m.name, sport: m.sport, branch: m.branch ? 'แห่ง ' + m.branch : '' }); }));
       if ($('scanMore')) $('scanMore').addEventListener('click', () => openScans(true));
       // โหลดรูปย่อเฉพาะการ์ดที่เลื่อนมาเห็น
       const io = new IntersectionObserver(es => es.forEach(e => {
