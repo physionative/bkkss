@@ -326,10 +326,41 @@
     }
     function saveSid(sid) { try { sid ? localStorage.setItem(SESS_KEY, sid) : localStorage.removeItem(SESS_KEY); } catch (e) {} }
 
+    // จำข้อมูลนักกายภาพ + เคสล่าสุดไว้ในเครื่อง: เปิดหน้าแล้วแสดงทันที แล้วค่อยอัปเดตจากระบบเบื้องหลัง
+    // (สิทธิ์จริงยังตรวจที่เซิร์ฟเวอร์ทุกครั้งที่โหลดข้อมูล/กดรับเคส)
+    const ME_KEY = 'physio_staff_me';
+    function savedMe() { try { return JSON.parse(localStorage.getItem(ME_KEY) || 'null'); } catch (e) { return null; } }
+    function saveMe(o) { try { o ? localStorage.setItem(ME_KEY, JSON.stringify(o)) : localStorage.removeItem(ME_KEY); } catch (e) {} }
+
+    let entered = false;
+    function enterApp(staff, today, cases) {
+      S.me = staff;
+      $('me').innerHTML = '<i>' + esc(S.me.name.charAt(0)) + '</i>' + esc(S.me.name); $('me').hidden = false;
+      if (entered) return;
+      entered = true;
+      S.branch = staff.branch || '1';
+      if (today) S.date = today;
+      $('branchSeg').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { S.branch = b.dataset.v; markBranch(); loadCases(); }));
+      $('modes').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { if (b.dataset.m === 'search') openSearch(); else { show('pageList'); loadCases(true); } }));
+      markBranch(); renderDate(); show('pageList');
+      if (cases && cases.branch === S.branch && cases.date === S.date) { S.data = cases; renderCases(); }
+      else $('list').innerHTML = '<div class="msg">กำลังโหลด...</div>';
+      setInterval(() => { if (!document.hidden && !$('pageList').hidden) loadCases(true); }, 60000);
+    }
+    function failBoot(title, msg) {
+      if (entered) { toast(title + (msg ? ': ' + msg : ''), true); return; }
+      $('boot').innerHTML = '<b>' + esc(title) + '</b>' + esc(msg || 'กรุณาลองใหม่');
+    }
+
     async function main() {
-      // 1) ถ้ามีรหัสเซสชันเดิม เริ่มเรียกระบบทันที พร้อมกับเปิด LIFF (ไม่ต้องรอกัน)
-      const cached = savedSid();
-      const fast = cached ? api('physioInit', '', cached, S.date, '').catch(() => null) : Promise.resolve(null);
+      const cached = savedSid(), memo = cached ? savedMe() : null;
+      // 1) เคยเข้าแล้ว: แสดงหน้าทันทีจากข้อมูลที่จำไว้ ไม่ต้องรอ "ตรวจสอบสิทธิ์"
+      if (memo && memo.staff) {
+        S.sid = cached;
+        const t = ymd(new Date());
+        enterApp(memo.staff, t, memo.cases && memo.cases.date === t ? memo.cases : null);
+      }
+      const fast = cached ? api('physioInit', '', cached, S.date, entered ? S.branch : '').catch(() => null) : Promise.resolve(null);
       let liffReady = null;
       const getToken = async () => {
         if (!liffReady) liffReady = (async () => {
@@ -341,35 +372,33 @@
       };
       if (!cached) getToken().catch(() => {});
       let me = await fast;
-      // 2) ไม่มีรหัสเดิม / หมดอายุ -> ใช้ token ของ LINE (ตรวจสิทธิ์ + โหลดเคสในการเรียกครั้งเดียว)
+      // 2) ไม่มีรหัสเดิม / ใช้ไม่ได้แล้ว -> ใช้ token ของ LINE
       if (!me || me.reason === 'nologin') {
+        if (entered && !me) { loadCases(true); getToken().catch(() => {}); return; }   // เน็ตสะดุด: ใช้ข้อมูลเดิมไปก่อน
         let token = '';
         try { token = await getToken(); if (token === null) return; }
-        catch (e) { $('boot').innerHTML = '<b>เปิดหน้านี้ไม่ได้</b>กรุณาเปิดจากเมนูใน LINE OA ของศูนย์ฝึก'; return; }
-        me = await api('physioInit', token, '', S.date, '').catch(e => ({ ok: false, reason: 'error', message: e.message }));
-      } else getToken().catch(() => {});   // เปิด LIFF ไว้เบื้องหลัง (ใช้ปิดหน้าต่าง ฯลฯ)
+        catch (e) { failBoot('เปิดหน้านี้ไม่ได้', 'กรุณาเปิดจากเมนูใน LINE OA ของศูนย์ฝึก'); return; }
+        me = await api('physioInit', token, '', S.date, entered ? S.branch : '').catch(e => ({ ok: false, reason: 'error', message: e.message }));
+      } else getToken().catch(() => {});
       if (me && me.sid) { S.sid = me.sid; saveSid(me.sid); }
       if (!me || me.reason === 'error' || me.reason === 'loginfail') {
-        saveSid('');
-        $('boot').innerHTML = '<b>' + (me && me.reason === 'loginfail' ? 'เชื่อมต่อ LINE ไม่สำเร็จ' : 'ติดต่อระบบไม่ได้') + '</b>' + esc((me && me.message) || 'กรุณาลองใหม่');
+        if (!entered) saveSid('');
+        failBoot(me && me.reason === 'loginfail' ? 'เชื่อมต่อ LINE ไม่สำเร็จ' : 'ติดต่อระบบไม่ได้', me && me.message);
         return;
       }
-      if (!me.ok) {
+      if (!me.ok) {   // ไม่มีสิทธิ์ (หรือถูกปิดสิทธิ์แล้ว)
+        saveMe(null);
         S.uid = me.userId || '';
         $('uid').textContent = S.uid; $('uidBox').hidden = !S.uid;
+        $('me').hidden = true; $('modes').hidden = true;
         show('deny'); return;
       }
-      S.me = me.staff; S.branch = me.staff.branch || '1';
-      if (me.today) S.date = me.today;
-      $('me').innerHTML = '<i>' + esc(S.me.name.charAt(0)) + '</i>' + esc(S.me.name); $('me').hidden = false;
-      $('branchSeg').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { S.branch = b.dataset.v; markBranch(); loadCases(); }));
-      $('modes').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { if (b.dataset.m === 'search') openSearch(); else { show('pageList'); loadCases(true); } }));
-      markBranch(); renderDate(); show('pageList');
+      saveMe({ staff: me.staff, cases: me.cases || null });
+      enterApp(me.staff, me.today, me.cases);
+      if (me.today && me.today !== S.date && !S.touched) { S.date = me.today; renderDate(); }
       if (me.cases && me.cases.branch === S.branch && me.cases.date === S.date) { S.data = me.cases; renderCases(); }
-      else loadCases();
-      setInterval(() => { if (!document.hidden && !$('pageList').hidden) loadCases(true); }, 60000);
-      // โหลดรายชื่อสำหรับหน้า "ค้นหานักกีฬา" ไว้ล่วงหน้า กดเข้าไปแล้วไม่ต้องรอ
-      setTimeout(preloadIndex, 1500);
+      else loadCases(true);
+      setTimeout(preloadIndex, 800);
     }
     function copyUid() {
       const done = () => toast('คัดลอก LINE ID แล้ว');
@@ -379,7 +408,7 @@
 
     // ---------------- วัน / แห่ง ----------------
     function markBranch() { $('branchSeg').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === S.branch)); }
-    function setDate(v) { S.date = v; renderDate(); loadCases(); }
+    function setDate(v) { S.date = v; S.touched = true; renderDate(); loadCases(); }
     function shiftDay(n) { const d = parseYmd(S.date); d.setDate(d.getDate() + n); setDate(ymd(d)); }
     function renderDate() {
       const d = parseYmd(S.date), diff = Math.round((d - parseYmd(ymd(new Date()))) / 86400000);
@@ -393,7 +422,7 @@
     async function loadCases(silent) {
       const my = ++req;
       if (!silent) $('list').innerHTML = '<div class="msg">กำลังโหลด...</div>';
-      try { const d = await api('physioCases', S.sid, S.date, S.branch); if (my !== req) return; S.data = d; renderCases(); }
+      try { const d = await api('physioCases', S.sid, S.date, S.branch); if (my !== req) return; S.data = d; renderCases(); if (S.me && d.branch === (S.me.branch || '1')) saveMe({ staff: S.me, cases: d }); }
       catch (e) { if (my === req && !silent) $('list').innerHTML = '<div class="msg"><b>โหลดไม่สำเร็จ</b>' + esc(e.message) + '</div>'; }
     }
     function caseState(x) { return x.injNo ? 'done' : x.mine ? 'mine' : x.caseBy ? 'other' : 'wait'; }
