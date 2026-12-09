@@ -421,6 +421,56 @@
     .ap-line.on { border-color: var(--green); background: #f1f8f5; }
     .ap-line input { width: 20px; height: 20px; accent-color: var(--green); flex: none; }
     .ap-line b { display: block; font-weight: 600; } .ap-line small { font-size: var(--fs-meta); color: var(--muted); } .ap-line em { color: var(--green); font-style: normal; font-weight: 600; }
+    /* ประวัติการบาดเจ็บแบบจัดกลุ่ม */
+    .hist-h { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .eps { display: grid; gap: 8px; }
+    .ep { background: #fff; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+    .hist .ep { background: var(--bg); border-color: transparent; }
+    .ep-h { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border: 0; background: none; text-align: left; color: var(--ink); font: inherit; }
+    .ep-d { flex: none; width: 58px; font-size: var(--fs-meta); color: var(--muted); line-height: 1.3; }
+    .ep-t { flex: 1; min-width: 0; }
+    .ep-t b { display: block; font-size: var(--fs-strong); font-weight: 600; line-height: 1.35; }
+    .ep-t small { display: block; font-size: var(--fs-meta); color: var(--muted); }
+    .ep-c { flex: none; text-align: right; font-size: var(--fs-tag); color: var(--green); font-weight: 600; line-height: 1.4; }
+    .ep .chev { flex: none; width: 8px; height: 8px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); margin: -4px 2px 0 0; transition: transform .15s; }
+    .ep.open .chev { transform: rotate(-135deg); margin-top: 4px; }
+    .ep.open .ep-h { border-bottom: 1px solid var(--line); }
+    .ep-b { padding: 4px 14px 12px 14px; }
+    .ep-v { position: relative; padding: 10px 0 8px 18px; border-left: 2px solid var(--line); margin-left: 6px; }
+    .ep-v::before { content: ''; position: absolute; left: -6px; top: 15px; width: 10px; height: 10px; border-radius: 50%; background: #fff; border: 2px solid var(--sage, #a3c9bc); }
+    .ep-v.first::before { background: var(--green); border-color: var(--green); }
+    .ep-vh { display: flex; align-items: baseline; gap: 8px; }
+    .ep-vh b { font-size: var(--fs-body); } .ep-vh span { font-size: var(--fs-tag); font-weight: 600; color: var(--muted); }
+    .ep-vh span.n { color: var(--green); } .ep-vh small { margin-left: auto; font-size: var(--fs-tag); color: var(--muted); }
+    .ep-v dl { display: grid; grid-template-columns: 70px 1fr; gap: 2px 8px; margin: 4px 0 0; font-size: var(--fs-body); }
+    .ep-v dt { color: var(--muted); font-size: var(--fs-meta); } .ep-v dd { margin: 0; }
+    .ep-ph { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+    /* สถิติ / รูป ในหน้านักกีฬา */
+    .ath-sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 4px 0 10px; }
+    .ath-sum div { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 10px 12px; }
+    .ath-sum b { display: block; font-family: var(--font-h); font-weight: 500; font-size: 22px; line-height: 1.25; color: var(--green); }
+    .ath-sum span { font-size: var(--fs-meta); color: var(--muted); }
+    .bp-r { margin-bottom: 12px; }
+    .bp-t { display: flex; align-items: baseline; gap: 8px; }
+    .bp-t b { font-weight: 600; } .bp-t span { flex: 1; font-size: var(--fs-meta); color: var(--muted); } .bp-t em { font-style: normal; font-weight: 700; color: var(--green); font-size: var(--fs-body); }
+    .bp-bar { height: 8px; border-radius: 4px; background: var(--bg); margin: 5px 0 3px; overflow: hidden; }
+    .bp-bar i { display: block; height: 100%; border-radius: 4px; background: var(--green); }
+    .bp-r small { font-size: var(--fs-tag); color: var(--muted); }
+    .bp-tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; font-size: var(--fs-meta); }
+    .bp-tags span { color: var(--muted); width: 40px; } .bp-tags i { font-style: normal; padding: 2px 9px; border-radius: 10px; background: var(--bg); }
+    .gal { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .gl small { position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 6px 4px; font-size: var(--fs-tag); color: #fff; background: linear-gradient(transparent, rgba(0,0,0,.55)); text-align: left; }
+    /* แนบรูปในแบบฟอร์ม */
+    .ph-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+    .ph { position: relative; aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: var(--bg); }
+    .ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .ph.up img { opacity: .55; } .ph.err img { opacity: .35; }
+    .ph-s { position: absolute; left: 0; right: 0; bottom: 0; padding: 4px; border: 0; font: inherit; font-size: var(--fs-tag); color: #fff; background: rgba(0,0,0,.55); text-align: center; }
+    .ph.err .ph-s { background: #b4470d; }
+    .ph-x { position: absolute; top: 4px; right: 4px; width: 26px; height: 26px; border: 0; border-radius: 50%; background: rgba(0,0,0,.6); color: #fff; font-size: 18px; line-height: 26px; padding: 0; }
+    .ph-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .ph-btns label { display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .ph-btns label.dis { opacity: .4; pointer-events: none; }
 </style>
 </head>
 <body>
@@ -730,7 +780,7 @@
       try { F = await api('getInjuryForm', S.sid, row); } catch (e) { $('pageForm').innerHTML = '<div class="msg"><b>เปิดแบบฟอร์มไม่ได้</b>' + esc(e.message) + '<br><br><button type="button" class="btn ghost" onclick="backToList()">กลับ</button></div>'; return; }
       S.form = F;
       const b = F.booking;
-      S.f = { row, kind: F.suggestFollow ? 'follow' : 'new', position: b.position || '', part: '', side: '', period: '', mechanism: '', type: '', diagnosis: '', surgery: '', treatment: [], note: '', histOpen: false };
+      S.f = { row, kind: F.suggestFollow ? 'follow' : 'new', position: b.position || '', part: '', side: '', period: '', mechanism: '', type: '', diagnosis: '', surgery: '', treatment: [], note: '', histOpen: false, photos: [], ref: ((F.episodes || []).find(e => !e.orphan) || {}).no || '' };
       renderForm();
     }
     function chips(name, list, multi, col, label, extraCls) {
@@ -756,11 +806,16 @@
       // ประวัติ: แสดงครั้งล่าสุด ที่เหลือซ่อนไว้ กดดูเพิ่มได้
       // ครั้งติดตามผลไม่มีข้อมูลการบาดเจ็บ จึงอ้างอิงการบาดเจ็บใหม่ครั้งก่อนหน้า
       const H = F.history.map((h, i) => { if (/ใหม่/.test(h.kind || '') || h.diagnosis) return h; const base = F.history.slice(i + 1).find(x => /ใหม่/.test(x.kind || '')); return base ? Object.assign({}, h, { diagnosis: base.diagnosis, part: base.part, side: base.side }) : h; });
-      const hist = H.length
-        ? '<div class="hist"><div class="lb" style="font-size:var(--fs-body);margin-bottom:6px">ประวัติล่าสุด</div>' + histHtml(H[0]) +
-          (H.length > 1 ? (f.histOpen ? H.slice(1).map(h => histHtml(h)).join('') + '<button type="button" class="more" id="histBtn">ซ่อนประวัติ</button>'
-                                      : '<button type="button" class="more" id="histBtn">ดูประวัติเพิ่ม (' + (H.length - 1) + ' ครั้ง)</button>') : '') + '</div>'
+      const EP = F.episodes || [];
+      const hist = EP.length
+        ? '<div class="hist"><div class="hist-h"><span class="lb" style="font-size:var(--fs-body)">ประวัติการบาดเจ็บ</span><button type="button" class="btn link sm" id="athBtn">ข้อมูลนักกีฬาทั้งหมด</button></div>' +
+          '<div class="eps">' + (f.histOpen ? EP : EP.slice(0, 3)).map(ep => epHtml(ep)).join('') + '</div>' +
+          (EP.length > 3 ? '<button type="button" class="more" id="histBtn">' + (f.histOpen ? 'ย่อประวัติ' : 'ดูการบาดเจ็บทั้งหมด (' + EP.length + ' ครั้ง)') + '</button>' : '') + '</div>'
         : '<div class="hist" style="color:var(--muted);font-size:var(--fs-body)">ยังไม่มีประวัติการรักษา</div>';
+      const refOpts = EP.filter(e => !e.orphan);
+      const refCard = !isNew && refOpts.length ? '<div class="card"><h3>Follow up ของการบาดเจ็บ</h3><select class="input" data-in="ref">' +
+          refOpts.map(e => '<option value="' + esc(e.no) + '"' + (String(f.ref) === String(e.no) ? ' selected' : '') + '>' + esc((dShort(e.date) || e.date || '-') + ' · ' + (e.diagnosis || '-') + (e.part ? ' (' + enOnly(e.part) + (e.side ? ' ' + e.side : '') + ')' : '')) + '</option>').join('') +
+          '</select></div>' : '';
       // ช่องเลือก (label = ข้อความที่แสดง ถ้าต่างจากค่าที่บันทึก)
       const sel = (name, list, ph, label) => '<select class="input" data-in="' + name + '"><option value="">' + ph + '</option>' + list.map(o => '<option value="' + esc(o) + '"' + (f[name] === o ? ' selected' : '') + '>' + esc(label ? label(o) : o) + '</option>').join('') +
         (f[name] && list.indexOf(f[name]) === -1 ? '<option selected>' + esc(f[name]) + '</option>' : '') + '</select>';
@@ -782,17 +837,25 @@
               '<datalist id="diagList">' + F.diagnoses.map(d => '<option value="' + esc(d) + '">').join('') + '</datalist></div>' +
             '<div class="f"><label class="lb">วันที่ผ่าตัด <span class="opt" style="font-weight:400;color:var(--muted);font-size:var(--fs-meta)">ถ้ามี</span></label><input type="date" class="input" data-in="surgery" value="' + esc(f.surgery) + '"></div>' +
           '</div></div>' +
+        refCard +
         '<div class="card"><h3>Treatment <span class="opt">เลือกได้หลายอย่าง</span></h3>' +
           '<button type="button" class="input msel' + (f.txOpen ? ' open' : '') + '" id="txBtn"><span id="txSum">' + txSummary() + '</span></button>' +
           '<div class="mpanel" id="txPanel"' + (f.txOpen ? '' : ' hidden') + '>' + chips('treatment', O.treatment, true, true) +
             '<button type="button" class="btn sm" id="txDone" style="width:100%;margin-top:8px">เสร็จ</button></div>' +
           '<input class="input other" data-in="treatOther" placeholder="อื่นๆ (ถ้ามี) เช่น ไล่น้ำเหลือง" maxlength="120" value="' + esc(f.treatOther || '') + '"></div>' +
+        '<div class="card"><h3>รูปการบาดเจ็บ <span class="opt">ไม่บังคับ · สูงสุด ' + PH_MAX + ' รูป</span></h3><div class="ph-grid" id="phGrid"></div>' +
+          '<div class="ph-btns"><label class="btn sm ghost"><input type="file" accept="image/*" capture="environment" id="phCam" hidden>ถ่ายรูป</label>' +
+          '<label class="btn sm ghost"><input type="file" accept="image/*" multiple id="phPick" hidden>เลือกรูปจากเครื่อง</label></div></div>' +
         '<div class="card"><h3>Note (หมายเหตุ)</h3><textarea data-in="note" maxlength="500" placeholder="ไม่บังคับ">' + esc(f.note) + '</textarea>' +
           '<div class="ro" style="margin-top:10px"><span>ผู้รักษา</span>' + esc(F.me) + '</div></div>' +
         '<div class="fbar"><div class="in"><button type="button" class="btn ghost" style="flex:0 0 auto" onclick="backToList()">ยกเลิก</button><button type="button" class="btn" id="saveBtn" onclick="saveForm()">บันทึกลงชีต Injuries</button></div></div>';
       // ผูกเหตุการณ์
       $('kind').querySelectorAll('button').forEach(x => x.addEventListener('click', () => { S.f.kind = x.dataset.v; renderForm(); }));
       if ($('histBtn')) $('histBtn').addEventListener('click', () => { S.f.histOpen = !S.f.histOpen; renderForm(); });
+      if ($('athBtn')) $('athBtn').addEventListener('click', () => { A.back = 'pageForm'; openAthlete({ name: b.name, sport: b.sport || b.extra, branch: 'แห่ง ' + b.branch }); });
+      bindEps($('pageForm'));
+      ['phCam', 'phPick'].forEach(id => $(id).addEventListener('change', e => { addPhotos(e.target.files); e.target.value = ''; }));
+      renderPhotos();
       // Treatment: กดช่องแล้วเปิดรายการให้ติ๊กเลือก (เลือกได้หลายอย่าง)
       const txToggle = open => { S.f.txOpen = open; $('txPanel').hidden = !open; $('txBtn').classList.toggle('open', open); };
       $('txBtn').addEventListener('click', () => txToggle(!S.f.txOpen));
@@ -823,9 +886,11 @@
       }
       if (!treat.length) miss.push('Treatment');
       if (miss.length) return toast('กรุณากรอก: ' + miss.join(', '), true);
+      if (f.photos.some(p => p.st === 'up')) return toast('รอให้รูปอัปโหลดเสร็จก่อน', true);
+      if (f.photos.some(p => p.st === 'err')) return toast('มีรูปที่อัปโหลดไม่สำเร็จ ลบออกหรือแตะเพื่อลองใหม่', true);
       const btn = $('saveBtn'); btn.disabled = true; btn.textContent = 'กำลังบันทึก...';
       let r;
-      try { r = await api('saveInjury', S.sid, f.row, { kind: f.kind, position: f.position, part: f.part, side: f.side, period: f.period, mechanism: f.mechanism, diagnosis: f.diagnosis, surgery: f.surgery, treatment: treat, note: f.note }); }
+      try { r = await api('saveInjury', S.sid, f.row, { kind: f.kind, position: f.position, part: f.part, side: f.side, period: f.period, mechanism: f.mechanism, diagnosis: f.diagnosis, surgery: f.surgery, treatment: treat, note: f.note, photos: f.photos.filter(p => p.id).map(p => p.id), ref: f.kind === 'follow' ? f.ref : '' }); }
       catch (e) { r = { ok: false, message: 'บันทึกไม่สำเร็จ: ' + e.message }; }
       if (!r.ok) { btn.disabled = false; btn.textContent = 'บันทึกลงชีต Injuries'; return toast(r.message, true); }
       toast('บันทึกแล้ว ลำดับที่ ' + r.no);
@@ -892,32 +957,141 @@
       $('athList').querySelectorAll('.pager button').forEach(b => b.addEventListener('click', () => { A.page += +b.dataset.p; renderSearch(); window.scrollTo(0, 0); }));
     }
     async function openAthlete(x) {
+      if (!A.cur || A.cur.name !== x.name) A.galAll = false;
       show('pageAthlete');
       const el = $('pageAthlete');
       el.innerHTML = '<div class="fhead"><button type="button" class="back" onclick="show(A.back || \'pageSearch\')" aria-label="กลับ"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><h2>' + esc(x.name) + '<small>' + esc([x.sport, x.branch].filter(Boolean).join(' · ')) + '</small></h2></div><div class="msg">กำลังโหลด...</div>';
       let d;
       try { d = await api('physioAthlete', S.sid, x.name); } catch (e) { el.querySelector('.msg').innerHTML = '<b>โหลดไม่สำเร็จ</b>' + esc(e.message); return; }
-      A.cur = d; A.vlist = d.mri;
+      A.cur = d;
       const scans = d.mri.map((m, i) => '<div class="mr"><div class="h"><span class="pill' + (/x/i.test(m.kind) ? ' x' : '') + '">' + esc(m.kind) + '</span><b>' + (m.part ? esc(m.part) : 'ผลตรวจ') + '</b><small>' + m.files.length + ' ไฟล์</small></div>' +
         '<div class="meta">' + (m.date ? '<div><span>วันที่ตรวจ</span> ' + dShort(m.date) + '</div>' : '') + '<div><span>ส่งเมื่อ</span> ' + dShort(m.at) + ' ' + esc(String(m.at).slice(11)) + ' น.' + (m.sender ? ' · จาก LINE ' + esc(m.sender) : '') + '</div>' +
         (m.note ? '<div><span>ข้อความ</span> ' + esc(m.note) + '</div>' : '') + '</div>' +
         '<div class="thumbs">' + m.files.map((f, j) => '<button type="button" class="th" data-i="' + i + '" data-j="' + j + '">' + (/^image\/(jpeg|png|webp|gif)/.test(f.mime) ? '<img data-id="' + esc(f.id) + '" alt="">' : '') +
           '<span class="lbl' + (/pdf/.test(f.mime) ? ' pdf' : '') + '">' + (/pdf/.test(f.mime) ? 'PDF' : /^image/.test(f.mime) ? '...' : 'ไฟล์') + '</span></button>').join('') + '</div></div>').join('');
-      const inj = d.injuries.map(h => '<div class="ir"><div class="d">' + (dShort(h.date) || '-') + '<span class="' + (/ใหม่/.test(h.kind) ? 'n' : '') + '">' + (/ใหม่/.test(h.kind) ? 'ใหม่' : 'ติดตามผล') + ' · #' + esc(h.no) + '</span></div><dl>' +
-        (h.diagnosis ? '<dt>วินิจฉัย</dt><dd>' + esc(h.diagnosis) + (h.diagFrom ? '<small class="dfrom">วินิจฉัยล่าสุด (' + esc(dShort(h.diagFrom) || h.diagFrom) + ')</small>' : '') + '</dd>' : '') +
-        (h.part || h.side ? '<dt>ส่วนที่เจ็บ</dt><dd>' + esc([String(h.part).replace(/^[\u0E00-\u0E7F\s]+(?=[A-Za-z])/, ''), h.side].filter(Boolean).join(' · ')) + '</dd>' : '') +
-        (h.type ? '<dt>Type</dt><dd>' + esc(h.type) + '</dd>' : '') +
-        (h.treatment ? '<dt>Treatment</dt><dd>' + esc(txShort(h.treatment)) + '</dd>' : '') +
-        (h.note ? '<dt>หมายเหตุ</dt><dd>' + esc(h.note) + '</dd>' : '') +
-        (h.by ? '<dt>ผู้รักษา</dt><dd>' + esc(h.by) + '</dd>' : '') + '</dl></div>').join('');
-      el.innerHTML = el.querySelector('.fhead').outerHTML +
-        '<div class="sec-h"><h3>ผล MRI / X-ray</h3><span>' + d.mri.length + ' ครั้ง</span></div>' + (scans || '<div class="msg">ยังไม่มีผลตรวจที่ส่งเข้ามา</div>') +
-        '<div class="sec-h"><h3>ประวัติการบาดเจ็บ</h3><span>' + d.injTotal + ' ครั้ง</span></div>' + (inj || '<div class="msg">ยังไม่มีประวัติในชีต Injuries</div>') +
-        (d.injTotal > d.injuries.length ? '<p class="foot">แสดง ' + d.injuries.length + ' ครั้งล่าสุด</p>' : '');
-      el.querySelectorAll('.th').forEach(b => b.addEventListener('click', () => openViewer(+b.dataset.i, +b.dataset.j)));
+      const st = d.stats || { parts: [], types: [], mechanisms: [], injuries: 0 }, maxP = Math.max(1, ...st.parts.map(p => p.count));
+      const lastVisit = (d.episodes || []).reduce((m, e) => e.lastDate > m ? e.lastDate : m, '');
+      const head = el.querySelector('.fhead').outerHTML.replace('</small>', (d.position ? ' · ' + esc(d.position) : '') + '</small>');
+      const statsHtml = '<div class="ath-sum"><div><b>' + st.injuries + '</b><span>การบาดเจ็บ</span></div><div><b>' + d.visits + '</b><span>ครั้งที่รักษา</span></div><div><b>' + (lastVisit ? dShort(lastVisit) : '-') + '</b><span>รักษาล่าสุด</span></div></div>' +
+        (st.parts.length ? '<div class="card bp"><h3>ส่วนของร่างกายที่เคยบาดเจ็บ</h3>' + st.parts.map(p => '<div class="bp-r"><div class="bp-t"><b>' + esc(p.part) + '</b><span>' +
+            esc(Object.keys(p.sides).map(k => sideTh(k) + (Object.keys(p.sides).length > 1 || p.sides[k] > 1 ? ' ' + p.sides[k] : '')).join(' · ')) + '</span><em>' + p.count + ' ครั้ง</em></div>' +
+            '<div class="bp-bar"><i style="width:' + Math.round(p.count / maxP * 100) + '%"></i></div><small>รักษารวม ' + p.visits + ' ครั้ง · ล่าสุด ' + (dShort(p.last) || '-') + '</small></div>').join('') +
+          (st.types.length ? '<div class="bp-tags"><span>ชนิด</span>' + st.types.map(t => '<i>' + esc(t.name) + ' ' + t.count + '</i>').join('') + '</div>' : '') +
+          (st.mechanisms.length ? '<div class="bp-tags"><span>กลไก</span>' + st.mechanisms.map(t => '<i>' + esc(t.name) + ' ' + t.count + '</i>').join('') + '</div>' : '') + '</div>' : '');
+      const gal = d.photos || [], galN = A.galAll ? gal.length : 6;
+      const galHtml = gal.length ? '<div class="sec-h"><h3>รูปการบาดเจ็บ</h3><span>' + gal.length + ' รูป</span></div><div class="gal">' +
+          gal.slice(0, galN).map((g, j) => '<button type="button" class="th gl" data-g="' + j + '"><img data-pid="' + esc(g.id) + '" alt=""><span class="lbl">...</span><small>' + (dShort(g.date) || '') + '</small></button>').join('') + '</div>' +
+          (gal.length > galN ? '<button type="button" class="more" id="galMore">ดูรูปทั้งหมด (' + gal.length + ')</button>' : '') : '';
+      const eps = d.episodes || [];
+      el.innerHTML = head + statsHtml + galHtml +
+        '<div class="sec-h"><h3>ประวัติการบาดเจ็บ</h3><span>' + d.epTotal + ' ครั้ง · แตะเพื่อดู follow up</span></div>' +
+        (eps.length ? '<div class="eps">' + eps.map(ep => epHtml(ep)).join('') + '</div>' : '<div class="msg">ยังไม่มีประวัติในชีต Injuries</div>') +
+        (d.epTotal > eps.length ? '<p class="foot">แสดง ' + eps.length + ' ครั้งล่าสุด</p>' : '') +
+        '<div class="sec-h"><h3>ผล MRI / X-ray</h3><span>' + d.mri.length + ' ครั้ง</span></div>' + (scans || '<div class="msg">ยังไม่มีผลตรวจที่ส่งเข้ามา</div>');
+      bindEps(el);
+      el.querySelectorAll('.gl').forEach(b => b.addEventListener('click', () => openPhotos(gal.map(g => g.id), +b.dataset.g, 'รูปการบาดเจ็บ', gal.map(g => dShort(g.date) + (g.diagnosis ? ' · ' + g.diagnosis : '')))));
+      if ($('galMore')) $('galMore').addEventListener('click', () => { A.galAll = true; openAthlete(x); });
+      loadThumbs(el.querySelector('.gal'));
+      el.querySelectorAll('.mr .th').forEach(b => b.addEventListener('click', () => { A.vlist = A.cur.mri; openViewer(+b.dataset.i, +b.dataset.j); }));
       el.querySelectorAll('img[data-id]').forEach(img => loadFile(img.dataset.id).then(r => { img.src = r.url; const l = img.nextElementSibling; if (l) l.remove(); }).catch(() => { const l = img.nextElementSibling; if (l) l.textContent = 'เปิดไม่ได้'; }));
     }
     // ดึงไฟล์ผ่านระบบ (ไม่ต้องแชร์ Drive) แล้วเก็บไว้ใช้ซ้ำ
+
+
+    // ---------------- ประวัติการบาดเจ็บแบบจัดกลุ่ม: การบาดเจ็บใหม่ (คำวินิจฉัย) > follow up ----------------
+    const sideTh = s => ({ right: 'ขวา', left: 'ซ้าย', both: 'ทั้งสองข้าง' })[String(s).trim().toLowerCase()] || s;
+    const EPS = {};   // เก็บกลุ่มไว้ให้เปิดรูปได้
+    function epHtml(ep) {
+      const key = 'e' + (Object.keys(EPS).length + 1); EPS[key] = ep;
+      const visits = [ep].concat(ep.follows || []);
+      const row = (k, v) => v ? '<dt>' + k + '</dt><dd>' + esc(v) + '</dd>' : '';
+      const ph = (h, label) => h.photos && h.photos.length ? '<div class="ep-ph">' + h.photos.map((id, j) => '<button type="button" class="th ep-th" data-ep="' + key + '" data-pid="' + esc(id) + '"><img data-pid="' + esc(id) + '" alt=""><span class="lbl">...</span></button>').join('') + '</div>' : '';
+      const title = ep.orphan ? 'ติดตามผล (ไม่พบการบาดเจ็บใหม่ที่ผูกไว้)' : (ep.diagnosis || 'ไม่ระบุคำวินิจฉัย');
+      const sub = ep.orphan ? '' : [enOnly(ep.part || ''), sideTh(ep.side || '')].filter(Boolean).join(' · ');
+      const nf = (ep.follows || []).length;
+      let body = '';
+      if (!ep.orphan) body += '<div class="ep-v first"><div class="ep-vh"><b>' + (dShort(ep.date) || '-') + '</b><span class="n">บาดเจ็บใหม่</span><small>#' + esc(ep.no) + '</small></div><dl>' +
+        row('Type', ep.type) + row('กลไก', ep.mechanism) + row('ช่วงเวลา', ep.period) + row('ผ่าตัด', ep.surgery) + row('การรักษา', txShort(ep.treatment)) + row('หมายเหตุ', ep.note) + row('ผู้รักษา', ep.by) + '</dl>' + ph(ep) + '</div>';
+      (ep.follows || []).forEach((h, k) => {
+        body += '<div class="ep-v"><div class="ep-vh"><b>' + (dShort(h.date) || '-') + '</b><span>follow up ครั้งที่ ' + (k + 1) + '</span><small>#' + esc(h.no) + '</small></div><dl>' +
+          row('การรักษา', txShort(h.treatment)) + row('หมายเหตุ', h.note) + row('ผู้รักษา', h.by) + '</dl>' + ph(h) + '</div>';
+      });
+      return '<div class="ep" data-ep="' + key + '"><button type="button" class="ep-h"><span class="ep-d">' + (dShort(ep.date) || '-') + '</span>' +
+        '<span class="ep-t"><b>' + esc(title) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span>' +
+        '<span class="ep-c">' + (nf ? 'follow up ' + nf : 'ครั้งเดียว') + (ep.photoCount ? '<br>รูป ' + ep.photoCount : '') + '</span><i class="chev"></i></button>' +
+        '<div class="ep-b" hidden>' + body + '</div></div>';
+    }
+    function bindEps(root) {
+      root.querySelectorAll('.ep-h').forEach(btn => btn.addEventListener('click', () => {
+        const box = btn.parentElement, b = box.querySelector('.ep-b'), open = b.hidden;
+        b.hidden = !open; box.classList.toggle('open', open);
+        if (open) loadThumbs(b);
+      }));
+      root.querySelectorAll('.ep-th').forEach(t => t.addEventListener('click', () => {
+        const ep = EPS[t.dataset.ep], all = [], cap = [];
+        [ep].concat(ep.follows || []).forEach((h, k) => (h.photos || []).forEach(id => { all.push(id); cap.push((dShort(h.date) || '') + (h === ep ? ' · บาดเจ็บใหม่' : ' · follow up')); }));
+        openPhotos(all, all.indexOf(t.dataset.pid), ep.diagnosis || 'รูปการบาดเจ็บ', cap);
+      }));
+    }
+    function loadThumbs(root) {
+      if (!root) return;
+      root.querySelectorAll('img[data-pid]:not([src])').forEach(img => loadFile(img.dataset.pid).then(r => { img.src = r.url; const l = img.nextElementSibling; if (l && l.classList.contains('lbl')) l.remove(); })
+        .catch(() => { const l = img.nextElementSibling; if (l) l.textContent = 'เปิดไม่ได้'; }));
+    }
+    function openPhotos(ids, j, title, caps) {
+      A.vlist = [{ kind: 'รูป', part: title, name: title, files: ids.map((id, k) => ({ id, mime: 'image/jpeg', cap: caps && caps[k] })) }];
+      openViewer(0, Math.max(0, j));
+    }
+
+    // ---------------- แนบรูปการบาดเจ็บในแบบฟอร์ม (ถ่าย / เลือกจากเครื่อง) ----------------
+    const PH_MAX = 6;
+    // ย่อรูปก่อนส่ง (ด้านยาวไม่เกิน 1600px, JPEG) ให้ส่งเร็วและไม่เปลืองที่ Drive
+    function shrinkImage(file) {
+      return new Promise((res, rej) => {
+        const url = URL.createObjectURL(file), img = new Image();
+        img.onload = () => {
+          const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+          c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          URL.revokeObjectURL(url);
+          res({ data: c.toDataURL('image/jpeg', 0.82), mime: 'image/jpeg' });
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          if (file.size > 8 * 1024 * 1024) return rej(new Error('รูปใหญ่เกิน 8 MB'));
+          const fr = new FileReader(); fr.onload = () => res({ data: fr.result, mime: file.type || 'image/jpeg' }); fr.onerror = () => rej(new Error('อ่านรูปไม่ได้')); fr.readAsDataURL(file);
+        };
+        img.src = url;
+      });
+    }
+    function addPhotos(files) {
+      const f = S.f, list = Array.from(files || []).filter(x => /^image\//.test(x.type) || /\.(heic|heif|jpe?g|png|webp)$/i.test(x.name));
+      const room = PH_MAX - f.photos.length;
+      if (list.length > room) toast('แนบได้สูงสุด ' + PH_MAX + ' รูป', true);
+      list.slice(0, Math.max(0, room)).forEach(file => { const p = { file, url: URL.createObjectURL(file), st: 'up' }; f.photos.push(p); uploadPhoto(p); });
+      renderPhotos();
+    }
+    async function uploadPhoto(p) {
+      const f = S.f;
+      p.st = 'up'; renderPhotos();
+      try {
+        const img = await shrinkImage(p.file);
+        const r = await api('physioPhotoUpload', S.sid, { data: img.data, mime: img.mime, who: S.form.booking.name, no: f.photos.indexOf(p) });
+        p.id = r.id; p.st = 'ok';
+      } catch (e) { p.st = 'err'; p.err = e.message; }
+      if (S.f === f) renderPhotos();
+    }
+    function renderPhotos() {
+      const g = $('phGrid'); if (!g) return;
+      const f = S.f;
+      g.innerHTML = f.photos.map((p, i) => '<div class="ph ' + p.st + '"><img src="' + p.url + '" alt="">' +
+        (p.st === 'up' ? '<span class="ph-s">กำลังอัปโหลด...</span>' : p.st === 'err' ? '<button type="button" class="ph-s" data-retry="' + i + '">ไม่สำเร็จ · แตะลองใหม่</button>' : '') +
+        '<button type="button" class="ph-x" data-del="' + i + '" aria-label="ลบรูป">×</button></div>').join('');
+      g.hidden = !f.photos.length;
+      g.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => { const p = f.photos.splice(+b.dataset.del, 1)[0]; if (p) URL.revokeObjectURL(p.url); renderPhotos(); }));
+      g.querySelectorAll('[data-retry]').forEach(b => b.addEventListener('click', () => uploadPhoto(f.photos[+b.dataset.retry])));
+      document.querySelectorAll('.ph-btns label').forEach(l => l.classList.toggle('dis', f.photos.length >= PH_MAX));
+    }
 
     // ---------------- นัดหมายล่วงหน้า (นักกายภาพเป็นคนเลือกวัน/เวลา ไม่เกิน 1 เดือน) ----------------
     const AP = { list: null, fil: 'all', f: null };
@@ -1127,7 +1301,7 @@
           '<div class="thumbs">' + m.files.map((f, j) => '<button type="button" class="th" data-i="' + i + '" data-j="' + j + '"><img data-id="' + esc(f.id) + '" alt="" hidden><span class="lbl">' + (j + 1) + '</span></button>').join('') + '</div>' +
           (!isNew && m.status ? '<div class="seen">' + esc(m.status) + '</div>' : '') + '</div>'; }).join('') +
         (SC.items.length < SC.total ? '<button type="button" class="loadmore" id="scanMore">ดูเพิ่มอีก ' + Math.min(20, SC.total - SC.items.length) + ' รายการ</button>' : '');
-      el.querySelectorAll('.th').forEach(b => b.addEventListener('click', () => openViewer(+b.dataset.i, +b.dataset.j)));
+      el.querySelectorAll('.th').forEach(b => b.addEventListener('click', () => { A.vlist = SC.items; openViewer(+b.dataset.i, +b.dataset.j); }));
       el.querySelectorAll('.who').forEach(b => b.addEventListener('click', () => { const m = SC.items[+b.dataset.i]; A.back = 'pageScans'; openAthlete({ name: m.name, sport: m.sport, branch: m.branch ? 'แห่ง ' + m.branch : '' }); }));
       if ($('scanMore')) $('scanMore').addEventListener('click', () => openScans(true));
       // โหลดรูปย่อเฉพาะการ์ดที่เลื่อนมาเห็น
@@ -1163,7 +1337,7 @@
       if (m.onOpen) m.onOpen();
       A.view = { i, j };
       v.hidden = false; document.body.style.overflow = 'hidden';
-      v.innerHTML = '<div class="vb"><span>' + esc(m.kind) + ' · ' + (j + 1) + '/' + m.files.length + (m.part ? ' · ' + esc(m.part) : '') + '</span>' +
+      v.innerHTML = '<div class="vb"><span>' + esc(m.kind) + ' · ' + (j + 1) + '/' + m.files.length + (f.cap ? ' · ' + esc(f.cap) : m.part ? ' · ' + esc(m.part) : '') + '</span>' +
         '<button type="button" class="dl" onclick="downloadFile(' + i + ',' + j + ',this)">ดาวน์โหลด</button><button type="button" onclick="closeViewer()">ปิด</button></div>' +
         '<div class="vc"><span class="ld">กำลังเปิดไฟล์...</span></div>' +
         '<div class="vn"><button type="button" ' + (j ? '' : 'disabled') + ' onclick="openViewer(' + i + ',' + (j - 1) + ')">‹ ก่อนหน้า</button><button type="button" ' + (j < m.files.length - 1 ? '' : 'disabled') + ' onclick="openViewer(' + i + ',' + (j + 1) + ')">ถัดไป ›</button></div>';
