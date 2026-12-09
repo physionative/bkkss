@@ -369,6 +369,16 @@
     .top .seg button small { color: rgba(255,255,255,.75); }
     .top .seg button.on { background: var(--cream); color: var(--ink); }
     .top .seg button.on small { color: var(--sand-ink); }
+    /* แถบ คิวกายภาพ / MRI / ค้นหา: ทำให้ดูเป็นปุ่มชัดเจน */
+    .modes { display: flex; gap: 6px; margin-top: 14px; padding: 0 0 12px; }
+    .modes button { flex: 1; height: 44px; border: 1.5px solid rgba(255,255,255,.28); border-bottom: 1.5px solid rgba(255,255,255,.28); border-radius: 14px;
+      background: rgba(255,255,255,.1); color: #fff; font-family: var(--font-h); font-weight: 400; font-size: 15px; box-shadow: 0 2px 0 rgba(0,0,0,.18); }
+    .modes button:active { transform: translateY(1px); box-shadow: 0 1px 0 rgba(0,0,0,.18); }
+    .modes button.on { background: var(--cream); border-color: var(--cream); color: var(--ink); font-weight: 500; box-shadow: 0 2px 0 rgba(0,0,0,.22); }
+    .modes button.on .bdg { box-shadow: 0 0 0 2px var(--cream); }
+    .modes button { position: relative; white-space: nowrap; padding: 0 6px; }
+    .modes .bdg { position: absolute; top: -7px; right: -4px; margin: 0; box-shadow: 0 0 0 2px var(--green); }
+    .modes button.on .bdg { box-shadow: 0 0 0 2px var(--green); }
 </style>
 </head>
 <body>
