@@ -380,6 +380,47 @@
     .modes .bdg { position: absolute; top: -7px; right: -4px; margin: 0; box-shadow: 0 0 0 2px var(--green); }
     .modes button.on .bdg { box-shadow: 0 0 0 2px var(--green); }
     .viewer .vb .dl { background: var(--cream); color: var(--ink); border-color: var(--cream); font-weight: 600; }
+    /* นัดหมาย */
+    .modes button { font-size: 14px; }
+    .ap-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 2px 0 10px; }
+    .ap-top b { display: block; font-family: var(--font-h); font-weight: 500; font-size: 19px; }
+    .ap-top span { font-size: var(--fs-meta); color: var(--muted); }
+    .ap-day { margin: 14px 2px 6px; font-family: var(--font-h); font-weight: 500; font-size: 16px; color: var(--green); }
+    .ap { background: #fff; border-radius: 18px; padding: 12px 14px; margin-bottom: 8px; box-shadow: 0 1px 0 var(--line); }
+    .ap-h { display: flex; gap: 10px; align-items: baseline; }
+    .ap-h b { font-family: var(--font-h); font-weight: 500; font-size: 18px; }
+    .ap-h span { font-size: var(--fs-meta); color: var(--muted); }
+    .ap-n { margin-top: 4px; font-size: var(--fs-strong); font-weight: 600; }
+    .ap-n small { display: block; font-weight: 400; font-size: var(--fs-meta); color: var(--muted); }
+    .ap-note { margin-top: 6px; padding: 6px 10px; border-radius: 10px; background: var(--bg); font-size: var(--fs-meta); }
+    .ap-f { display: flex; align-items: center; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+    .ap-f span { flex: 1; min-width: 120px; font-size: var(--fs-tag); color: var(--muted); }
+    .ap-f em { color: #b4470d; font-style: normal; }
+    .apby { margin-top: 4px; font-size: var(--fs-tag); color: var(--green); font-weight: 600; }
+    .ap-who { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: var(--cream); }
+    .ap-who b { font-family: var(--font-h); font-weight: 500; font-size: 17px; }
+    .ap-who span { flex: 1; font-size: var(--fs-meta); color: var(--sand-ink); }
+    .ap-kind { margin-bottom: 8px; display: grid; grid-template-columns: 1fr 1fr; }
+    .ap-names { display: grid; gap: 4px; margin-top: 6px; }
+    .ap-names button { text-align: left; padding: 8px 12px; border: 0; border-radius: 12px; background: var(--bg); color: var(--ink); }
+    .ap-names button b { display: block; font-weight: 600; } .ap-names button span { font-size: var(--fs-meta); color: var(--muted); }
+    .ap-days { display: flex; gap: 6px; overflow-x: auto; padding: 2px 2px 6px; scrollbar-width: none; }
+    .ap-days::-webkit-scrollbar { display: none; }
+    .ap-days button { flex: none; width: 58px; padding: 6px 0; border: 1.5px solid var(--line); border-radius: 14px; background: #fff; color: var(--ink); display: grid; justify-items: center; }
+    .ap-days button b { font-family: var(--font-h); font-weight: 500; font-size: 20px; line-height: 1.2; }
+    .ap-days button small { font-size: var(--fs-tag); color: var(--muted); }
+    .ap-days button.on { background: var(--green); border-color: var(--green); color: #fff; } .ap-days button.on small { color: rgba(255,255,255,.8); }
+    .ap-slot { display: flex; align-items: baseline; gap: 10px; width: 100%; text-align: left; padding: 11px 14px; margin-bottom: 6px; border: 1.5px solid var(--line); border-radius: 14px; background: #fff; color: var(--ink); }
+    .ap-slot b { font-family: var(--font-h); font-weight: 500; font-size: 17px; } .ap-slot span { font-size: var(--fs-meta); color: var(--muted); }
+    .ap-slot.on { border-color: var(--green); background: #f1f8f5; box-shadow: inset 0 0 0 1px var(--green); }
+    .ap-slot:disabled { opacity: .45; }
+    .ap-time { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; margin-top: 4px; }
+    #apFil { display: flex; gap: 6px; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; }
+    #apFil button { flex: none; white-space: nowrap; padding-left: 14px; padding-right: 14px; }
+    .ap-line { display: flex; gap: 10px; align-items: center; padding: 10px 12px; margin-bottom: 6px; border: 1.5px solid var(--line); border-radius: 14px; background: #fff; cursor: pointer; }
+    .ap-line.on { border-color: var(--green); background: #f1f8f5; }
+    .ap-line input { width: 20px; height: 20px; accent-color: var(--green); flex: none; }
+    .ap-line b { display: block; font-weight: 600; } .ap-line small { font-size: var(--fs-meta); color: var(--muted); } .ap-line em { color: var(--green); font-style: normal; font-weight: 600; }
 </style>
 </head>
 <body>
@@ -390,7 +431,7 @@
         <span class="me" id="me" hidden></span>
       </div>
       <nav class="modes" id="modes" hidden>
-        <button type="button" data-m="queue">คิวกายภาพ</button><button type="button" data-m="scans">MRI / X-ray<i class="bdg" id="scanBdg" hidden></i></button><button type="button" data-m="search">ค้นหานักกีฬา</button>
+        <button type="button" data-m="queue">คิวกายภาพ</button><button type="button" data-m="appts">นัดหมาย</button><button type="button" data-m="scans">MRI/X-ray<i class="bdg" id="scanBdg" hidden></i></button><button type="button" data-m="search">ค้นหา</button>
       </nav>
       <nav class="seg" id="branchSeg" hidden>
         <button type="button" data-v="1">แห่ง 1<small id="c1">-</small></button>
@@ -423,6 +464,14 @@
       <div id="list"></div>
       <p class="foot">อัปเดต <span id="updated">-</span> น. <button type="button" onclick="loadCases()">รีเฟรช</button></p>
     </section>
+
+    <!-- นัดหมายล่วงหน้า -->
+    <section id="pageAppts" hidden>
+      <div class="ap-top"><div><b>นัดล่วงหน้า</b><span id="apRange"></span></div><button type="button" class="btn sm" onclick="openApptForm({})">+ นัดใหม่</button></div>
+      <div class="sfil" id="apFil"></div>
+      <div id="apList"><div class="msg">กำลังโหลด...</div></div>
+    </section>
+    <section id="pageAppt" hidden></section>
 
     <!-- แบบฟอร์มการบาดเจ็บ -->
     <section id="pageForm" hidden></section>
@@ -502,10 +551,10 @@
       clearTimeout(toastT); toastT = setTimeout(() => { t.className = 'toast' + (err ? ' err' : ''); }, 3600);
     }
     function show(id) {
-      ['boot', 'deny', 'pageList', 'pageForm', 'pageSearch', 'pageScans', 'pageAthlete'].forEach(x => $(x).hidden = x !== id);
+      ['boot', 'deny', 'pageList', 'pageForm', 'pageSearch', 'pageScans', 'pageAthlete', 'pageAppts', 'pageAppt'].forEach(x => $(x).hidden = x !== id);
       $('branchSeg').hidden = id !== 'pageList';
-      $('modes').hidden = !(id === 'pageList' || id === 'pageSearch' || id === 'pageScans');
-      $('modes').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.m === (id === 'pageSearch' ? 'search' : id === 'pageScans' ? 'scans' : 'queue')));
+      $('modes').hidden = !(id === 'pageList' || id === 'pageSearch' || id === 'pageScans' || id === 'pageAppts');
+      $('modes').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.m === (id === 'pageSearch' ? 'search' : id === 'pageScans' ? 'scans' : id === 'pageAppts' ? 'appts' : 'queue')));
       window.scrollTo(0, 0);
     }
 
@@ -532,7 +581,7 @@
       S.branch = staff.branch || '1';
       if (today) S.date = today;
       $('branchSeg').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { S.branch = b.dataset.v; markBranch(); loadCases(); }));
-      $('modes').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { if (b.dataset.m === 'search') openSearch(); else if (b.dataset.m === 'scans') openScans(); else { show('pageList'); loadCases(true); } }));
+      $('modes').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { if (b.dataset.m === 'search') openSearch(); else if (b.dataset.m === 'scans') openScans(); else if (b.dataset.m === 'appts') openAppts(); else { show('pageList'); loadCases(true); } }));
       markBranch(); renderDate(); show('pageList');
       if (cases && cases.branch === S.branch && cases.date === S.date) { S.data = cases; renderCases(); }
       else $('list').innerHTML = '<div class="msg">กำลังโหลด...</div>';
@@ -641,7 +690,7 @@
       const q = x.cat === 'staff' ? '<span class="qn sf">บ' + x.staffNo + '</span>' : x.reserve ? '<span class="qn rs">ส' + x.reserveNo + '</span>' : x.queueNo ? '<span class="qn">' + x.queueNo + '</span>' : '';
       const sp = x.type === 'บุคลากร' ? 'บุคลากร' + (x.extra ? ' · ' + x.extra : '') : (x.extra || 'นักเรียน');
       let st, btn;
-      if (s === 'done') { st = '<span class="ok">✓ บันทึกแล้ว</span> · ลำดับที่ ' + esc(x.injNo) + (x.caseBy ? ' · ' + esc(x.caseBy) : ''); btn = x.mine ? '<button type="button" class="btn sm ghost" data-act="form" data-row="' + x.row + '">บันทึกเพิ่ม</button>' : ''; }
+      if (s === 'done') { st = '<span class="ok">✓ บันทึกแล้ว</span> · ลำดับที่ ' + esc(x.injNo) + (x.caseBy ? ' · ' + esc(x.caseBy) : ''); btn = '<button type="button" class="btn sm ghost" data-act="appt" data-row="' + x.row + '">นัดครั้งถัดไป</button>' + (x.mine ? '<button type="button" class="btn sm ghost" data-act="form" data-row="' + x.row + '">บันทึกเพิ่ม</button>' : ''); }
       else if (s === 'mine' || s === 'other') {
         // รับเคสแล้วแต่ยังไม่ได้บันทึกลงชีต: แสดงชื่อคนที่รับ + เตือนว่ายังไม่ได้บันทึก
         st = '<span class="by' + (s === 'mine' ? ' byme' : '') + '">' + esc(x.caseBy) + '</span> รับเคส' + (x.caseAt ? ' ' + esc(x.caseAt) + ' น.' : '') + '<span class="unsaved">ยังไม่ได้บันทึกข้อมูล</span>';
@@ -650,10 +699,12 @@
       else { st = 'ยังไม่มีผู้รับเคส'; btn = '<button type="button" class="btn sm" data-act="accept" data-row="' + x.row + '">รับเคส</button>'; }
       return '<div class="case ' + (s === 'mine' ? 'mine' : s === 'other' ? 'other' : s === 'done' ? 'done' : '') + '"><div class="r1">' + q + '<span class="nm">' + esc(x.name) + '</span><span class="sp">' + esc(sp) + '</span></div>' +
         (x.note ? '<div class="sym"><b>อาการ:</b> ' + esc(x.note) + '</div>' : '') +
+        (x.appointBy ? '<div class="apby">นัดโดย ' + esc(x.appointBy) + '</div>' : '') +
         '<div class="r3"><span class="st">' + st + '</span>' + btn + '</div></div>';
     }
     async function act(a, row, el) {
       if (a === 'form') return openForm(row);
+      if (a === 'appt') { const x = (S.data.items || []).find(i => i.row === row); return openApptForm({ from: row, name: x ? x.name : '', extra: x ? x.extra : '', type: x ? x.type : '', branch: S.branch, back: 'pageList' }); }
       // รับแทน / ยกเลิก: แตะสองครั้งเพื่อยืนยัน กันกดพลาด
       if (a === 'release' && !el.classList.contains('sure')) {
         const old = el.textContent;
@@ -867,6 +918,165 @@
       el.querySelectorAll('img[data-id]').forEach(img => loadFile(img.dataset.id).then(r => { img.src = r.url; const l = img.nextElementSibling; if (l) l.remove(); }).catch(() => { const l = img.nextElementSibling; if (l) l.textContent = 'เปิดไม่ได้'; }));
     }
     // ดึงไฟล์ผ่านระบบ (ไม่ต้องแชร์ Drive) แล้วเก็บไว้ใช้ซ้ำ
+
+    // ---------------- นัดหมายล่วงหน้า (นักกายภาพเป็นคนเลือกวัน/เวลา ไม่เกิน 1 เดือน) ----------------
+    const AP = { list: null, fil: 'all', f: null };
+    const thDay = ymd => { const p = ymd.split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]); return { dow: DAYS_LONG[d.getDay()], d: d.getDate(), m: MONTHS_FULL[d.getMonth()] }; };
+    async function openAppts() {
+      show('pageAppts');
+      if (!AP.list) $('apList').innerHTML = '<div class="msg">กำลังโหลด...</div>';
+      try { AP.list = await api('physioAppointList', S.sid); renderAppts(); }
+      catch (e) { $('apList').innerHTML = '<div class="msg"><b>โหลดนัดไม่สำเร็จ</b>' + esc(e.message) + '</div>'; }
+    }
+    function renderAppts() {
+      const d = AP.list; if (!d) return;
+      $('apRange').textContent = 'วันนี้ถึง ' + dShort(d.max);
+      const F = [['all', 'ทั้งหมด'], ['mine', 'ที่ฉันนัด'], ['1', 'แห่ง 1'], ['2', 'แห่ง 2'], ['3', 'แห่ง 3']];
+      $('apFil').innerHTML = F.map(f => '<button type="button" class="' + (AP.fil === f[0] ? 'on' : '') + '" data-f="' + f[0] + '">' + f[1] + '</button>').join('');
+      $('apFil').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { AP.fil = b.dataset.f; renderAppts(); }));
+      const items = d.items.filter(x => AP.fil === 'all' || (AP.fil === 'mine' ? x.mine : x.branch === AP.fil));
+      if (!items.length) { $('apList').innerHTML = '<div class="msg"><b>ยังไม่มีนัด</b>กด "+ นัดใหม่" หรือกด "นัดครั้งถัดไป" ที่เคสในคิวกายภาพ</div>'; return; }
+      let html = '', last = '';
+      items.forEach(x => {
+        if (x.date !== last) { const t = thDay(x.date); html += '<div class="ap-day">' + (x.date === d.min ? 'วันนี้ · ' : '') + 'วัน' + t.dow + 'ที่ ' + t.d + ' ' + t.m + '</div>'; last = x.date; }
+        html += '<div class="ap"><div class="ap-h"><b>' + esc(x.time.replace(/\s*-\s*/, '–')) + '</b><span>แห่ง ' + esc(x.branch) + (x.who ? ' · ' + esc(x.who) : '') + '</span></div>' +
+          '<div class="ap-n">' + esc(x.name) + '<small>' + esc(x.type === 'บุคลากร' ? 'บุคลากร' + (x.extra ? ' · ' + x.extra : '') : (x.extra || 'นักเรียน')) + '</small></div>' +
+          (x.note ? '<div class="ap-note">' + esc(x.note) + '</div>' : '') +
+          '<div class="ap-f"><span>นัดโดย ' + esc(x.appointBy) + (x.line ? ' · แจ้ง LINE ' + x.line + ' บัญชี' : ' · <em>ไม่ได้เลือก LINE แจ้งเตือน</em>') + '</span>' +
+          '<button type="button" class="btn link sm" data-c="' + x.row + '">ยกเลิกนัด</button><button type="button" class="btn sm ghost" data-e="' + x.row + '">เปลี่ยนวัน/เวลา</button></div></div>';
+      });
+      $('apList').innerHTML = html;
+      $('apList').querySelectorAll('[data-e]').forEach(b => b.addEventListener('click', () => {
+        const x = d.items.find(i => i.row === +b.dataset.e);
+        openApptForm({ row: x.row, name: x.name, extra: x.extra, type: x.type, branch: x.branch, date: x.date, eventId: x.eventId, time: x.time, note: x.note, back: 'pageAppts' });
+      }));
+      $('apList').querySelectorAll('[data-c]').forEach(b => b.addEventListener('click', async () => {
+        if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = 'แตะอีกครั้งเพื่อยกเลิก'; setTimeout(() => { if (b.isConnected && !b.disabled) { b.classList.remove('sure'); b.textContent = 'ยกเลิกนัด'; } }, 4000); return; }
+        b.disabled = true; b.textContent = 'กำลังยกเลิก...';
+        try { const r = await api('physioAppointCancel', S.sid, +b.dataset.c); toast('ยกเลิกนัดแล้ว' + (r.sent ? ' · แจ้ง LINE ' + r.sent + ' บัญชีแล้ว' : '')); openAppts(); }
+        catch (e) { toast(e.message, true); b.disabled = false; b.textContent = 'ยกเลิกนัด'; }
+      }));
+    }
+
+    // ฟอร์มนัด: o = { row (แก้ไข) | from (แถวคิวต้นทาง), name, extra, type, branch, date, eventId, time, note, back }
+    function openApptForm(o) {
+      const t = new Date(), ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      const days = []; for (let i = 0; i <= 30; i++) { const d = new Date(t.getFullYear(), t.getMonth(), t.getDate() + i); days.push(ymd(d)); }
+      let custom = null;
+      if (o.row && o.eventId === 'MANUAL' && o.time) { const m = o.time.match(/(\d{1,2})[.:](\d{2})\s*-\s*(\d{1,2})[.:](\d{2})/); if (m) custom = { start: m[1].padStart(2, '0') + ':' + m[2], end: m[3].padStart(2, '0') + ':' + m[4] }; }
+      AP.f = { row: o.row || 0, from: o.from || 0, name: o.name || '', extra: o.extra || '', type: o.type === 'บุคลากร' || o.type === 'staff' ? 'staff' : 'student',
+               branch: String(o.branch || (S.me && S.me.branch) || '1'), date: o.date && days.indexOf(o.date) !== -1 ? o.date : '', eventId: o.eventId && o.eventId !== 'MANUAL' ? o.eventId : '',
+               custom: custom, note: o.note || '', back: o.back || 'pageAppts', days, slots: null, names: null, q: '', lines: null, sel: [] };
+      renderApptForm();
+      show('pageAppt');
+      if (AP.f.date) loadApptSlots();
+      if (AP.f.name) loadApLines();
+    }
+    function renderApptForm() {
+      const f = AP.f, fixed = !!(f.row || f.from);
+      const back = '<button type="button" class="back" onclick="show(AP.f.back); if (AP.f.back === \'pageAppts\') openAppts();" aria-label="กลับ"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>';
+      let h = '<div class="fhead">' + back + '<h2>' + (f.row ? 'เปลี่ยนวัน/เวลานัด' : 'นัดกายภาพ') + '<small>นัดล่วงหน้าได้ไม่เกิน 1 เดือน</small></h2></div>';
+      // ผู้ถูกนัด
+      h += '<div class="card"><h3>นักกีฬา</h3>';
+      if (fixed || f.name) h += '<div class="ap-who"><b>' + esc(f.name) + '</b><span>' + esc(f.extra || (f.type === 'staff' ? 'บุคลากร' : 'นักเรียน')) + '</span>' + (fixed ? '' : '<button type="button" class="btn link sm" id="apChange">เปลี่ยน</button>') + '</div>';
+      else h += '<div class="kind ap-kind"><button type="button" data-t="student" class="' + (f.type === 'student' ? 'on' : '') + '">นักเรียน</button><button type="button" data-t="staff" class="' + (f.type === 'staff' ? 'on' : '') + '">บุคลากร</button></div>' +
+        '<input class="input" id="apQ" placeholder="พิมพ์ชื่อหรือนามสกุล" autocomplete="off" value="' + esc(f.q) + '"><div class="ap-names" id="apNames"></div>';
+      h += '</div>';
+      // LINE ที่จะส่งแจ้งเตือน
+      if (f.name) h += '<div class="card"><h3>ส่งแจ้งเตือนไปที่ LINE <span class="opt">เลือกได้หลายบัญชี</span></h3><div id="apLines"><div class="msg">กำลังหา LINE...</div></div></div>';
+      // แห่ง
+      h += '<div class="card"><h3>สถานที่</h3><div class="bseg">' + ['1', '2', '3'].map(b => '<button type="button" data-b="' + b + '" class="' + (f.branch === b ? 'on' : '') + '">แห่ง ' + b + '</button>').join('') + '</div></div>';
+      // วันที่
+      h += '<div class="card"><h3>วันที่นัด</h3><div class="ap-days">' + f.days.map((d, i) => { const t = thDay(d); return '<button type="button" data-d="' + d + '" class="' + (f.date === d ? 'on' : '') + '"><small>' + (i === 0 ? 'วันนี้' : i === 1 ? 'พรุ่งนี้' : t.dow.slice(0, 3) + '.') + '</small><b>' + t.d + '</b><small>' + t.m.slice(0, 3) + '</small></button>'; }).join('') + '</div></div>';
+      // เวลา
+      h += '<div class="card"><h3>ช่วงเวลา</h3><div id="apSlots">' + (f.date ? '<div class="msg">กำลังดูตาราง...</div>' : '<div class="hint">เลือกวันที่ก่อน</div>') + '</div></div>';
+      h += '<div class="card"><h3>หมายเหตุ <span class="opt">ไม่บังคับ</span></h3><textarea class="input" id="apNote" rows="2" maxlength="300" placeholder="เช่น ติดตามอาการเข่าขวา ทำต่อเนื่อง">' + esc(f.note) + '</textarea></div>';
+      h += '<button type="button" class="btn" id="apSave" style="margin:6px 0 24px">' + (f.row ? 'บันทึกการเปลี่ยนแปลง' : 'บันทึกนัด') + '</button>';
+      $('pageAppt').innerHTML = h;
+      const el = $('pageAppt');
+      el.querySelectorAll('.ap-kind button').forEach(b => b.addEventListener('click', () => { f.type = b.dataset.t; f.names = null; renderApptForm(); }));
+      if ($('apChange')) $('apChange').addEventListener('click', () => { f.name = ''; f.extra = ''; f.lines = null; f.sel = []; renderApptForm(); });
+      if (f.lines) renderApLines();
+      if ($('apQ')) { $('apQ').addEventListener('input', () => { f.q = $('apQ').value; renderNames(); }); loadApNames(); }
+      el.querySelectorAll('.bseg button').forEach(b => b.addEventListener('click', () => { f.branch = b.dataset.b; f.eventId = ''; renderApptForm(); if (f.date) loadApptSlots(); }));
+      el.querySelectorAll('.ap-days button').forEach(b => b.addEventListener('click', () => { f.date = b.dataset.d; f.eventId = ''; el.querySelectorAll('.ap-days button').forEach(x => x.classList.toggle('on', x === b)); loadApptSlots(); }));
+      $('apNote').addEventListener('input', () => { f.note = $('apNote').value; });
+      $('apSave').addEventListener('click', saveAppt);
+      const on = el.querySelector('.ap-days button.on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' });
+      if (f.slots && f.slots.date === f.date && f.slots.branch === f.branch) renderApSlots();
+    }
+    async function loadApNames() {
+      const f = AP.f;
+      if (!f.names) { try { f.names = await api('getNames', f.type); } catch (e) { f.names = []; } }
+      renderNames();
+    }
+    function renderNames() {
+      const f = AP.f, box = $('apNames'); if (!box) return;
+      const w = f.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      if (!w.length) { box.innerHTML = ''; return; }
+      const list = (f.names || []).filter(p => w.every(x => p.name.toLowerCase().indexOf(x) !== -1)).slice(0, 8);
+      box.innerHTML = list.length ? list.map((p, i) => '<button type="button" data-i="' + i + '"><b>' + esc(p.name) + '</b><span>' + esc([p.extra, p.branch ? 'แห่ง ' + p.branch : ''].filter(Boolean).join(' · ')) + '</span></button>').join('') : '<div class="hint">ไม่พบชื่อนี้</div>';
+      box.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { const p = list[+b.dataset.i]; f.name = p.name; f.extra = p.extra; if (p.branch) f.branch = p.branch; f.lines = null; f.sel = []; renderApptForm(); if (f.date) loadApptSlots(); loadApLines(); }));
+    }
+    async function loadApLines() {
+      const f = AP.f, nm = f.name;
+      try {
+        const r = await api('physioAppointLines', S.sid, { name: f.name, from: f.from, row: f.row });
+        if (AP.f !== f || f.name !== nm) return;
+        f.lines = r.lines; f.sel = r.selected.slice(); f.maxLines = r.max || 10;
+        renderApLines();
+      } catch (e) { if ($('apLines')) $('apLines').innerHTML = '<div class="msg">' + esc(e.message) + '</div>'; }
+    }
+    function renderApLines() {
+      const f = AP.f, box = $('apLines'); if (!box) return;
+      if (!f.lines.length) { box.innerHTML = '<div class="hint">ไม่พบ LINE ของชื่อนี้ (ยังไม่เคยจองคิวหรือส่งผลผ่าน LINE) — บันทึกนัดได้ แต่ส่งแจ้งเตือนไม่ได้</div>'; return; }
+      box.innerHTML = f.lines.map(l => '<label class="ap-line' + (f.sel.includes(l.id) ? ' on' : '') + '"><input type="checkbox" value="' + l.id + '"' + (f.sel.includes(l.id) ? ' checked' : '') + '>' +
+        '<span><b>' + esc(l.lineName) + '</b><small>' + esc([l.src, l.count ? l.count + ' ครั้ง' : '', l.last ? 'ล่าสุด ' + l.last : ''].filter(Boolean).join(' · ')) + (l.from ? ' · <em>LINE ที่จองคิวนี้</em>' : '') + '</small></span></label>').join('') +
+        '<div class="hint">' + (f.sel.length ? 'จะส่งแจ้งเตือน ' + f.sel.length + ' บัญชี' : 'ไม่ได้เลือก LINE — จะไม่มีการแจ้งเตือน') + '</div>';
+      box.querySelectorAll('input').forEach(c => c.addEventListener('change', () => {
+        if (c.checked && f.sel.length >= f.maxLines) { c.checked = false; return toast('เลือกได้สูงสุด ' + f.maxLines + ' บัญชี', true); }
+        f.sel = c.checked ? f.sel.concat(c.value) : f.sel.filter(x => x !== c.value);
+        renderApLines();
+      }));
+    }
+    async function loadApptSlots() {
+      const f = AP.f, key = f.branch + '|' + f.date;
+      $('apSlots').innerHTML = '<div class="msg">กำลังดูตาราง...</div>';
+      try {
+        const r = await api('physioAppointOptions', S.sid, f.branch, f.date);
+        if (AP.f !== f || key !== f.branch + '|' + f.date) return;
+        f.slots = { date: f.date, branch: f.branch, list: r.slots };
+        renderApSlots();
+      } catch (e) { $('apSlots').innerHTML = '<div class="msg">' + esc(e.message) + '</div>'; }
+    }
+    function renderApSlots() {
+      const f = AP.f, l = f.slots.list;
+      let h = l.length ? '' : '<div class="hint" style="margin-bottom:8px">วันนี้ยังไม่มีเวลากายภาพในปฏิทินของแห่ง ' + f.branch + ' — กำหนดเวลาเองได้ด้านล่าง</div>';
+      h += l.map(x => '<button type="button" class="ap-slot' + (f.eventId === x.id ? ' on' : '') + '" data-id="' + esc(x.id) + '"' + (x.past ? ' disabled' : '') + '><b>' + esc(x.range.replace(/\s*-\s*/, '–')) + '</b><span>' + esc(x.who) + ' · มีคิว ' + x.booked + (x.past ? ' · หมดเวลาแล้ว' : '') + '</span></button>').join('');
+      h += '<button type="button" class="ap-slot' + (f.custom && !f.eventId ? ' on' : '') + '" data-id="__custom"><b>กำหนดเวลาเอง</b><span>นอกตารางในปฏิทิน</span></button>';
+      if (f.custom && !f.eventId) h += '<div class="ap-time"><input type="time" class="input" id="apS" value="' + (f.custom.start || '') + '"><span>ถึง</span><input type="time" class="input" id="apE" value="' + (f.custom.end || '') + '"></div>';
+      $('apSlots').innerHTML = h;
+      $('apSlots').querySelectorAll('.ap-slot').forEach(b => b.addEventListener('click', () => {
+        if (b.dataset.id === '__custom') { f.eventId = ''; f.custom = f.custom || { start: '', end: '' }; } else { f.eventId = b.dataset.id; f.custom = null; }
+        renderApSlots();
+      }));
+      if ($('apS')) { $('apS').addEventListener('input', () => { f.custom.start = $('apS').value; }); $('apE').addEventListener('input', () => { f.custom.end = $('apE').value; }); }
+    }
+    async function saveAppt() {
+      const f = AP.f, btn = $('apSave');
+      if (!f.name) return toast('กรุณาเลือกชื่อนักกีฬา', true);
+      if (!f.date) return toast('กรุณาเลือกวันที่นัด', true);
+      if (!f.eventId && !(f.custom && f.custom.start && f.custom.end)) return toast('กรุณาเลือกช่วงเวลา', true);
+      btn.disabled = true; btn.textContent = 'กำลังบันทึก...';
+      try {
+        const r = await api('physioAppointSave', S.sid, { row: f.row, from: f.from, name: f.name, extra: f.extra, type: f.type, branch: f.branch, date: f.date,
+          eventId: f.eventId, start: f.custom && f.custom.start, end: f.custom && f.custom.end, note: f.note, lines: f.sel });
+        toast((f.row ? 'เปลี่ยนนัดแล้ว' : 'นัดแล้ว') + ' ' + r.dateText + ' ' + r.time + ' น.' + (r.sent ? ' · ส่งแจ้งเตือน LINE ' + r.sent + ' บัญชีแล้ว' : ' · ไม่ได้ส่งแจ้งเตือน LINE'));
+        AP.list = null;
+        if (f.back === 'pageList') { show('pageList'); loadCases(true); } else openAppts();
+      } catch (e) { toast(e.message, true); btn.disabled = false; btn.textContent = f.row ? 'บันทึกการเปลี่ยนแปลง' : 'บันทึกนัด'; }
+    }
+
     // ---------------- ผลตรวจที่ส่งเข้ามาล่าสุด ----------------
     const SC = { items: [], total: 0, loading: false, loaded: false, br: '', counts: null, req: 0 };
     function setScanBadge(n) { const b = $('scanBdg'); b.textContent = n > 99 ? '99+' : n; b.hidden = !(n > 0); }
