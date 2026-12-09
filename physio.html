@@ -379,6 +379,7 @@
     .modes button { position: relative; white-space: nowrap; padding: 0 6px; }
     .modes .bdg { position: absolute; top: -7px; right: -4px; margin: 0; box-shadow: 0 0 0 2px var(--green); }
     .modes button.on .bdg { box-shadow: 0 0 0 2px var(--green); }
+    .viewer .vb .dl { background: var(--cream); color: var(--ink); border-color: var(--cream); font-weight: 600; }
 </style>
 </head>
 <body>
@@ -942,7 +943,8 @@
       if (!A.files[id]) A.files[id] = api('physioMriFile', S.sid, id).then(r => {
         const bin = atob(r.data), u8 = new Uint8Array(bin.length);
         for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
-        return { url: URL.createObjectURL(new Blob([u8], { type: r.mime })), mime: r.mime || '' };
+        const blob = new Blob([u8], { type: r.mime });
+        return { url: URL.createObjectURL(blob), mime: r.mime || '', blob };
       }).catch(e => { delete A.files[id]; throw e; });
       return A.files[id];
     }
@@ -952,7 +954,7 @@
       A.view = { i, j };
       v.hidden = false; document.body.style.overflow = 'hidden';
       v.innerHTML = '<div class="vb"><span>' + esc(m.kind) + ' · ' + (j + 1) + '/' + m.files.length + (m.part ? ' · ' + esc(m.part) : '') + '</span>' +
-        (f.url ? '<a href="' + esc(f.url) + '" target="_blank" rel="noopener">Drive</a>' : '') + '<button type="button" onclick="closeViewer()">ปิด</button></div>' +
+        '<button type="button" class="dl" onclick="downloadFile(' + i + ',' + j + ',this)">ดาวน์โหลด</button><button type="button" onclick="closeViewer()">ปิด</button></div>' +
         '<div class="vc"><span class="ld">กำลังเปิดไฟล์...</span></div>' +
         '<div class="vn"><button type="button" ' + (j ? '' : 'disabled') + ' onclick="openViewer(' + i + ',' + (j - 1) + ')">‹ ก่อนหน้า</button><button type="button" ' + (j < m.files.length - 1 ? '' : 'disabled') + ' onclick="openViewer(' + i + ',' + (j + 1) + ')">ถัดไป ›</button></div>';
       loadFile(f.id).then(r => {
@@ -961,6 +963,26 @@
         v.querySelector('.vc').innerHTML = /pdf/.test(mime) ? '<iframe src="' + u + '" title="PDF"></iframe>' : /^image\/(jpeg|png|webp|gif)/.test(mime) ? '<img src="' + u + '" alt="">' :
           '<span class="ld">แสดงไฟล์ชนิดนี้ในหน้านี้ไม่ได้ (' + esc(mime) + ')<br>กดปุ่ม Drive ด้านบนเพื่อเปิด</span>';
       }).catch(e => { v.querySelector('.vc').innerHTML = '<span class="ld">เปิดไฟล์ไม่ได้: ' + esc(e.message) + '</span>'; });
+    }
+    // ดาวน์โหลดไฟล์ลงมือถือ: ใช้เมนูแชร์ของเครื่องก่อน (iPhone: บันทึกรูปภาพ / บันทึกไปยังไฟล์) ไม่ได้ค่อยดาวน์โหลดตรง
+    async function downloadFile(i, j, btn) {
+      const m = A.vlist[i], f = m.files[j];
+      const old = btn.textContent; btn.disabled = true; btn.textContent = 'กำลังเตรียม...';
+      try {
+        const r = await loadFile(f.id);
+        const ext = (r.mime.split('/')[1] || 'bin').replace('jpeg', 'jpg').replace(/[^a-z0-9]/gi, '');
+        const name = [m.kind, (m.name || '').replace(/\s+/g, '_'), m.date || '', j + 1].filter(Boolean).join('_').replace(/[\\/:*?"<>|]/g, '') + '.' + ext;
+        const file = new File([r.blob], name, { type: r.mime });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try { await navigator.share({ files: [file], title: name }); return; }
+          catch (e) { if (e && e.name === 'AbortError') return; }
+        }
+        const a = document.createElement('a');
+        a.href = r.url; a.download = name; a.rel = 'noopener';
+        document.body.appendChild(a); a.click(); a.remove();
+        if (/^image\//.test(r.mime)) toast('ถ้าไฟล์ไม่ลงเครื่อง ให้กดค้างที่รูปแล้วเลือก "บันทึกรูปภาพ"');
+      } catch (e) { toast('ดาวน์โหลดไม่สำเร็จ: ' + e.message, true); }
+      finally { if (btn.isConnected) { btn.disabled = false; btn.textContent = old; } }
     }
     function closeViewer() { A.view = null; $('viewer').hidden = true; $('viewer').innerHTML = ''; document.body.style.overflow = ''; }
 
