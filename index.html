@@ -409,7 +409,11 @@
     .today { margin: 14px 0 4px; padding: 14px 14px 10px; border-radius: 20px; background: var(--cream); }
     .today-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 8px; }
     .today-h b { font-family: var(--font-h); font-weight: 500; font-size: 18px; color: var(--sand-ink); }
-    .today-h span { font-size: var(--fs-meta); color: rgba(61,52,18,.7); }
+    .today-h { align-items: center; margin-bottom: 2px; }
+    .today-date { margin-bottom: 8px; font-size: var(--fs-meta); color: rgba(61,52,18,.7); }
+    .today-tab { display: flex; flex: none; padding: 3px; border-radius: 12px; background: rgba(61,52,18,.1); }
+    .today-tab button { height: 32px; padding: 0 12px; border: 0; border-radius: 9px; background: transparent; color: var(--sand-ink); font-family: var(--font-h); font-size: 15px; }
+    .today-tab button.on { background: #fff; color: var(--green); font-weight: 500; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
     .today-row { display: flex; gap: 12px; align-items: flex-start; width: 100%; text-align: left; padding: 10px 12px; margin-bottom: 6px; border: 0; border-radius: 14px; background: #fff; color: var(--ink); }
     .today-row .br { flex: none; min-width: 52px; font-family: var(--font-h); font-weight: 500; font-size: 16px; color: var(--green); }
     .today-row .sl { flex: 1; min-width: 0; display: grid; gap: 2px; }
@@ -421,6 +425,10 @@
     .today-row:not([disabled]):active { transform: translateY(1px); }
     .today-empty { padding: 6px 2px 8px; color: rgba(61,52,18,.8); font-size: var(--fs-body); }
     .today-empty b { display: block; font-family: var(--font-h); font-weight: 500; color: var(--sand-ink); }
+    .notice { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0 0; padding: 12px 14px; border-radius: 16px; background: var(--peach); color: #5a3300; }
+    .notice svg { flex: none; margin-top: 2px; }
+    .notice p { margin: 0; font-size: var(--fs-body); font-weight: 600; line-height: 1.5; }
+    .notice + .today { margin-top: 10px; }
 </style>
 </head>
 <body>
@@ -440,8 +448,13 @@
   <!-- ================= จองคิว ================= -->
   <main class="wrap" id="pageBook">
     <!-- เวลากายภาพวันนี้ (ทุกแห่ง ที่ยังไม่หมดเวลา) ให้เห็นก่อนกรอกข้อมูล -->
+    <div class="notice" role="note">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 7.5v5.5"/><path d="M12 16.5h.01"/></svg>
+      <p>นักกีฬาก่อนลงนัดทำกายภาพบำบัด ให้แจ้งโค้ชหรืออาจารย์ประจำกีฬาทุกครั้ง</p>
+    </div>
     <section class="today" id="todayBox">
-      <div class="today-h"><b>เวลากายภาพวันนี้</b><span id="todayDate"></span></div>
+      <div class="today-h"><b id="todayTitle">เวลากายภาพวันนี้</b><div class="today-tab" id="todayTab"><button type="button" class="on" data-d="today">วันนี้</button><button type="button" data-d="tomorrow">พรุ่งนี้</button></div></div>
+      <div class="today-date" id="todayDate"></div>
       <div id="todayList"><div class="today-empty">กำลังดูตาราง...</div></div>
     </section>
     <section class="step" id="s1">
@@ -589,6 +602,7 @@
       renderDays();
       updateSteps();
       run('getQueueRules').then(r => { S.rules = r || {}; renderDays(); }).catch(() => {});
+      $('todayTab').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { if (b.dataset.d !== todayDay) loadToday(b.dataset.d); }));
       loadToday();
       const loc = { parameter: Object.fromEntries(new URLSearchParams(location.search)), hash: location.hash };
       // รองรับลิงก์ ?branch=1
@@ -710,14 +724,22 @@
 
     // ---------------- 1. สถานที่ ----------------
     // ---------------- เวลากายภาพวันนี้ ----------------
-    async function loadToday() {
-      const t = new Date();
-      $('todayDate').textContent = 'วัน' + DAYS_LONG[t.getDay()] + ' ' + t.getDate() + ' ' + MONTHS_FULL[t.getMonth()];
+    let todayDay = 'today', todayReq = 0;
+    async function loadToday(day) {
+      if (day) todayDay = day;
+      const tm = todayDay === 'tomorrow', my = ++todayReq;
+      const t = new Date(); if (tm) t.setDate(t.getDate() + 1);
+      $('todayTitle').textContent = tm ? 'เวลากายภาพพรุ่งนี้' : 'เวลากายภาพวันนี้';
+      $('todayDate').textContent = 'วัน' + DAYS_LONG[t.getDay()] + 'ที่ ' + t.getDate() + ' ' + MONTHS_FULL[t.getMonth()];
+      $('todayTab').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.d === todayDay));
+      $('todayList').innerHTML = '<div class="today-empty">กำลังดูตาราง...</div>';
       let r;
-      try { r = await run('getTodaySchedule'); } catch (e) { $('todayBox').hidden = true; return; }
+      try { r = await run('getTodaySchedule', todayDay); } catch (e) { if (my === todayReq) $('todayList').innerHTML = '<div class="today-empty">ดูตารางไม่ได้ ลองใหม่อีกครั้ง</div>'; return; }
+      if (my !== todayReq) return;
       const items = (r && r.items) || [];
       if (!items.length) {
-        $('todayList').innerHTML = '<div class="today-empty"><b>วันนี้ไม่มีเวลากายภาพเหลือแล้ว</b>จองล่วงหน้าสำหรับวันถัดไปได้ด้านล่าง</div>';
+        $('todayList').innerHTML = tm ? '<div class="today-empty"><b>พรุ่งนี้ยังไม่มีเวลากายภาพ</b>ลองดูวันอื่นในขั้นตอนเลือกวันด้านล่าง</div>'
+          : '<div class="today-empty"><b>วันนี้ไม่มีเวลากายภาพเหลือแล้ว</b>กด "พรุ่งนี้" เพื่อดูตารางวันถัดไป</div>';
         return;
       }
       const by = {};
@@ -725,7 +747,7 @@
       $('todayList').innerHTML = ['1', '2', '3'].map(b => {
         const l = by[b];
         return '<button type="button" class="today-row' + (l ? '' : ' none') + '" data-b="' + b + '"' + (l ? '' : ' disabled') + '><span class="br">แห่ง ' + b + '</span><span class="sl">' +
-          (l ? l.map(x => '<span class="it"><b>' + esc(x.start) + '–' + esc(x.end) + '</b> ' + esc(x.who) + (x.now ? '<i>กำลังเปิด</i>' : '') + '</span>').join('') : '<span class="it off">ไม่มีเวลาเหลือวันนี้</span>') +
+          (l ? l.map(x => '<span class="it"><b>' + esc(x.start) + '–' + esc(x.end) + '</b> ' + esc(x.who) + (x.now ? '<i>กำลังเปิด</i>' : '') + '</span>').join('') : '<span class="it off">' + (tm ? 'ไม่มีเวลากายภาพ' : 'ไม่มีเวลาเหลือวันนี้') + '</span>') +
           '</span></button>';
       }).join('');
       $('todayList').querySelectorAll('.today-row:not([disabled])').forEach(btn => btn.addEventListener('click', () => {
