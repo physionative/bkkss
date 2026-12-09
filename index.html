@@ -405,6 +405,22 @@
     .top .seg button small { color: rgba(255,255,255,.75); }
     .top .seg button.on { background: var(--cream); color: var(--ink); }
     .top .seg button.on small { color: var(--sand-ink); }
+    /* เวลากายภาพวันนี้ */
+    .today { margin: 14px 0 4px; padding: 14px 14px 10px; border-radius: 20px; background: var(--cream); }
+    .today-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+    .today-h b { font-family: var(--font-h); font-weight: 500; font-size: 18px; color: var(--sand-ink); }
+    .today-h span { font-size: var(--fs-meta); color: rgba(61,52,18,.7); }
+    .today-row { display: flex; gap: 12px; align-items: flex-start; width: 100%; text-align: left; padding: 10px 12px; margin-bottom: 6px; border: 0; border-radius: 14px; background: #fff; color: var(--ink); }
+    .today-row .br { flex: none; min-width: 52px; font-family: var(--font-h); font-weight: 500; font-size: 16px; color: var(--green); }
+    .today-row .sl { flex: 1; min-width: 0; display: grid; gap: 2px; }
+    .today-row .it { font-size: var(--fs-body); }
+    .today-row .it b { font-family: var(--font-h); font-weight: 500; }
+    .today-row .it i { margin-left: 6px; padding: 0 7px; border-radius: 8px; background: var(--green); color: #fff; font-style: normal; font-size: var(--fs-tag); vertical-align: 1px; }
+    .today-row .it.off { color: var(--muted); }
+    .today-row.none { background: rgba(255,255,255,.5); }
+    .today-row:not([disabled]):active { transform: translateY(1px); }
+    .today-empty { padding: 6px 2px 8px; color: rgba(61,52,18,.8); font-size: var(--fs-body); }
+    .today-empty b { display: block; font-family: var(--font-h); font-weight: 500; color: var(--sand-ink); }
 </style>
 </head>
 <body>
@@ -423,6 +439,11 @@
 
   <!-- ================= จองคิว ================= -->
   <main class="wrap" id="pageBook">
+    <!-- เวลากายภาพวันนี้ (ทุกแห่ง ที่ยังไม่หมดเวลา) ให้เห็นก่อนกรอกข้อมูล -->
+    <section class="today" id="todayBox">
+      <div class="today-h"><b>เวลากายภาพวันนี้</b><span id="todayDate"></span></div>
+      <div id="todayList"><div class="today-empty">กำลังดูตาราง...</div></div>
+    </section>
     <section class="step" id="s1">
       <h2><span class="n">1</span>สถานที่</h2>
       <div class="seg" id="branchSeg">
@@ -568,6 +589,7 @@
       renderDays();
       updateSteps();
       run('getQueueRules').then(r => { S.rules = r || {}; renderDays(); }).catch(() => {});
+      loadToday();
       const loc = { parameter: Object.fromEntries(new URLSearchParams(location.search)), hash: location.hash };
       // รองรับลิงก์ ?branch=1
       const pb = loc && loc.parameter && loc.parameter.branch;
@@ -687,6 +709,30 @@
     }
 
     // ---------------- 1. สถานที่ ----------------
+    // ---------------- เวลากายภาพวันนี้ ----------------
+    async function loadToday() {
+      const t = new Date();
+      $('todayDate').textContent = 'วัน' + DAYS_LONG[t.getDay()] + ' ' + t.getDate() + ' ' + MONTHS_FULL[t.getMonth()];
+      let r;
+      try { r = await run('getTodaySchedule'); } catch (e) { $('todayBox').hidden = true; return; }
+      const items = (r && r.items) || [];
+      if (!items.length) {
+        $('todayList').innerHTML = '<div class="today-empty"><b>วันนี้ไม่มีเวลากายภาพเหลือแล้ว</b>จองล่วงหน้าสำหรับวันถัดไปได้ด้านล่าง</div>';
+        return;
+      }
+      const by = {};
+      items.forEach(x => (by[x.branch] = by[x.branch] || []).push(x));
+      $('todayList').innerHTML = ['1', '2', '3'].map(b => {
+        const l = by[b];
+        return '<button type="button" class="today-row' + (l ? '' : ' none') + '" data-b="' + b + '"' + (l ? '' : ' disabled') + '><span class="br">แห่ง ' + b + '</span><span class="sl">' +
+          (l ? l.map(x => '<span class="it"><b>' + esc(x.start) + '–' + esc(x.end) + '</b> ' + esc(x.who) + (x.now ? '<i>กำลังเปิด</i>' : '') + '</span>').join('') : '<span class="it off">ไม่มีเวลาเหลือวันนี้</span>') +
+          '</span></button>';
+      }).join('');
+      $('todayList').querySelectorAll('.today-row:not([disabled])').forEach(btn => btn.addEventListener('click', () => {
+        setBranch(btn.dataset.b);
+        $('s1').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }));
+    }
     function setBranch(v) {
       S.branch = v; S.slot = null; markSeg('branchSeg', v);
       renderDays(); loadSlots(); updateSteps();
