@@ -484,6 +484,9 @@
     .rf-b dt { color: var(--muted); font-size: var(--fs-meta); } .rf-b dd { margin: 0; }
     .rf-a { display: flex; justify-content: flex-end; gap: 6px; margin-top: 10px; }
     .sec-h .btn.sm { height: 34px; }
+    .btn.soon { opacity: .55; }
+    .ep-ss small { margin-left: 6px; font-size: var(--fs-tag); font-weight: 600; padding: 1px 7px; border-radius: 8px; background: var(--bg); color: var(--muted); }
+    .ss-off { padding: 20px 16px; } .ss-off b { display: block; color: var(--ink); }
 </style>
 </head>
 <body>
@@ -1002,10 +1005,12 @@
         '<div class="sec-h"><h3>ประวัติการบาดเจ็บ</h3><span>' + d.epTotal + ' ครั้ง · แตะเพื่อดู follow up</span></div>' +
         (eps.length ? '<div class="eps">' + eps.map(ep => epHtml(ep)).join('') + '</div>' : '<div class="msg">ยังไม่มีประวัติในชีต Injuries</div>') +
         (d.epTotal > eps.length ? '<p class="foot">แสดง ' + eps.length + ' ครั้งล่าสุด</p>' : '') +
-        (S.feat && S.feat.sportSci ? '<div class="sec-h"><h3>ส่งต่อวิทยาศาสตร์การกีฬา</h3><button type="button" class="btn sm" id="ssNew">+ เขียนใบส่งต่อ</button></div><div id="ssList"><div class="msg">กำลังโหลด...</div></div>' : '') +
+        '<div class="sec-h"><h3>ส่งต่อวิทยาศาสตร์การกีฬา</h3><button type="button" class="btn sm' + (ssOn() ? '' : ' soon') + '" id="ssNew">+ เขียนใบส่งต่อ</button></div>' +
+          '<div id="ssList">' + (ssOn() ? '<div class="msg">กำลังโหลด...</div>' : '<div class="msg ss-off"><b>เร็วๆ นี้</b>ระบบส่งต่อวิทยาศาสตร์การกีฬายังไม่เปิดใช้งาน</div>') + '</div>' +
         '<div class="sec-h"><h3>ผล MRI / X-ray</h3><span>' + d.mri.length + ' ครั้ง</span></div>' + (scans || '<div class="msg">ยังไม่มีผลตรวจที่ส่งเข้ามา</div>');
       bindEps(el);
-      if ($('ssNew')) { $('ssNew').addEventListener('click', () => openRefer({ name: d.name })); loadReferList(d.name); }
+      $('ssNew').addEventListener('click', () => ssOn() ? openRefer({ name: d.name }) : ssSoon());
+      if (ssOn()) loadReferList(d.name);
       el.querySelectorAll('.gl').forEach(b => b.addEventListener('click', () => openPhotos(gal.map(g => g.id), +b.dataset.g, 'รูปการบาดเจ็บ', gal.map(g => dShort(g.date) + (g.diagnosis ? ' · ' + g.diagnosis : '')))));
       if ($('galMore')) $('galMore').addEventListener('click', () => { A.galAll = true; openAthlete(x); });
       loadThumbs(el.querySelector('.gal'));
@@ -1033,7 +1038,7 @@
         body += '<div class="ep-v"><div class="ep-vh"><b>' + (dShort(h.date) || '-') + '</b><span>follow up ครั้งที่ ' + (k + 1) + '</span><small>#' + esc(h.no) + '</small></div><dl>' +
           row('การรักษา', txShort(h.treatment)) + row('หมายเหตุ', h.note) + row('ผู้รักษา', h.by) + '</dl>' + ph(h) + '</div>';
       });
-      if (S.feat && S.feat.sportSci && !ep.orphan) body += '<div class="ep-act"><button type="button" class="btn sm ghost ep-ss" data-ep="' + key + '">ส่งต่อวิทยาศาสตร์การกีฬา</button></div>';
+      if (!ep.orphan) body += '<div class="ep-act"><button type="button" class="btn sm ghost ep-ss' + (ssOn() ? '' : ' soon') + '" data-ep="' + key + '">ส่งต่อวิทยาศาสตร์การกีฬา' + (ssOn() ? '' : '<small>เร็วๆ นี้</small>') + '</button></div>';
       return '<div class="ep" data-ep="' + key + '"><button type="button" class="ep-h"><span class="ep-d">' + (dShort(ep.date) || '-') + '</span>' +
         '<span class="ep-t"><b>' + esc(title) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span>' +
         '<span class="ep-c">' + (nf ? 'follow up ' + nf : 'ครั้งเดียว') + (ep.photoCount ? '<br>รูป ' + ep.photoCount : '') + '</span><i class="chev"></i></button>' +
@@ -1046,6 +1051,7 @@
         if (open) loadThumbs(b);
       }));
       root.querySelectorAll('.ep-ss').forEach(t => t.addEventListener('click', () => {
+        if (!ssOn()) return ssSoon();
         const ep = EPS[t.dataset.ep], nm = (A.cur && !$('pageAthlete').hidden) ? A.cur.name : S.form && S.form.booking.name;
         openRefer({ name: nm, injNo: ep.no });
       }));
@@ -1068,6 +1074,8 @@
 
     // ---------------- ส่งต่อวิทยาศาสตร์การกีฬา (ยังไม่เปิดใช้งาน: เปิดด้วย Script property SPORTSCI_ENABLED / SPORTSCI_PREVIEW) ----------------
     const RF = { f: null, opts: null, list: {} };
+    const ssOn = () => !!(S.feat && S.feat.sportSci);
+    const ssSoon = () => toast('ระบบส่งต่อวิทยาศาสตร์การกีฬายังไม่เปิดใช้งาน');
     const curPage = () => ['pageList', 'pageForm', 'pageAthlete', 'pageAppts', 'pageSearch', 'pageScans'].find(id => !$(id).hidden) || 'pageList';
     async function loadReferList(name) {
       const box = $('ssList'); if (!box) return;
