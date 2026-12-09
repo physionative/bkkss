@@ -475,7 +475,7 @@
     function pickPerson(p) {
       S.person = p;
       $('pickedName').textContent = p.name;
-      $('pickedExtra').textContent = p.extra ? (S.type === 'staff' ? 'ตำแหน่ง ' : 'กีฬา ') + p.extra : (S.type === 'staff' ? 'บุคลากร' : 'นักเรียน');
+      $('pickedExtra').textContent = (p.extra ? (S.type === 'staff' ? 'ตำแหน่ง ' : 'กีฬา ') + p.extra : (S.type === 'staff' ? 'บุคลากร' : 'นักเรียน')) + (p.branch ? ' · แห่ง ' + p.branch : '');
       $('picked').hidden = false; $('searchBox').hidden = true;
       $('c2').classList.remove('need'); update();
     }
