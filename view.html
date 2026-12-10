@@ -352,12 +352,18 @@
         throw new Error('API_URL');
       }
       let r, text;
-      try {
-        r = await fetch(API_URL.trim(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, args }) });
-        text = await r.text();
-      } catch (e) {
-        apiFail('ติดต่อ Apps Script ไม่ได้', 'ตรวจใน Deploy > Manage deployments ว่า Execute as = Me และ Who has access = Anyone แล้วกด Deploy เป็น New version (ถ้าเป็นบัญชีองค์กรที่เลือก Anyone ไม่ได้ ต้อง Deploy จาก Gmail ส่วนตัว)');
-        throw e;
+      // เน็ตมือถือสะดุดชั่วคราวบ่อย: คำขอที่อ่านข้อมูลอย่างเดียวลองใหม่อัตโนมัติ 2 ครั้ง (คำขอที่บันทึกข้อมูลไม่ลองซ้ำ กันบันทึกซ้ำ)
+      const readOnly = !/save|accept|cancel|release|submit|upload|delete|book|seen|reset|clear/i.test(action);
+      for (let attempt = 0; ; attempt++) {
+        try {
+          r = await fetch(API_URL.trim(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, args }) });
+          text = await r.text();
+          break;
+        } catch (e) {
+          if (readOnly && attempt < 2) { await new Promise(ok => setTimeout(ok, attempt ? 1500 : 500)); continue; }
+          apiFail('เชื่อมต่อระบบไม่สำเร็จ', 'สัญญาณอินเทอร์เน็ตอาจขาดช่วง ลองดึงหน้าลงเพื่อรีเฟรช หรือปิดแล้วเปิดหน้านี้ใหม่ · ถ้าเป็นทุกครั้ง ให้ผู้ดูแลตรวจ Deploy ของ Apps Script (Who has access = Anyone)');
+          throw e;
+        }
       }
       let j;
       try { j = JSON.parse(text); }
@@ -366,6 +372,7 @@
         throw e;
       }
       if (!j.ok) { apiFail('Apps Script แจ้งข้อผิดพลาด', j.error || ''); throw new Error(j.error || 'error'); }
+      const old = document.getElementById('apiErr'); if (old) old.remove();   // ติดต่อได้แล้ว: เอาแถบแจ้งปัญหาเดิมออก
       return j.data;
     }
     function apiFail(title, how) {
