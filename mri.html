@@ -365,6 +365,13 @@
       }
       el.innerHTML = '<b>' + title + '</b><br>' + how;
     }
+    // ใบยืนยันแบบไม่นับโควตา LINE OA: ส่งข้อความสั้นในนามผู้ใช้ แล้วระบบตอบกลับใบยืนยัน (ถ้าส่งไม่ได้ -> ระบบส่งแบบปกติแทน)
+    function canChat() { try { return !!(window.liff && liff.isInClient && liff.isInClient() && (!liff.isApiAvailable || liff.isApiAvailable('sendMessages'))); } catch (e) { return false; } }
+    async function chatSend(chat, sid) {
+      if (!chat || !chat.code) return;
+      try { await liff.sendMessages([{ type: 'text', text: chat.text }]); }
+      catch (e) { try { await api('chatConfirmFallback', sid, chat.code); } catch (e2) {} }
+    }
     const LIFF_ID = "2012139010-7fIW6ayB";
     const MAX_FILES = 10, MAX_BYTES = 15 * 1024 * 1024;
     const MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
@@ -559,11 +566,12 @@
           renderFiles();
         }
         btn.textContent = 'กำลังบันทึก...';
-        await api('mriSubmit', S.sid, {
-          kind: S.kind, type: S.type, name: S.person.name, extra: S.person.extra || '',
+        const sres = await api('mriSubmit', S.sid, {
+          viaChat: canChat(), kind: S.kind, type: S.type, name: S.person.name, extra: S.person.extra || '',
           date: $('dateInput').value, part: $('partInput').value.trim(), note: $('noteInput').value.trim(),
           files: S.files.map(x => x.id)
         });
+        chatSend(sres && sres.chat, S.sid);   // ใบยืนยันแบบไม่นับโควตา
         showDone();
       } catch (e) {
         toast('ส่งไม่สำเร็จ: ' + (e.message || 'กรุณาลองใหม่') + ' · กดส่งอีกครั้งได้', true);

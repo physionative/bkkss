@@ -589,6 +589,13 @@
       }
       el.innerHTML = '<b>' + title + '</b><br>' + how;
     }
+    // ใบยืนยันแบบไม่นับโควตา LINE OA: ส่งข้อความสั้นในนามผู้ใช้ แล้วระบบตอบกลับใบยืนยัน (ถ้าส่งไม่ได้ -> ระบบส่งแบบปกติแทน)
+    function canChat() { try { return !!(window.liff && liff.isInClient && liff.isInClient() && (!liff.isApiAvailable || liff.isApiAvailable('sendMessages'))); } catch (e) { return false; } }
+    async function chatSend(chat, sid) {
+      if (!chat || !chat.code) return;
+      try { await liff.sendMessages([{ type: 'text', text: chat.text }]); }
+      catch (e) { try { await api('chatConfirmFallback', sid, chat.code); } catch (e2) {} }
+    }
     const run = api;
 
     let toastT;
@@ -920,7 +927,7 @@
       const btn = $('submitBtn');
       if (btn.dataset.busy) return;
       btn.dataset.busy = '1'; btn.classList.add('off'); btn.textContent = 'กำลังบันทึก...';
-      const data = { sid: S.sid, branch: S.branch, userType: S.type, name: S.person.name, date: S.date, time: S.slot.range, who: S.slot.who, note: $('note').value.trim() };
+      const data = { viaChat: canChat(), sid: S.sid, branch: S.branch, userType: S.type, name: S.person.name, date: S.date, time: S.slot.range, who: S.slot.who, note: $('note').value.trim() };
       let res;
       try { res = await run('saveBooking', data); }
       catch (e) { res = { ok: false, message: 'เชื่อมต่อไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่' }; }
@@ -928,6 +935,7 @@
       if (!res || !res.ok) { updateSteps(); toast((res && res.message) || 'บันทึกไม่สำเร็จ', true); loadSlots(); return; }
       const b = res.booking;
       hideToast();
+      chatSend(b.chat, S.sid);   // ส่งข้อความเข้าแชทในนามผู้ใช้ -> ระบบตอบกลับใบยืนยัน (ไม่นับโควตา)
       $('doneIcon').classList.toggle('rs', !!b.reserve);
       $('doneTitle').textContent = b.reserve ? 'ลงคิวสำรองแล้ว' : 'จองคิวเรียบร้อย';
       $('doneQ').innerHTML = !b.hasRule ? ''
@@ -986,8 +994,9 @@
       }
       btn.disabled = true; btn.textContent = 'กำลังยกเลิก...';
       let res;
-      try { res = await run('cancelBooking', S.sid, +btn.dataset.row); } catch (e) { res = { ok: false, message: 'เชื่อมต่อไม่สำเร็จ' }; }
+      try { res = await run('cancelBooking', S.sid, +btn.dataset.row, canChat()); } catch (e) { res = { ok: false, message: 'เชื่อมต่อไม่สำเร็จ' }; }
       toast(res.message, !res.ok);
+      if (res.ok) chatSend(res.chat, S.sid);
       loadMine();
     }
 
