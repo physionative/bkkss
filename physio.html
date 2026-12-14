@@ -95,6 +95,9 @@
     .btn.ghost { background: #fff; color: var(--green); border: 1.5px solid var(--green-line); }
     .btn.link { background: none; color: var(--muted); padding: 0 6px; font-weight: 600; text-decoration: underline; }
     .btn:disabled { background: #dcd9cb; color: #696b5e; }
+    .btn.link.qcancel { color: var(--red); }
+    .btn.link.qcancel.sure { background: var(--red); color: #fff; text-decoration: none; padding: 0 10px; }
+    .btn.link.qcancel:disabled { background: none; color: #969684; }
     .msg { padding: 36px 16px; text-align: center; color: var(--muted); background: #fff; border: 1px solid var(--line); border-radius: 14px; font-size: var(--fs-body); }
     .msg b { display: block; color: var(--ink); font-size: var(--fs-strong); margin-bottom: 4px; }
     .foot { text-align: center; font-size: var(--fs-meta); color: #76786a; margin-top: 12px; }
@@ -772,6 +775,7 @@
       try { const d = await api('physioCases', S.sid, S.date, S.branch); if (my !== req) return; S.data = d; renderCases(); if (S.me && d.branch === (S.me.branch || '1')) saveMe({ staff: S.me, cases: d }); }
       catch (e) { if (my === req && !silent) $('list').innerHTML = '<div class="msg"><b>โหลดไม่สำเร็จ</b>' + esc(e.message) + '</div>'; }
     }
+    function todayYmd() { return new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10); }   // วันที่ปัจจุบันเวลาไทย
     function caseState(x) { return x.injNo ? 'done' : x.mine ? 'mine' : x.caseBy ? 'other' : 'wait'; }
     function renderCases() {
       const D = S.data, items = D.items;
@@ -803,6 +807,8 @@
         btn = s === 'mine' ? '<button type="button" class="btn link sm" data-act="release" data-row="' + x.row + '">ยกเลิกรับเคส</button><button type="button" class="btn sm" data-act="form" data-row="' + x.row + '">บันทึกการบาดเจ็บ</button>' : '';
       }
       else { st = 'ยังไม่มีผู้รับเคส'; btn = '<button type="button" class="btn sm" data-act="accept" data-row="' + x.row + '">รับเคส</button>'; }
+      // ยกเลิกคิว (วันนั้นนักกายภาพไม่มีคิว): เฉพาะคิวที่ยังไม่ได้บันทึก และวันนี้หรือวันถัดไป
+      if (s !== 'done' && S.data && S.data.date >= todayYmd()) btn = '<button type="button" class="btn link sm qcancel" data-act="qcancel" data-row="' + x.row + '">ยกเลิกกายภาพ</button>' + btn;
       return '<div class="case ' + (s === 'mine' ? 'mine' : s === 'other' ? 'other' : s === 'done' ? 'done' : '') + '"><div class="r1">' + q + '<span class="nm">' + esc(x.name) + '</span><span class="sp">' + esc(sp) + '</span></div>' +
         (x.note ? '<div class="sym"><b>อาการ:</b> ' + esc(x.note) + '</div>' : '') +
         (x.appointBy ? '<div class="apby">นัดโดย ' + esc(x.appointBy) + '</div>' : '') +
@@ -812,6 +818,20 @@
       if (a === 'form') return openForm(row);
       if (a === 'appt') { const x = (S.data.items || []).find(i => i.row === row); return openApptForm({ from: row, name: x ? x.name : '', extra: x ? x.extra : '', type: x ? x.type : '', branch: S.branch, back: 'pageList' }); }
       // รับแทน / ยกเลิก: แตะสองครั้งเพื่อยืนยัน กันกดพลาด
+      if (a === 'qcancel' && !el.classList.contains('sure')) {
+        el.classList.add('sure'); el.textContent = 'แตะอีกครั้งเพื่อยกเลิกคิว + แจ้ง LINE';
+        setTimeout(() => { if (el.isConnected && !el.disabled) { el.classList.remove('sure'); el.textContent = 'ยกเลิกกายภาพ'; } }, 4000);
+        return;
+      }
+      if (a === 'qcancel') {
+        el.disabled = true;
+        try {
+          const r = await api('physioCancelQueue', S.sid, row);
+          if (!r.ok) toast(r.message, true);
+          else toast('ยกเลิกคิวแล้ว' + (r.sent ? ' · แจ้ง LINE ผู้จองแล้ว' : ' · ไม่มี LINE ของผู้จอง ไม่ได้ส่งแจ้งเตือน'));
+        } catch (e) { toast('ยกเลิกคิวไม่สำเร็จ', true); }
+        return loadCases(true);
+      }
       if (a === 'release' && !el.classList.contains('sure')) {
         const old = el.textContent;
         el.classList.add('sure'); el.textContent = 'แตะอีกครั้งเพื่อยกเลิก';
