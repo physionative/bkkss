@@ -1,0 +1,1608 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>งานกายภาพบำบัด</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <style>
+    :root {
+      /* ระบบขนาดตัวอักษร (ใช้เหมือนกันทุกหน้า) */
+      --fs-title: 20px;   /* หัวหน้า / หัวข้อใหญ่ */
+      --fs-head: 17px;    /* หัวข้อการ์ด / ส่วน */
+      --fs-strong: 16px;  /* ชื่อรายการ ช่องกรอก ข้อมูลหลัก */
+      --fs-body: 15px;    /* ปุ่ม ป้ายกำกับ เนื้อหา */
+      --fs-meta: 13px;    /* ข้อความรอง คำอธิบาย เวลา */
+      --fs-tag: 12px;     /* ป้าย/แท็ก ตัวเลขในวงกลม */
+    }
+
+    /* โทนเดียวกับหน้าจอง: เขียวมะกอก · มัสตาร์ด · ส้ม · แดงส้ม
+       ขนาด: หัวข้อหน้า 18 · หัวการ์ด 17 · เนื้อหา 16 · ป้ายกำกับ 15 · รอง 13–14 · ปุ่ม 44–46 */
+    :root {
+      --green: #396000; --green-2: #2b4800; --green-soft: #eef3e2; --green-line: #c6d6a8;
+      --ink: #22261c; --muted: #5f6355; --line: #e4e2d6; --field: #d3d0c0; --bg: #f5f4ee; --card: #fff;
+      --mustard: #dab716; --mustard-soft: #f8edbd; --mustard-ink: #5c4a00;
+      --orange: #c2410c; --orange-soft: #fff1e6; --orange-line: #ffcfb0;
+      --red: #d92d12; --red-soft: #fff0ec; --red-line: #f7c1b6;
+      --staff: #6b5a00; --staff-soft: #f7efcf;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Sarabun', system-ui, sans-serif; font-size: 16px; line-height: 1.55; -webkit-text-size-adjust: 100%; }
+    button, input, textarea, select { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    [hidden] { display: none !important; }
+
+    /* ---------- หัว ---------- */
+    .top { position: relative; background: var(--green); color: #fff; padding: 10px 16px 16px; }
+    .top::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: linear-gradient(90deg, #dab716 0 62%, #ff671a 62% 86%, #fa3518 86% 100%); }
+    .top-in { max-width: 640px; margin: 0 auto; }
+    .hrow { display: flex; align-items: center; gap: 10px; }
+    .hrow .tt { flex: 1; min-width: 0; }
+    .top small { display: block; font-size: var(--fs-meta); opacity: .8; line-height: 1.35; }
+    .top h1 { margin: 0; font-size: var(--fs-title); font-weight: 700; line-height: 1.35; }
+    .me { flex: none; display: inline-flex; align-items: center; gap: 6px; max-width: 46%; height: 30px; padding: 0 10px 0 4px; border-radius: 15px; background: rgba(255,255,255,.14); font-size: var(--fs-meta); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .me i { width: 22px; height: 22px; border-radius: 50%; background: var(--mustard); color: #2f2600; font-style: normal; font-weight: 700; font-size: var(--fs-tag); display: inline-flex; align-items: center; justify-content: center; flex: none; }
+    .seg { display: flex; padding: 3px; border-radius: 12px; background: rgba(0,0,0,.22); border: 1px solid rgba(255,255,255,.18); margin-top: 10px; }
+    .seg button { flex: 1; height: 40px; border: 0; border-radius: 9px; background: transparent; color: rgba(255,255,255,.85); font-size: var(--fs-body); font-weight: 600; line-height: 1.15; }
+    .seg button small { display: block; font-size: var(--fs-tag); font-weight: 400; opacity: .85; }
+    .seg button.on { background: #fff; color: var(--green); box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+
+    .wrap { max-width: 640px; margin: 0 auto; padding: 12px 12px 32px; }
+
+    /* ---------- เลือกวัน + ตัวกรอง ---------- */
+    .datebar { display: flex; align-items: center; gap: 6px; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 6px; }
+    .datebar .nav { flex: none; width: 44px; height: 44px; border: 1px solid var(--field); border-radius: 10px; background: #fff; display: flex; align-items: center; justify-content: center; }
+    .datebar .mid { position: relative; flex: 1; text-align: center; line-height: 1.25; }
+    .datebar .mid b { display: block; font-size: var(--fs-strong); }
+    .datebar .mid span { font-size: var(--fs-meta); color: var(--muted); }
+    .datebar .mid input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; }
+    .filters { display: flex; gap: 6px; margin: 12px 0 10px; overflow-x: auto; scrollbar-width: none; }
+    .filters::-webkit-scrollbar { display: none; }
+    .filters button { flex: none; height: 36px; padding: 0 12px; border: 1px solid var(--field); border-radius: 18px; background: #fff; font-size: var(--fs-body); font-weight: 600; color: var(--muted); }
+    .filters button b { margin-left: 4px; font-weight: 700; color: var(--ink); }
+    .filters button.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .filters button.on b { color: var(--mustard); }
+
+    /* ---------- รายการเคส ---------- */
+    .grp { margin-bottom: 12px; }
+    .grp-h { display: flex; justify-content: space-between; align-items: baseline; padding: 4px 4px 6px; font-size: var(--fs-meta); color: var(--muted); }
+    .grp-h b { font-size: var(--fs-body); color: var(--ink); }
+    .case { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 8px; }
+    .case.mine { border-color: var(--green); box-shadow: inset 3px 0 0 var(--green); }
+    .case.done { background: #fbfaf6; }
+    .case .r1 { display: flex; align-items: center; gap: 8px; }
+    .case .qn { flex: none; min-width: 30px; height: 26px; padding: 0 7px; border-radius: 8px; background: var(--green-soft); color: var(--green); font-size: var(--fs-tag); font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+    .case .qn.rs { background: var(--orange-soft); color: var(--orange); }
+    .case .qn.sf { background: var(--staff-soft); color: var(--staff); }
+    .case .nm { flex: 1; min-width: 0; font-size: var(--fs-strong); font-weight: 700; }
+    .case .sp { flex: none; font-size: var(--fs-meta); color: var(--muted); text-align: right; }
+    .case .sym { margin: 8px 0 0; padding: 8px 10px; border-radius: 8px; background: var(--bg); font-size: var(--fs-body); color: #3d4135; }
+    .case .sym b { font-weight: 600; color: var(--muted); }
+    .case .r3 { display: flex; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .case .st { flex: 1; min-width: 0; font-size: var(--fs-meta); color: var(--muted); }
+    .case .st .ok { color: var(--green); font-weight: 600; }
+    .case .st .by { color: var(--ink); font-weight: 700; }
+    .case .st .by.byme { color: var(--green); }
+    .case.mine .st { flex-basis: 100%; }
+    .case.mine .r3 .btn.link { margin-left: auto; }
+    .case .st .unsaved { display: block; margin-top: 3px; color: var(--orange); font-weight: 600; }
+    .case.other { box-shadow: inset 3px 0 0 var(--orange-soft); }
+    .btn { height: 44px; border: 0; border-radius: 10px; padding: 0 18px; font-weight: 700; font-size: var(--fs-strong); background: var(--green); color: #fff; white-space: nowrap; }
+    .btn:active { background: var(--green-2); }
+    .btn.sm { height: 38px; padding: 0 14px; font-size: var(--fs-body); }
+    .btn.ghost { background: #fff; color: var(--green); border: 1.5px solid var(--green-line); }
+    .btn.link { background: none; color: var(--muted); padding: 0 6px; font-weight: 600; text-decoration: underline; }
+    .btn:disabled { background: #dcd9cb; color: #696b5e; }
+    .msg { padding: 36px 16px; text-align: center; color: var(--muted); background: #fff; border: 1px solid var(--line); border-radius: 14px; font-size: var(--fs-body); }
+    .msg b { display: block; color: var(--ink); font-size: var(--fs-strong); margin-bottom: 4px; }
+    .foot { text-align: center; font-size: var(--fs-meta); color: #76786a; margin-top: 12px; }
+    .foot button { border: 0; background: none; color: var(--green); font-weight: 600; font-size: var(--fs-meta); }
+
+    /* ---------- ไม่มีสิทธิ์ ---------- */
+    .deny { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 24px 18px; text-align: center; margin-top: 8px; }
+    .deny h2 { margin: 0 0 6px; font-size: var(--fs-head); }
+    .deny p { margin: 0 0 14px; color: var(--muted); font-size: var(--fs-body); }
+    .uid { display: flex; gap: 8px; align-items: center; background: var(--bg); border: 1px dashed var(--field); border-radius: 10px; padding: 10px 12px; text-align: left; }
+    .uid code { flex: 1; min-width: 0; font-size: var(--fs-meta); word-break: break-all; }
+
+    /* ---------- แบบฟอร์ม ---------- */
+    .fhead { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .fhead .back { flex: none; width: 40px; height: 40px; border: 1px solid var(--field); border-radius: 10px; background: #fff; display: flex; align-items: center; justify-content: center; }
+    .fhead h2 { margin: 0; font-size: var(--fs-head); line-height: 1.3; }
+    .fhead small { display: block; font-size: var(--fs-meta); color: var(--muted); font-weight: 400; }
+    .card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-bottom: 10px; }
+    .card h3 { margin: 0 0 12px; font-size: var(--fs-head); }
+    .card h3 .opt { font-size: var(--fs-meta); font-weight: 400; color: var(--muted); margin-left: 6px; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
+    .f { margin-bottom: 14px; } .f:last-child { margin-bottom: 0; }
+    .lb { display: block; font-size: var(--fs-body); font-weight: 600; margin-bottom: 6px; }
+    .lb .req { color: var(--red); }
+    .input, select.input, textarea { width: 100%; height: 46px; border: 1.5px solid var(--field); border-radius: 10px; padding: 0 12px; font-size: 16px; background: #fff; outline: none; }
+    textarea { height: auto; min-height: 76px; padding: 10px 12px; resize: vertical; }
+    .input:focus, textarea:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(57,96,0,.16); }
+    .ro { font-size: var(--fs-body); } .ro span { display: block; font-size: var(--fs-meta); color: var(--muted); }
+    .kind { display: flex; padding: 3px; border-radius: 12px; background: #ebe9df; }
+    .kind button { flex: 1; height: 42px; border: 0; border-radius: 9px; background: transparent; font-size: var(--fs-body); font-weight: 600; color: var(--muted); }
+    .kind button.on { background: #fff; color: var(--green); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+    .hist { margin-top: 12px; font-size: var(--fs-body); }
+    .hist .hi { padding: 8px 10px; border-radius: 8px; background: var(--bg); margin-bottom: 6px; }
+    .hist .hi b { font-weight: 600; }
+    .hist .hi span { color: var(--muted); font-size: var(--fs-meta); }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chips button { min-height: 38px; padding: 6px 12px; border: 1.5px solid var(--field); border-radius: 10px; background: #fff; font-size: var(--fs-body); line-height: 1.3; text-align: left; }
+    .chips button.on { background: var(--green); border-color: var(--green); color: #fff; }
+    .chips.multi button.on { background: var(--green-soft); border-color: var(--green); color: var(--green); font-weight: 600; }
+    .chips.multi button.on::before { content: '✓ '; }
+    .chips.col { flex-direction: column; } .chips.col button { width: 100%; }
+    .msel { display: flex; align-items: center; text-align: left; padding-right: 36px; position: relative; font-weight: 600; color: var(--ink); }
+    .msel::after { content: ''; position: absolute; right: 14px; top: 50%; width: 8px; height: 8px; margin-top: -6px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); transition: transform .15s; }
+    .msel.open { border-color: var(--green); } .msel.open::after { transform: rotate(-135deg); margin-top: -2px; }
+    .msel .ph { color: var(--muted); font-weight: 400; }
+    .mpanel { margin-top: 8px; padding: 10px; border: 1.5px solid var(--green-line); border-radius: 12px; background: #fbfaf6; }
+    .other { margin-top: 8px; }
+    .fbar { position: -webkit-sticky; position: sticky; bottom: 0; z-index: 10; background: #fff; border-top: 1px solid var(--line); padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); margin: 0 -12px -32px; box-shadow: 0 -4px 16px rgba(0,0,0,.05); }
+    .fbar .in { max-width: 640px; margin: 0 auto; display: flex; gap: 10px; }
+    .fbar .btn { flex: 1; height: 48px; font-size: var(--fs-strong); }
+    .newonly.off { display: none; }
+    .btn.warn { background: #fff; color: var(--orange); border: 1.5px solid var(--orange-line); }
+    .btn.warn.sure { background: var(--orange); color: #fff; border-color: var(--orange); }
+    .fhead .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    .tagx { display: inline-block; font-size: var(--fs-tag); font-weight: 600; padding: 2px 8px; border-radius: 6px; background: var(--green-soft); color: var(--green); }
+    .tagx.g { background: #ebe9df; color: #4b4f42; }
+    .hrec { padding: 10px 12px; border-radius: 10px; background: var(--bg); margin-bottom: 8px; font-size: var(--fs-body); }
+    .hrec .d { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; font-size: var(--fs-body); }
+    .hrec .d span { font-weight: 600; font-size: var(--fs-tag); padding: 1px 8px; border-radius: 6px; background: #fff; color: var(--muted); }
+    .hrec .d span.n { background: var(--green-soft); color: var(--green); }
+    .hrec dl { display: grid; grid-template-columns: 74px 1fr; gap: 3px 8px; margin: 6px 0 0; }
+    .dfrom { display: block; color: var(--muted); font-size: var(--fs-tag); }
+    .hrec dt { color: var(--muted); font-size: var(--fs-meta); } .hrec dd { margin: 0; }
+    .more { width: 100%; height: 40px; border: 1.5px dashed var(--field); border-radius: 10px; background: #fff; color: var(--green); font-weight: 600; font-size: var(--fs-body); }
+    select.input { text-overflow: ellipsis; padding-right: 32px; }
+
+    /* ---------- แท็บหลัก: คิว / ค้นหานักกีฬา ---------- */
+    .modes { display: flex; gap: 4px; margin-top: 10px; }
+    .modes button { flex: 1; height: 38px; border: 0; border-radius: 10px; background: rgba(255,255,255,.12); color: rgba(255,255,255,.88); font-size: var(--fs-body); font-weight: 600; }
+    .modes button { position: relative; }
+    .bdg { display: inline-block; min-width: 18px; height: 18px; margin-left: 5px; padding: 0 5px; border-radius: 9px; background: var(--red, #c62828); color: #fff; font-size: var(--fs-tag); font-style: normal; font-weight: 700; line-height: 18px; vertical-align: 1px; }
+    .sc { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 8px; }
+    .sc.new { border-color: var(--green-line); box-shadow: inset 3px 0 0 var(--green); }
+    .sc .h { display: flex; align-items: center; gap: 8px; }
+    .sc .who { flex: 1; min-width: 0; border: 0; background: none; padding: 0; text-align: left; color: var(--ink); }
+    .sc .who b { display: block; font-size: var(--fs-strong); text-decoration: underline; text-decoration-color: var(--field); text-underline-offset: 3px; }
+    .sc .who span { display: block; font-size: var(--fs-meta); color: var(--muted); }
+    .sc .when { flex: none; text-align: right; font-size: var(--fs-meta); color: var(--muted); }
+    .sc .when .nw { display: inline-block; margin-bottom: 2px; padding: 0 6px; border-radius: 6px; background: var(--green); color: #fff; font-size: var(--fs-tag); font-weight: 700; }
+    .sc .meta { font-size: var(--fs-meta); color: #3d4135; margin-top: 8px; display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; }
+    .sc .meta dt { color: var(--muted); } .sc .meta dd { margin: 0; }
+    .sc .seen { margin-top: 8px; font-size: var(--fs-tag); color: var(--muted); }
+    .loadmore { display: block; width: 100%; height: 44px; margin: 6px 0; border: 1px solid var(--field); border-radius: 10px; background: #fff; color: var(--green); font-size: var(--fs-body); font-weight: 600; }
+    .modes button.on { background: var(--mustard); color: #2f2600; }
+
+    /* ---------- ค้นหานักกีฬา ---------- */
+    .sbox { position: relative; margin-bottom: 10px; }
+    .sbox .input { padding-left: 40px; }
+    .sbox svg { position: absolute; left: 12px; top: 13px; color: var(--muted); }
+    .bseg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; padding: 3px; margin-bottom: 8px; border-radius: 12px; background: #ebe9df; }
+    .bseg button { height: 36px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font-size: var(--fs-body); font-weight: 600; }
+    .bseg button small { margin-left: 4px; font-size: var(--fs-tag); font-weight: 600; opacity: .7; }
+    .bseg button.on { background: #fff; color: var(--green); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+    .sfil { display: flex; gap: 6px; margin-bottom: 10px; }
+    .sfil button { height: 34px; padding: 0 12px; border: 1px solid var(--field); border-radius: 17px; background: #fff; font-size: var(--fs-body); font-weight: 600; color: var(--muted); }
+    .pager { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 14px 0 4px; }
+    .pager button { height: 40px; padding: 0 16px; border: 1px solid var(--field); border-radius: 10px; background: #fff; color: var(--green); font-size: var(--fs-body); font-weight: 600; }
+    .pager button:disabled { color: var(--muted); opacity: .45; }
+    .pager span { color: var(--muted); font-size: var(--fs-meta); } .pager b { color: var(--ink); }
+    .sfil button.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .ath { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 6px; }
+    .ath:active { border-color: var(--green); background: #f7faf0; }
+    .ath .bd { flex: 1; min-width: 0; }
+    .ath .bd b { display: block; font-size: var(--fs-strong); }
+    .ath .bd b mark { background: #f6e7a3; color: inherit; border-radius: 3px; }
+    .ath .bd span { font-size: var(--fs-meta); color: var(--muted); }
+    .ath .bg { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+    .pill { display: inline-block; font-size: var(--fs-tag); font-weight: 700; padding: 1px 7px; border-radius: 6px; background: var(--mustard-soft); color: var(--mustard-ink); white-space: nowrap; }
+    .pill.x { background: var(--orange-soft); color: var(--orange); }
+    .pill.i { background: #ebe9df; color: #4b4f42; }
+    .sec-h { display: flex; justify-content: space-between; align-items: baseline; margin: 16px 4px 8px; }
+    .sec-h h3 { margin: 0; font-size: var(--fs-head); } .sec-h span { font-size: var(--fs-meta); color: var(--muted); }
+    .mr { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 8px; }
+    .mr .h { display: flex; align-items: center; gap: 8px; }
+    .mr .h b { flex: 1; font-size: var(--fs-strong); }
+    .mr .h small { color: var(--muted); font-size: var(--fs-meta); }
+    .mr .meta { font-size: var(--fs-meta); color: #3d4135; margin-top: 6px; }
+    .mr .meta div { margin-top: 2px; } .mr .meta span { color: var(--muted); }
+    .thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
+    .th { position: relative; aspect-ratio: 1; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #ebe9df; padding: 0; }
+    .th img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .th .lbl { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: var(--fs-tag); font-weight: 700; color: var(--muted); text-align: center; padding: 4px; }
+    .th .lbl.pdf { color: var(--red); font-size: var(--fs-tag); }
+    .ir { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 6px; font-size: var(--fs-body); }
+    .ir .d { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; }
+    .ir .d span { font-weight: 600; font-size: var(--fs-tag); padding: 1px 7px; border-radius: 6px; background: #ebe9df; color: var(--muted); }
+    .ir .d span.n { background: var(--green-soft); color: var(--green); }
+    .ir dl { display: grid; grid-template-columns: 74px 1fr; gap: 2px 8px; margin: 6px 0 0; }
+    .ir dt { color: var(--muted); font-size: var(--fs-meta); } .ir dd { margin: 0; }
+    .viewer { position: fixed; inset: 0; z-index: 60; background: rgba(15,16,12,.94); display: flex; flex-direction: column; }
+    .viewer .vb { display: flex; align-items: center; gap: 8px; padding: calc(8px + env(safe-area-inset-top)) 10px 8px; color: #fff; }
+    .viewer .vb span { flex: 1; min-width: 0; font-size: var(--fs-meta); opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .viewer .vb button, .viewer .vb a { flex: none; height: 38px; padding: 0 14px; border: 1px solid rgba(255,255,255,.35); border-radius: 10px; background: transparent; color: #fff; font-size: var(--fs-body); font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; }
+    .viewer .vc { flex: 1; min-height: 0; overflow: auto; display: flex; align-items: center; justify-content: center; -webkit-overflow-scrolling: touch; }
+    .viewer .vc img { max-width: 100%; max-height: 100%; object-fit: contain; touch-action: pinch-zoom; }
+    .viewer .vc iframe { width: 100%; height: 100%; border: 0; background: #fff; }
+    .viewer .vc .ld { color: #fff; font-size: var(--fs-body); }
+    .viewer .vn { display: flex; justify-content: space-between; padding: 8px 10px calc(10px + env(safe-area-inset-bottom)); }
+    .viewer .vn button { height: 42px; min-width: 96px; border: 0; border-radius: 10px; background: rgba(255,255,255,.14); color: #fff; font-weight: 600; }
+    .viewer .vn button:disabled { opacity: .3; }
+
+    .toast { position: fixed; left: 16px; right: 16px; bottom: calc(88px + env(safe-area-inset-bottom)); max-width: 528px; margin: 0 auto; background: #2a2c24; color: #fff; padding: 12px 16px; border-radius: 10px; font-size: var(--fs-body); z-index: 30; opacity: 0; transform: translateY(8px); transition: all .2s; pointer-events: none; }
+    .toast.show { opacity: 1; transform: none; }
+    .toast.err { background: var(--red); }
+      /* theme v3 */
+    /* ===== ธีมใหม่ v3: เข้าชุดกับริชเมนู LINE OA — เขียวเข้ม · เขียวเซจ · ครีม · จุดฮาล์ฟโทน · ขอบแสตมป์ ===== */
+    :root {
+      --green: #09714e; --green-2: #065a3d; --green-soft: #dcebe5; --green-line: #a3c9bc;
+      --sage: #a3c9bc; --mint: #6ebb9e; --cream: #faeebe; --peach: #ffdda5;
+      --ink: #0f1a16; --muted: #55665e; --line: #d5e3dc; --field: #b9cfc6; --bg: #eaf2ee; --card: #fff;
+      --sand: #faeebe; --sand-ink: #3d3412; --gold: #ffdda5; --mustard: #f2c94c;
+      --font-h: 'Kanit', 'Sarabun', system-ui, sans-serif;
+    }
+    html, body { background: var(--bg); font-family: 'Sarabun', system-ui, sans-serif; color: var(--ink); }
+
+    /* หัวหน้า: เขียวทึบ ไม่มีแถบสี */
+    .top { background-color: var(--green); background-image: radial-gradient(rgba(255,255,255,.13) 1.2px, transparent 1.6px); background-size: 9px 9px; background-position: right top; padding-bottom: 0; }
+    .top::after { display: none; }
+    .top small { opacity: .72; letter-spacing: .01em; }
+    .top h1 { font-family: var(--font-h); font-size: 25px; font-weight: 500; letter-spacing: 0; line-height: 1.25; margin-top: 1px; }
+    .lineu, .me { background: rgba(255,255,255,.1); }
+    /* แท็บ: เส้นใต้ ไม่ใช่ปุ่มเม็ดยา */
+    .tabs, .modes { margin-top: 14px; padding: 0; gap: 4px; border: 0; border-radius: 0; background: none; }
+    .tabs button, .modes button { font-family: var(--font-h); font-weight: 400; height: 46px; border-radius: 0; background: none; box-shadow: none; color: rgba(255,255,255,.68); font-weight: 600; border-bottom: 3px solid transparent; }
+    .tabs button.on, .modes button.on { background: none; color: #fff; border-bottom-color: var(--cream); box-shadow: none; }
+
+    /* พื้นที่เนื้อหา: แผ่นสีขาวยกขึ้นจากหัว */
+    .wrap { padding-top: 0; }
+    #pageBook { background: #fff; border-radius: 0 0 26px 26px; padding: 6px 18px 18px; margin-bottom: 14px; box-shadow: 0 1px 0 var(--line); }
+
+    /* ขั้นตอนการจอง: เส้นราวด้านซ้ายเชื่อมทุกขั้น */
+    .step { position: relative; background: none; border: 0; border-radius: 0; margin: 0; padding: 18px 0 18px 42px; box-shadow: none; }
+    .step::before { content: ''; position: absolute; left: 13px; top: 46px; bottom: -6px; width: 2px; background: var(--line); }
+    #s5::before { display: none; }
+    .step.done::before { background: var(--green-line); }
+    .step.done { background: none; border: 0; border-radius: 0; box-shadow: none; text-align: left; padding: 18px 0 18px 42px; }
+    .step.locked { opacity: .38; }
+    .step.need { box-shadow: none; }
+    .step.need h2 { color: #c0392b; }
+    .step h2 { position: static; margin: 0 0 12px; font-family: var(--font-h); font-size: 20px; font-weight: 500; }
+    .step h2 .n { position: absolute; left: 0; top: 17px; width: 28px; height: 28px; border: 2px solid var(--field); background: #fff; color: var(--muted); font-family: var(--font-h); font-size: 14px; font-weight: 500; }
+    .step:not(.locked) h2 .n { border-color: var(--green); color: var(--green); }
+    .step.done h2 .n { background: var(--green); border-color: var(--green); color: #fff; }
+
+    /* ปุ่มเลือก */
+    .seg { border: 0; gap: 6px; overflow: visible; background: none; }
+    .seg button { height: 50px; border: 0; border-radius: 18px; background: var(--green-soft); color: var(--ink); font-family: var(--font-h); font-weight: 400; font-size: 17px; }
+    .seg button:last-child { border-right: 0; }
+    .seg button.on { background: var(--green); border-color: var(--green); color: #fff; }
+
+    .input, textarea { border-radius: 12px; border-color: var(--field); background: #fbfcfb; }
+    .input:focus, textarea:focus { background: #fff; border-color: var(--green); box-shadow: 0 0 0 3px rgba(31,77,54,.14); }
+    .list li { border-radius: 12px; }
+    .list li:active, .list li:hover { background: var(--green-soft); }
+    .list li .nm mark { background: var(--sand); }
+    .picked { border-radius: 18px; background: var(--cream); border: 0; }
+    .picked b { font-family: var(--font-h); font-weight: 500; }
+    .picked button { border: 0; border-radius: 12px; }
+
+    /* วันที่: แถวเลือก ตัวหนังสือวันใช้ฟอนต์หัวข้อ */
+    .dlist, .slots { gap: 8px; }
+    .dcard, .slot { border-radius: 18px; border: 1.5px solid var(--line); background: #fff; }
+    .dcard .h b { font-family: var(--font-h); font-weight: 500; font-size: 17px; }
+    .dcard .sp .lb { background: var(--cream); color: var(--sand-ink); border-radius: 8px; }
+    .dcard .mine { background: var(--peach); color: #5a3300; border-radius: 8px; }
+    .dcard.on, .slot.on { border-color: var(--green); background: #f1f8f5; box-shadow: inset 0 0 0 1px var(--green); }
+    .dcard .r, .slot .r { border-color: var(--field); }
+    .dcard.on .r, .slot.on .r { border-color: var(--green); }
+
+    /* ช่วงเวลา: เวลาใหญ่เป็นตัวเด่น */
+    .slot .t { font-family: var(--font-h); font-size: 21px; font-weight: 500; letter-spacing: 0; }
+    .slot .c b { font-family: var(--font-h); font-weight: 500; font-size: 16px; }
+    .slot:disabled { background: #f4f6f4; }
+
+    /* แถบยืนยันด้านล่าง */
+    .bar { border-top: 1px solid var(--line); box-shadow: 0 -6px 20px rgba(21,32,26,.06); }
+    .bar .sum b { font-family: var(--font-h); font-weight: 500; }
+    .btn { border-radius: 16px; font-family: var(--font-h); font-weight: 500; letter-spacing: 0; }
+    .btn.off { background: var(--green-soft); color: #6f857b; }
+    .btn.ghost { border-color: var(--green-line); }
+
+    /* จองสำเร็จ: บัตรคิวขอบแสตมป์ แบบการ์ด "จองคิวได้เลย!" ในริชเมนู */
+    #pageDone { padding-top: 18px; }
+    #pageDone .done { position: relative; background: #fff; border: 0; border-radius: 26px; padding: 26px 18px 18px; box-shadow: 0 1px 0 var(--line); }
+    #pageDone .done .ok { width: 54px; height: 54px; background: var(--peach); color: #6a3d00; }
+    #pageDone .done h2 { font-family: var(--font-h); font-weight: 500; font-size: 24px; }
+    .stamp { --p: 7px; margin: 16px 0 18px; padding: calc(var(--p) * 2); background: var(--cream);
+      -webkit-mask: radial-gradient(var(--p) at var(--p) var(--p), #0000 97%, #000) calc(var(--p) * -1) calc(var(--p) * -1) / calc(var(--p) * 2) calc(var(--p) * 2) round, linear-gradient(#000 0 0) content-box;
+              mask: radial-gradient(var(--p) at var(--p) var(--p), #0000 97%, #000) calc(var(--p) * -1) calc(var(--p) * -1) / calc(var(--p) * 2) calc(var(--p) * 2) round, linear-gradient(#000 0 0) content-box; }
+    .stamp-in { border: 2px dashed rgba(9,113,78,.35); border-radius: 6px; padding: 6px 14px 10px; }
+    .qbig { display: block; margin: 6px 0 4px; padding: 0; background: none !important; color: var(--green); font-family: var(--font-h); font-size: 46px; font-weight: 600; line-height: 1.15; }
+    .qbig.rs { color: #b4470d; } .qbig.sf { color: #3e2f74; }
+    .rsnote { margin: 0 0 6px; border-radius: 10px; }
+    .ticket { margin: 0; padding: 0; border: 0; background: none; }
+    .ticket div { border-top: 1px dashed rgba(61,52,18,.25); padding: 9px 2px; }
+    #doneQ:empty + .ticket div:first-child { border-top: 0; }
+    .ticket span { color: rgba(61,52,18,.72); } .ticket b { color: var(--ink); font-weight: 600; }
+
+    /* คิวของฉัน */
+    .q, .empty-box { border: 0; border-radius: 22px; box-shadow: 0 1px 0 var(--line); }
+    #pageMine { padding-top: 16px; }
+    .q .d b { font-family: var(--font-h); font-weight: 500; font-size: 32px; color: var(--green); }
+    .q .x b { font-family: var(--font-h); font-weight: 500; font-size: 18px; }
+    .q .tag { background: var(--cream); color: var(--sand-ink); }
+    .q .tag { border-radius: 6px; }
+    .foot { color: var(--muted); }
+    /* ส่วนเสริม v3 สำหรับหน้าส่งผล MRI / หน้านักกายภาพ */
+    .card, .case, .sc, .ath, .mr, .hrec, .msg-card { border-radius: 20px; }
+    .card { border: 0; box-shadow: 0 1px 0 var(--line); }
+    .card h2, .card h3, .fhead h2, .sec-h h3, .hist h3, .empty-box b, .msg b { font-family: var(--font-h); font-weight: 500; }
+    .card h2 .n { background: var(--green); font-family: var(--font-h); font-weight: 500; }
+    .kind, .bseg { background: var(--green-soft); border-radius: 18px; padding: 4px; }
+    .kind button, .bseg button { border-radius: 14px; font-family: var(--font-h); font-weight: 400; }
+    .kind button.on, .bseg button.on { background: var(--green); color: #fff; box-shadow: none; }
+    .chips button { border-radius: 14px; border-color: var(--field); }
+    .chips button.on { background: var(--green); border-color: var(--green); }
+    .chips.multi button.on { background: var(--cream); border-color: #e2cf86; color: var(--sand-ink); }
+    .filters button, .sfil button { border-radius: 14px; font-family: var(--font-h); font-weight: 400; }
+    .grp-h b { font-family: var(--font-h); font-weight: 500; color: var(--green); }
+    .case .nm, .sc .who b, .ath .bd b, .mr .h b, .datebar .mid b { font-family: var(--font-h); font-weight: 500; }
+    .case .qn { background: var(--cream); color: var(--sand-ink); border-radius: 10px; font-family: var(--font-h); }
+    .case.mine { border-color: var(--green); }
+    .case .sym { background: var(--bg); border-radius: 12px; }
+    .pill { border-radius: 8px; }
+    .msel, .input, select.input { border-radius: 14px; }
+    .mpanel { border-radius: 18px; background: var(--bg); border-color: var(--line); }
+    .drop { border-radius: 20px; background: var(--cream); border-color: #e2cf86; color: var(--sand-ink); font-family: var(--font-h); font-weight: 500; }
+    .fbar .btn, .bar .btn { border-radius: 16px; }
+    .bdg { background: #d9480f; }
+    .dfrom { color: var(--muted); }
+    .top .seg button { background: rgba(255,255,255,.12); color: #fff; }
+    .top .seg button small { color: rgba(255,255,255,.75); }
+    .top .seg button.on { background: var(--cream); color: var(--ink); }
+    .top .seg button.on small { color: var(--sand-ink); }
+    /* แถบ คิวกายภาพ / MRI / ค้นหา: ทำให้ดูเป็นปุ่มชัดเจน */
+    .modes { display: flex; gap: 6px; margin-top: 14px; padding: 0 0 12px; }
+    .modes button { flex: 1; height: 44px; border: 1.5px solid rgba(255,255,255,.28); border-bottom: 1.5px solid rgba(255,255,255,.28); border-radius: 14px;
+      background: rgba(255,255,255,.1); color: #fff; font-family: var(--font-h); font-weight: 400; font-size: 15px; box-shadow: 0 2px 0 rgba(0,0,0,.18); }
+    .modes button:active { transform: translateY(1px); box-shadow: 0 1px 0 rgba(0,0,0,.18); }
+    .modes button.on { background: var(--cream); border-color: var(--cream); color: var(--ink); font-weight: 500; box-shadow: 0 2px 0 rgba(0,0,0,.22); }
+    .modes button.on .bdg { box-shadow: 0 0 0 2px var(--cream); }
+    .modes button { position: relative; white-space: nowrap; padding: 0 6px; }
+    .modes .bdg { position: absolute; top: -7px; right: -4px; margin: 0; box-shadow: 0 0 0 2px var(--green); }
+    .modes button.on .bdg { box-shadow: 0 0 0 2px var(--green); }
+    .viewer .vb .dl { background: var(--cream); color: var(--ink); border-color: var(--cream); font-weight: 600; }
+    /* นัดหมาย */
+    .modes button { font-size: 14px; }
+    .ap-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 2px 0 10px; }
+    .ap-top b { display: block; font-family: var(--font-h); font-weight: 500; font-size: 19px; }
+    .ap-top span { font-size: var(--fs-meta); color: var(--muted); }
+    .ap-day { margin: 14px 2px 6px; font-family: var(--font-h); font-weight: 500; font-size: 16px; color: var(--green); }
+    .ap { background: #fff; border-radius: 18px; padding: 12px 14px; margin-bottom: 8px; box-shadow: 0 1px 0 var(--line); }
+    .ap-h { display: flex; gap: 10px; align-items: baseline; }
+    .ap-h b { font-family: var(--font-h); font-weight: 500; font-size: 18px; }
+    .ap-h span { font-size: var(--fs-meta); color: var(--muted); }
+    .ap-n { margin-top: 4px; font-size: var(--fs-strong); font-weight: 600; }
+    .ap-n small { display: block; font-weight: 400; font-size: var(--fs-meta); color: var(--muted); }
+    .ap-note { margin-top: 6px; padding: 6px 10px; border-radius: 10px; background: var(--bg); font-size: var(--fs-meta); }
+    .ap-f { display: flex; align-items: center; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+    .ap-f span { flex: 1; min-width: 120px; font-size: var(--fs-tag); color: var(--muted); }
+    .ap-f em { color: #b4470d; font-style: normal; }
+    .apby { margin-top: 4px; font-size: var(--fs-tag); color: var(--green); font-weight: 600; }
+    .ap-who { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: var(--cream); }
+    .ap-who b { font-family: var(--font-h); font-weight: 500; font-size: 17px; }
+    .ap-who span { flex: 1; font-size: var(--fs-meta); color: var(--sand-ink); }
+    .ap-kind { margin-bottom: 8px; display: grid; grid-template-columns: 1fr 1fr; }
+    .ap-names { display: grid; gap: 4px; margin-top: 6px; }
+    .ap-names button { text-align: left; padding: 8px 12px; border: 0; border-radius: 12px; background: var(--bg); color: var(--ink); }
+    .ap-names button b { display: block; font-weight: 600; } .ap-names button span { font-size: var(--fs-meta); color: var(--muted); }
+    .ap-days { display: flex; gap: 6px; overflow-x: auto; padding: 2px 2px 6px; scrollbar-width: none; }
+    .ap-days::-webkit-scrollbar { display: none; }
+    .ap-days button { flex: none; width: 58px; padding: 6px 0; border: 1.5px solid var(--line); border-radius: 14px; background: #fff; color: var(--ink); display: grid; justify-items: center; }
+    .ap-days button b { font-family: var(--font-h); font-weight: 500; font-size: 20px; line-height: 1.2; }
+    .ap-days button small { font-size: var(--fs-tag); color: var(--muted); }
+    .ap-days button.on { background: var(--green); border-color: var(--green); color: #fff; } .ap-days button.on small { color: rgba(255,255,255,.8); }
+    .ap-slot { display: flex; align-items: baseline; gap: 10px; width: 100%; text-align: left; padding: 11px 14px; margin-bottom: 6px; border: 1.5px solid var(--line); border-radius: 14px; background: #fff; color: var(--ink); }
+    .ap-slot b { font-family: var(--font-h); font-weight: 500; font-size: 17px; } .ap-slot span { font-size: var(--fs-meta); color: var(--muted); }
+    .ap-slot.on { border-color: var(--green); background: #f1f8f5; box-shadow: inset 0 0 0 1px var(--green); }
+    .ap-slot:disabled { opacity: .45; }
+    .ap-time { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; margin-top: 4px; }
+    #apFil { display: flex; gap: 6px; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; }
+    #apFil button { flex: none; white-space: nowrap; padding-left: 14px; padding-right: 14px; }
+    .ap-line { display: flex; gap: 10px; align-items: center; padding: 10px 12px; margin-bottom: 6px; border: 1.5px solid var(--line); border-radius: 14px; background: #fff; cursor: pointer; }
+    .ap-line.on { border-color: var(--green); background: #f1f8f5; }
+    .ap-line input { width: 20px; height: 20px; accent-color: var(--green); flex: none; }
+    .ap-line b { display: block; font-weight: 600; } .ap-line small { font-size: var(--fs-meta); color: var(--muted); } .ap-line em { color: var(--green); font-style: normal; font-weight: 600; }
+    /* ประวัติการบาดเจ็บแบบจัดกลุ่ม */
+    .hist-h { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .eps { display: grid; gap: 8px; }
+    .ep { background: #fff; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+    .hist .ep { background: var(--bg); border-color: transparent; }
+    .ep-h { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border: 0; background: none; text-align: left; color: var(--ink); font: inherit; }
+    .ep-d { flex: none; width: 58px; font-size: var(--fs-meta); color: var(--muted); line-height: 1.3; }
+    .ep-t { flex: 1; min-width: 0; }
+    .ep-t b { display: block; font-size: var(--fs-strong); font-weight: 600; line-height: 1.35; }
+    .ep-t small { display: block; font-size: var(--fs-meta); color: var(--muted); }
+    .ep-c { flex: none; text-align: right; font-size: var(--fs-tag); color: var(--green); font-weight: 600; line-height: 1.4; }
+    .ep .chev { flex: none; width: 8px; height: 8px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); margin: -4px 2px 0 0; transition: transform .15s; }
+    .ep.open .chev { transform: rotate(-135deg); margin-top: 4px; }
+    .ep.open .ep-h { border-bottom: 1px solid var(--line); }
+    .ep-b { padding: 4px 14px 12px 14px; }
+    .ep-v { position: relative; padding: 10px 0 8px 18px; border-left: 2px solid var(--line); margin-left: 6px; }
+    .ep-v::before { content: ''; position: absolute; left: -6px; top: 15px; width: 10px; height: 10px; border-radius: 50%; background: #fff; border: 2px solid var(--sage, #a3c9bc); }
+    .ep-v.first::before { background: var(--green); border-color: var(--green); }
+    .ep-vh { display: flex; align-items: baseline; gap: 8px; }
+    .ep-vh b { font-size: var(--fs-body); } .ep-vh span { font-size: var(--fs-tag); font-weight: 600; color: var(--muted); }
+    .ep-vh span.n { color: var(--green); } .ep-vh small { margin-left: auto; font-size: var(--fs-tag); color: var(--muted); }
+    .ep-v dl { display: grid; grid-template-columns: 70px 1fr; gap: 2px 8px; margin: 4px 0 0; font-size: var(--fs-body); }
+    .ep-v dt { color: var(--muted); font-size: var(--fs-meta); } .ep-v dd { margin: 0; }
+    .ep-ph { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+    /* สถิติ / รูป ในหน้านักกีฬา */
+    .ath-sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 4px 0 10px; }
+    .ath-sum div { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 10px 12px; }
+    .ath-sum b { display: block; font-family: var(--font-h); font-weight: 500; font-size: 22px; line-height: 1.25; color: var(--green); }
+    .ath-sum span { font-size: var(--fs-meta); color: var(--muted); }
+    .bp-r { margin-bottom: 12px; }
+    .bp-t { display: flex; align-items: baseline; gap: 8px; }
+    .bp-t b { font-weight: 600; } .bp-t span { flex: 1; font-size: var(--fs-meta); color: var(--muted); } .bp-t em { font-style: normal; font-weight: 700; color: var(--green); font-size: var(--fs-body); }
+    .bp-bar { height: 8px; border-radius: 4px; background: var(--bg); margin: 5px 0 3px; overflow: hidden; }
+    .bp-bar i { display: block; height: 100%; border-radius: 4px; background: var(--green); }
+    .bp-r small { font-size: var(--fs-tag); color: var(--muted); }
+    .bp-tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; font-size: var(--fs-meta); }
+    .bp-tags span { color: var(--muted); width: 40px; } .bp-tags i { font-style: normal; padding: 2px 9px; border-radius: 10px; background: var(--bg); }
+    .gal { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .gl small { position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 6px 4px; font-size: var(--fs-tag); color: #fff; background: linear-gradient(transparent, rgba(0,0,0,.55)); text-align: left; }
+    /* แนบรูปในแบบฟอร์ม */
+    .ph-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+    .ph { position: relative; aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: var(--bg); }
+    .ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .ph.up img { opacity: .55; } .ph.err img { opacity: .35; }
+    .ph-s { position: absolute; left: 0; right: 0; bottom: 0; padding: 4px; border: 0; font: inherit; font-size: var(--fs-tag); color: #fff; background: rgba(0,0,0,.55); text-align: center; }
+    .ph.err .ph-s { background: #b4470d; }
+    .ph-x { position: absolute; top: 4px; right: 4px; width: 26px; height: 26px; border: 0; border-radius: 50%; background: rgba(0,0,0,.6); color: #fff; font-size: 18px; line-height: 26px; padding: 0; }
+    .ph-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .ph-btns label { display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .ph-btns label.dis { opacity: .4; pointer-events: none; }
+    /* ส่งต่อวิทยาศาสตร์การกีฬา */
+    .ep-act { margin: 6px 0 0 6px; }
+    .rf-note { margin: 0 0 10px; padding: 10px 14px; border-radius: 14px; background: var(--cream, #faeebe); font-size: var(--fs-meta); }
+    .rf { background: #fff; border: 1px solid var(--line); border-radius: 16px; margin-bottom: 8px; overflow: hidden; }
+    .rf-h { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border: 0; background: none; text-align: left; color: var(--ink); font: inherit; }
+    .rf-id { flex: none; width: 92px; white-space: nowrap; font-size: var(--fs-tag); font-weight: 700; color: var(--green); line-height: 1.35; } .rf-id small { display: block; font-weight: 400; color: var(--muted); }
+    .rf-t { flex: 1; min-width: 0; } .rf-t b { display: block; font-weight: 600; } .rf-t small { display: block; font-size: var(--fs-meta); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .rf-st { flex: none; text-align: right; font-size: var(--fs-tag); font-weight: 700; color: var(--green); } .rf-st.w { color: #8a6a00; } .rf-st em { font-style: normal; color: #b4470d; }
+    .rf.open .rf-h { border-bottom: 1px solid var(--line); }
+    .rf-b { padding: 10px 14px 12px; } .rf-b dl { display: grid; grid-template-columns: 96px 1fr; gap: 4px 10px; margin: 0; font-size: var(--fs-body); }
+    .rf-b dt { color: var(--muted); font-size: var(--fs-meta); } .rf-b dd { margin: 0; }
+    .rf-a { display: flex; justify-content: flex-end; gap: 6px; margin-top: 10px; }
+    .sec-h .btn.sm { height: 34px; }
+    .btn.soon { opacity: .55; }
+    .ep-ss small { margin-left: 6px; font-size: var(--fs-tag); font-weight: 600; padding: 1px 7px; border-radius: 8px; background: var(--bg); color: var(--muted); }
+    .ss-off { padding: 20px 16px; } .ss-off b { display: block; color: var(--ink); }
+    /* ---------- แท็บสถิติ (ตารางเดียวกับหน้าฝ่ายกายภาพบำบัดในหลังบ้านเว็บโรงเรียน) ---------- */
+    .modes { gap: 4px; }
+    .modes button { flex: 1 1 auto; padding: 0 4px; font-size: 14px; }
+    .st-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    .st-top b { font-family: var(--font-h); font-weight: 500; font-size: var(--fs-head); }
+    .st-top select.input { width: auto; min-width: 120px; height: 40px; }
+    .st-card { background: #fff; border-radius: 20px; box-shadow: 0 1px 0 var(--line); padding: 14px 12px 12px; margin-bottom: 12px; }
+    .st-card h3 { margin: 0 4px 4px; font-family: var(--font-h); font-weight: 500; font-size: var(--fs-head); }
+    .st-card .sub { margin: 0 4px 10px; font-size: var(--fs-meta); color: var(--muted); }
+    .st-card select.input { margin-bottom: 10px; }
+    .st-t { width: 100%; border-collapse: collapse; font-size: var(--fs-body); font-variant-numeric: tabular-nums; }
+    .st-t th, .st-t td { padding: 7px 4px; text-align: center; border-bottom: 1px solid var(--line); }
+    .st-t th { font-size: var(--fs-meta); font-weight: 600; color: var(--muted); vertical-align: bottom; line-height: 1.25; }
+    .st-t th small { display: block; font-weight: 400; font-size: var(--fs-tag); }
+    .st-t td:first-child, .st-t th:first-child { text-align: left; padding-left: 6px; }
+    .st-t td.z { color: #b6b6aa; }
+    .st-t td.tot, .st-t th.tot { font-weight: 700; background: var(--green-soft); }
+    .st-t tfoot td { font-weight: 700; border-bottom: 0; border-top: 2px solid var(--green-line); }
+</style>
+</head>
+<body>
+  <header class="top">
+    <div class="top-in">
+      <div class="hrow">
+        <div class="tt"><small>ศูนย์ฝึกกีฬาเยาวชนกรุงเทพมหานคร</small><h1>งานกายภาพบำบัด</h1></div>
+        <span class="me" id="me" hidden></span>
+      </div>
+      <nav class="modes" id="modes" hidden>
+        <button type="button" data-m="queue">คิวกายภาพ</button><button type="button" data-m="appts">นัดหมาย</button><button type="button" data-m="scans">MRI/X-ray<i class="bdg" id="scanBdg" hidden></i></button><button type="button" data-m="search">ค้นหา</button><button type="button" data-m="stats">สถิติ</button>
+      </nav>
+      <nav class="seg" id="branchSeg" hidden>
+        <button type="button" data-v="1">แห่ง 1<small id="c1">-</small></button>
+        <button type="button" data-v="2">แห่ง 2<small id="c2">-</small></button>
+        <button type="button" data-v="3">แห่ง 3<small id="c3">-</small></button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div id="boot" class="msg">กำลังตรวจสอบสิทธิ์...</div>
+
+    <!-- ไม่มีสิทธิ์ -->
+    <section id="deny" hidden>
+      <div class="deny">
+        <h2>หน้านี้สำหรับนักกายภาพ</h2>
+        <p id="denyText">บัญชี LINE นี้ยังไม่ได้รับสิทธิ์ ส่ง LINE ID ด้านล่างให้ผู้ดูแลเพิ่มในชีต physio_staff</p>
+        <div class="uid" id="uidBox" hidden><code id="uid"></code><button type="button" class="btn sm ghost" onclick="copyUid()">คัดลอก</button></div>
+      </div>
+    </section>
+
+    <!-- รายการเคส -->
+    <section id="pageList" hidden>
+      <div class="datebar">
+        <button type="button" class="nav" onclick="shiftDay(-1)" aria-label="วันก่อนหน้า"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <div class="mid"><b id="dateMain">-</b><span id="dateSub"></span><input type="date" id="picker" aria-label="เลือกวันที่" onchange="if (this.value) setDate(this.value)"></div>
+        <button type="button" class="nav" onclick="shiftDay(1)" aria-label="วันถัดไป"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+      </div>
+      <div class="filters" id="filters"></div>
+      <div id="list"></div>
+      <p class="foot">อัปเดต <span id="updated">-</span> น. <button type="button" onclick="loadCases()">รีเฟรช</button></p>
+    </section>
+
+    <!-- นัดหมายล่วงหน้า -->
+    <section id="pageAppts" hidden>
+      <div class="ap-top"><div><b>นัดล่วงหน้า</b><span id="apRange"></span></div><button type="button" class="btn sm" onclick="openApptForm({})">+ นัดใหม่</button></div>
+      <div class="sfil" id="apFil"></div>
+      <div id="apList"><div class="msg">กำลังโหลด...</div></div>
+    </section>
+    <section id="pageAppt" hidden></section>
+    <section id="pageRefer" hidden></section>
+
+    <!-- แบบฟอร์มการบาดเจ็บ -->
+    <section id="pageForm" hidden></section>
+
+    <!-- ค้นหานักกีฬา -->
+    <section id="pageSearch" hidden>
+      <div class="sbox">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <input type="search" class="input" id="athQ" placeholder="พิมพ์ชื่อ-นามสกุล หรือกีฬา" autocomplete="off" enterkeyhint="search">
+      </div>
+      <div class="bseg" id="athBr"></div>
+      <div class="sfil" id="athFil"></div>
+      <div id="athList"><div class="msg">กำลังโหลดรายชื่อ...</div></div>
+    </section>
+
+    <!-- ผล MRI / X-ray ที่ส่งเข้ามาล่าสุด -->
+    <section id="pageScans" hidden>
+      <div class="bseg" id="scanBr"></div>
+      <div id="scanList"><div class="msg">กำลังโหลด...</div></div>
+    </section>
+
+    <!-- ข้อมูลนักกีฬา -->
+    <section id="pageAthlete" hidden></section>
+
+    <!-- สถิติ: การมาทำกายภาพรายเดือน 3 แห่ง + จำนวนนักกีฬาของนักกายภาพแต่ละคน -->
+    <section id="pageStats" hidden>
+      <div class="st-top"><b>สถิติการทำกายภาพบำบัด</b><select class="input" id="stYear" aria-label="ปี พ.ศ." onchange="loadStats(this.value)"></select></div>
+      <div id="stBody"><div class="msg">กำลังโหลด...</div></div>
+    </section>
+  </main>
+  <div class="viewer" id="viewer" hidden></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // ===== ตั้งค่า: วาง URL ของ Apps Script (Deploy > Web app) ที่ลงท้ายด้วย /exec =====
+    const API_URL = 'https://script.google.com/macros/s/AKfycby8LyybZqdxu-KUguf4d-2ttTyriy6yl6DvQ-8MUJJIhw-Ti9eRckLsJJrRCQLI1O8L/exec';
+    // เรียกฟังก์ชันใน Code.gs ผ่าน doPost (ส่งเป็น text/plain เพื่อไม่ให้เบราว์เซอร์บล็อกข้ามโดเมน)
+    // ถ้าติดต่อไม่ได้ จะแสดงสาเหตุที่แถบสีแดงด้านบนของหน้า
+    async function api(action, ...args) {
+      if (!/^https:\/\/script\.google\.com\/(a\/macros\/[^/]+|macros)\/s\/[\w-]+\/exec$/.test(API_URL.trim())) {
+        apiFail('ยังไม่ได้ใส่ API_URL หรือรูปแบบไม่ถูกต้อง', 'ต้องเป็น URL ของ Web app ที่ขึ้นต้นด้วย https://script.google.com/macros/s/ และลงท้ายด้วย /exec (ไม่ใช่ /dev และไม่ใช่ลิงก์หน้าแก้โค้ด)');
+        throw new Error('API_URL');
+      }
+      let r, text;
+      // เน็ตมือถือสะดุดชั่วคราวบ่อย: คำขอที่อ่านข้อมูลอย่างเดียวลองใหม่อัตโนมัติ 2 ครั้ง (คำขอที่บันทึกข้อมูลไม่ลองซ้ำ กันบันทึกซ้ำ)
+      const readOnly = !/save|accept|cancel|release|submit|upload|delete|book|seen|reset|clear/i.test(action);
+      for (let attempt = 0; ; attempt++) {
+        try {
+          r = await fetch(API_URL.trim(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, args }) });
+          text = await r.text();
+          break;
+        } catch (e) {
+          if (readOnly && attempt < 2) { await new Promise(ok => setTimeout(ok, attempt ? 1500 : 500)); continue; }
+          apiFail('เชื่อมต่อระบบไม่สำเร็จ', 'สัญญาณอินเทอร์เน็ตอาจขาดช่วง ลองดึงหน้าลงเพื่อรีเฟรช หรือปิดแล้วเปิดหน้านี้ใหม่ · ถ้าเป็นทุกครั้ง ให้ผู้ดูแลตรวจ Deploy ของ Apps Script (Who has access = Anyone)');
+          throw e;
+        }
+      }
+      let j;
+      try { j = JSON.parse(text); }
+      catch (e) {
+        apiFail('Apps Script ตอบกลับมาไม่ใช่ข้อมูลของระบบ', /doPost/i.test(text) ? 'ยังไม่มีฟังก์ชัน doPost: วาง Code.gs ชุดใหม่แล้ว Deploy เป็น New version' : 'วาง Code.gs ชุดใหม่ แล้วกด Run ฟังก์ชันใดก็ได้ 1 ครั้งเพื่ออนุญาตสิทธิ์ จากนั้น Deploy เป็น New version');
+        throw e;
+      }
+      if (!j.ok) { apiFail('Apps Script แจ้งข้อผิดพลาด', j.error || ''); throw new Error(j.error || 'error'); }
+      const old = document.getElementById('apiErr'); if (old) old.remove();   // ติดต่อได้แล้ว: เอาแถบแจ้งปัญหาเดิมออก
+      return j.data;
+    }
+    function apiFail(title, how) {
+      let el = document.getElementById('apiErr');
+      if (!el) {
+        el = document.createElement('div'); el.id = 'apiErr';
+        el.style.cssText = 'background:#fff0ec;color:#b4260f;border-bottom:1px solid #f9c4b8;padding:12px 16px;font-size:var(--fs-body);line-height:1.5';
+        document.body.insertBefore(el, document.body.firstChild);
+      }
+      el.innerHTML = '<b>' + title + '</b><br>' + how;
+    }
+    // ใบยืนยันแบบไม่นับโควตา LINE OA: ส่งข้อความสั้นในนามผู้ใช้ แล้วระบบตอบกลับใบยืนยัน (ถ้าส่งไม่ได้ -> ระบบส่งแบบปกติแทน)
+    function canChat() { try { return !!(window.liff && liff.isInClient && liff.isInClient() && (!liff.isApiAvailable || liff.isApiAvailable('sendMessages'))); } catch (e) { return false; } }
+    async function chatSend(chat, sid) {
+      if (!chat || !chat.code) return;
+      try { await liff.sendMessages([{ type: 'text', text: chat.text }]); }
+      catch (e) { try { await api('chatConfirmFallback', sid, chat.code); } catch (e2) {} }
+    }
+    const LIFF_ID = "2012139010-7fIW6ayB";
+    const DAYS_LONG = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
+    const MONTHS_FULL = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const pad = n => String(n).padStart(2, '0');
+    const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+    const parseYmd = s => { const p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); };
+    const S = { sid: '', me: null, branch: '1', date: ymd(new Date()), data: null, filter: 'all', form: null, f: null, uid: '' };
+
+    let toastT;
+    function toast(msg, err) {
+      const t = $('toast'); t.textContent = msg; t.className = 'toast show' + (err ? ' err' : '');
+      clearTimeout(toastT); toastT = setTimeout(() => { t.className = 'toast' + (err ? ' err' : ''); }, 3600);
+    }
+    function show(id) {
+      ['boot', 'deny', 'pageList', 'pageForm', 'pageSearch', 'pageScans', 'pageAthlete', 'pageAppts', 'pageAppt', 'pageRefer', 'pageStats'].forEach(x => $(x).hidden = x !== id);
+      $('branchSeg').hidden = id !== 'pageList';
+      $('modes').hidden = !(id === 'pageList' || id === 'pageSearch' || id === 'pageScans' || id === 'pageAppts' || id === 'pageStats');
+      $('modes').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.m === (id === 'pageSearch' ? 'search' : id === 'pageScans' ? 'scans' : id === 'pageAppts' ? 'appts' : id === 'pageStats' ? 'stats' : 'queue')));
+      window.scrollTo(0, 0);
+    }
+
+    // ---------------- เข้าสู่ระบบ LINE + ตรวจสิทธิ์ ----------------
+    // จำรหัสเซสชันไว้ในเครื่อง (อายุ 12 ชม. ตามที่ระบบออกให้) เปิดครั้งต่อไปไม่ต้องยืนยัน LINE ใหม่
+    const SESS_KEY = 'physio_staff_sess';
+    function savedSid() {
+      try { const sid = localStorage.getItem(SESS_KEY) || ''; const exp = +sid.split('.')[1] || 0; return exp > Date.now() + 60000 ? sid : ''; } catch (e) { return ''; }
+    }
+    function saveSid(sid) { try { sid ? localStorage.setItem(SESS_KEY, sid) : localStorage.removeItem(SESS_KEY); } catch (e) {} }
+
+    // จำข้อมูลนักกายภาพ + เคสล่าสุดไว้ในเครื่อง: เปิดหน้าแล้วแสดงทันที แล้วค่อยอัปเดตจากระบบเบื้องหลัง
+    // (สิทธิ์จริงยังตรวจที่เซิร์ฟเวอร์ทุกครั้งที่โหลดข้อมูล/กดรับเคส)
+    const ME_KEY = 'physio_staff_me';
+    function savedMe() { try { return JSON.parse(localStorage.getItem(ME_KEY) || 'null'); } catch (e) { return null; } }
+    function saveMe(o) { try { o ? localStorage.setItem(ME_KEY, JSON.stringify(o)) : localStorage.removeItem(ME_KEY); } catch (e) {} }
+
+    let entered = false;
+    function enterApp(staff, today, cases) {
+      S.me = staff;
+      $('me').innerHTML = '<i>' + esc(S.me.name.charAt(0)) + '</i>' + esc(S.me.name); $('me').hidden = false;
+      if (entered) return;
+      entered = true;
+      S.branch = staff.branch || '1';
+      if (today) S.date = today;
+      $('branchSeg').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { S.branch = b.dataset.v; markBranch(); loadCases(); }));
+      $('modes').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { if (b.dataset.m === 'search') openSearch(); else if (b.dataset.m === 'stats') openStats(); else if (b.dataset.m === 'scans') openScans(); else if (b.dataset.m === 'appts') openAppts(); else { show('pageList'); loadCases(true); } }));
+      markBranch(); renderDate(); show('pageList');
+      if (cases && cases.branch === S.branch && cases.date === S.date) { S.data = cases; renderCases(); }
+      else $('list').innerHTML = '<div class="msg">กำลังโหลด...</div>';
+      setInterval(() => { if (!document.hidden && !$('pageList').hidden) loadCases(true); }, 60000);
+    }
+    function failBoot(title, msg) {
+      if (entered) { toast(title + (msg ? ': ' + msg : ''), true); return; }
+      $('boot').innerHTML = '<b>' + esc(title) + '</b>' + esc(msg || 'กรุณาลองใหม่');
+    }
+
+    async function main() {
+      const cached = savedSid(), memo = cached ? savedMe() : null;
+      // 1) เคยเข้าแล้ว: แสดงหน้าทันทีจากข้อมูลที่จำไว้ ไม่ต้องรอ "ตรวจสอบสิทธิ์"
+      if (memo && memo.staff) {
+        S.sid = cached; S.feat = memo.features || {};
+        const t = ymd(new Date());
+        enterApp(memo.staff, t, memo.cases && memo.cases.date === t ? memo.cases : null);
+      }
+      const fast = cached ? api('physioInit', '', cached, S.date, entered ? S.branch : '').catch(() => null) : Promise.resolve(null);
+      let liffReady = null;
+      const getToken = async () => {
+        if (!liffReady) liffReady = (async () => {
+          await liff.init({ liffId: LIFF_ID });
+          if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href.split('#')[0] }); return null; }
+          return liff.getAccessToken() || '';
+        })();
+        return liffReady;
+      };
+      if (!cached) getToken().catch(() => {});
+      let me = await fast;
+      // 2) ไม่มีรหัสเดิม / ใช้ไม่ได้แล้ว -> ใช้ token ของ LINE
+      if (!me || me.reason === 'nologin') {
+        if (entered && !me) { loadCases(true); getToken().catch(() => {}); return; }   // เน็ตสะดุด: ใช้ข้อมูลเดิมไปก่อน
+        let token = '';
+        try { token = await getToken(); if (token === null) return; }
+        catch (e) { failBoot('เปิดหน้านี้ไม่ได้', 'กรุณาเปิดจากเมนูใน LINE OA ของศูนย์ฝึก'); return; }
+        me = await api('physioInit', token, '', S.date, entered ? S.branch : '').catch(e => ({ ok: false, reason: 'error', message: e.message }));
+      } else getToken().catch(() => {});
+      if (me && me.sid) { S.sid = me.sid; saveSid(me.sid); }
+      if (!me || me.reason === 'error' || me.reason === 'loginfail') {
+        if (!entered) saveSid('');
+        failBoot(me && me.reason === 'loginfail' ? 'เชื่อมต่อ LINE ไม่สำเร็จ' : 'ติดต่อระบบไม่ได้', me && me.message);
+        return;
+      }
+      if (!me.ok) {   // ไม่มีสิทธิ์ (หรือถูกปิดสิทธิ์แล้ว)
+        saveMe(null);
+        S.uid = me.userId || '';
+        $('uid').textContent = S.uid; $('uidBox').hidden = !S.uid;
+        $('me').hidden = true; $('modes').hidden = true;
+        show('deny'); return;
+      }
+      S.feat = me.features || {};
+      saveMe({ staff: me.staff, cases: me.cases || null, features: S.feat });
+      if (me.mriNew != null) setScanBadge(me.mriNew);
+      enterApp(me.staff, me.today, me.cases);
+      if (me.today && me.today !== S.date && !S.touched) { S.date = me.today; renderDate(); }
+      if (me.cases && me.cases.branch === S.branch && me.cases.date === S.date) { S.data = me.cases; renderCases(); }
+      else loadCases(true);
+      setTimeout(preloadIndex, 800);
+    }
+    function copyUid() {
+      const done = () => toast('คัดลอก LINE ID แล้ว');
+      if (navigator.clipboard) navigator.clipboard.writeText(S.uid).then(done, () => toast('คัดลอกไม่ได้ กดค้างที่รหัสเพื่อคัดลอก', true));
+      else toast('กดค้างที่รหัสเพื่อคัดลอก', true);
+    }
+
+    // ---------------- วัน / แห่ง ----------------
+    function markBranch() { $('branchSeg').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === S.branch)); }
+    function setDate(v) { S.date = v; S.touched = true; renderDate(); loadCases(); }
+    function shiftDay(n) { const d = parseYmd(S.date); d.setDate(d.getDate() + n); setDate(ymd(d)); }
+    function renderDate() {
+      const d = parseYmd(S.date), diff = Math.round((d - parseYmd(ymd(new Date()))) / 86400000);
+      $('dateMain').textContent = 'วัน' + DAYS_LONG[d.getDay()] + ' ' + d.getDate() + ' ' + MONTHS_FULL[d.getMonth()] + ' ' + (d.getFullYear() + 543);
+      $('dateSub').textContent = diff === 0 ? 'วันนี้' : diff === 1 ? 'พรุ่งนี้' : diff === -1 ? 'เมื่อวาน' : '';
+      $('picker').value = S.date;
+    }
+
+    // ---------------- รายการเคส ----------------
+    let req = 0;
+    async function loadCases(silent) {
+      const my = ++req;
+      if (!silent) $('list').innerHTML = '<div class="msg">กำลังโหลด...</div>';
+      try { const d = await api('physioCases', S.sid, S.date, S.branch); if (my !== req) return; S.data = d; renderCases(); if (S.me && d.branch === (S.me.branch || '1')) saveMe({ staff: S.me, cases: d }); }
+      catch (e) { if (my === req && !silent) $('list').innerHTML = '<div class="msg"><b>โหลดไม่สำเร็จ</b>' + esc(e.message) + '</div>'; }
+    }
+    function caseState(x) { return x.injNo ? 'done' : x.mine ? 'mine' : x.caseBy ? 'other' : 'wait'; }
+    function renderCases() {
+      const D = S.data, items = D.items;
+      ['1', '2', '3'].forEach(b => { $('c' + b).textContent = D.counts[b] ? D.counts[b] + ' คิว' : 'ไม่มีคิว'; });
+      $('updated').textContent = D.updated;
+      const n = { all: items.length, wait: 0, mine: 0, done: 0 };
+      items.forEach(x => { const s = caseState(x); if (s === 'wait') n.wait++; if (s === 'mine') n.mine++; if (s === 'done') n.done++; });
+      const F = [['all', 'ทั้งหมด'], ['wait', 'รอรับเคส'], ['mine', 'เคสของฉัน'], ['done', 'บันทึกแล้ว']];
+      $('filters').innerHTML = F.map(f => '<button type="button" class="' + (S.filter === f[0] ? 'on' : '') + '" data-f="' + f[0] + '">' + f[1] + '<b>' + n[f[0]] + '</b></button>').join('');
+      $('filters').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { S.filter = b.dataset.f; renderCases(); }));
+      const list = items.filter(x => S.filter === 'all' || caseState(x) === S.filter);
+      if (!items.length) { $('list').innerHTML = '<div class="msg"><b>ไม่มีคิวกายภาพ</b>แห่ง ' + S.branch + ' ในวันที่เลือก</div>'; return; }
+      if (!list.length) { $('list').innerHTML = '<div class="msg">ไม่มีเคสในหัวข้อนี้</div>'; return; }
+      const groups = [];
+      list.forEach(x => { const k = x.time + '|' + x.who; let g = groups.find(g => g.k === k); if (!g) groups.push(g = { k, time: x.time, who: x.who, list: [] }); g.list.push(x); });
+      $('list').innerHTML = groups.map(g => '<div class="grp"><div class="grp-h"><b>' + (g.who ? esc(g.who) : 'ไม่ระบุนักกายภาพ') + '</b><span>' + esc(String(g.time).replace(/\s*-\s*/, '–')) + ' น.</span></div>' +
+        g.list.map(caseHtml).join('') + '</div>').join('');
+      $('list').querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => act(b.dataset.act, +b.dataset.row, b)));
+    }
+    function caseHtml(x) {
+      const s = caseState(x);
+      const q = x.cat === 'staff' ? '<span class="qn sf">บ' + x.staffNo + '</span>' : x.reserve ? '<span class="qn rs">ส' + x.reserveNo + '</span>' : x.queueNo ? '<span class="qn">' + x.queueNo + '</span>' : '';
+      const sp = x.type === 'บุคลากร' ? 'บุคลากร' + (x.extra ? ' · ' + x.extra : '') : (x.extra || 'นักเรียน');
+      let st, btn;
+      if (s === 'done') { st = '<span class="ok">✓ บันทึกแล้ว</span> · ลำดับที่ ' + esc(x.injNo) + (x.caseBy ? ' · ' + esc(x.caseBy) : ''); btn = '<button type="button" class="btn sm ghost" data-act="appt" data-row="' + x.row + '">นัดครั้งถัดไป</button>' + (x.mine ? '<button type="button" class="btn sm ghost" data-act="form" data-row="' + x.row + '">บันทึกเพิ่ม</button>' : ''); }
+      else if (s === 'mine' || s === 'other') {
+        // รับเคสแล้วแต่ยังไม่ได้บันทึกลงชีต: แสดงชื่อคนที่รับ + เตือนว่ายังไม่ได้บันทึก
+        st = '<span class="by' + (s === 'mine' ? ' byme' : '') + '">' + esc(x.caseBy) + '</span> รับเคส' + (x.caseAt ? ' ' + esc(x.caseAt) + ' น.' : '') + '<span class="unsaved">ยังไม่ได้บันทึกข้อมูล</span>';
+        btn = s === 'mine' ? '<button type="button" class="btn link sm" data-act="release" data-row="' + x.row + '">ยกเลิกรับเคส</button><button type="button" class="btn sm" data-act="form" data-row="' + x.row + '">บันทึกการบาดเจ็บ</button>' : '';
+      }
+      else { st = 'ยังไม่มีผู้รับเคส'; btn = '<button type="button" class="btn sm" data-act="accept" data-row="' + x.row + '">รับเคส</button>'; }
+      return '<div class="case ' + (s === 'mine' ? 'mine' : s === 'other' ? 'other' : s === 'done' ? 'done' : '') + '"><div class="r1">' + q + '<span class="nm">' + esc(x.name) + '</span><span class="sp">' + esc(sp) + '</span></div>' +
+        (x.note ? '<div class="sym"><b>อาการ:</b> ' + esc(x.note) + '</div>' : '') +
+        (x.appointBy ? '<div class="apby">นัดโดย ' + esc(x.appointBy) + '</div>' : '') +
+        '<div class="r3"><span class="st">' + st + '</span>' + btn + '</div></div>';
+    }
+    async function act(a, row, el) {
+      if (a === 'form') return openForm(row);
+      if (a === 'appt') { const x = (S.data.items || []).find(i => i.row === row); return openApptForm({ from: row, name: x ? x.name : '', extra: x ? x.extra : '', type: x ? x.type : '', branch: S.branch, back: 'pageList' }); }
+      // รับแทน / ยกเลิก: แตะสองครั้งเพื่อยืนยัน กันกดพลาด
+      if (a === 'release' && !el.classList.contains('sure')) {
+        const old = el.textContent;
+        el.classList.add('sure'); el.textContent = 'แตะอีกครั้งเพื่อยกเลิก';
+        setTimeout(() => { if (el.isConnected && !el.disabled) { el.classList.remove('sure'); el.textContent = old; } }, 4000);
+        return;
+      }
+      el.disabled = true;
+      try {
+        const r = a === 'release' ? await api('releaseCase', S.sid, row) : await api('acceptCase', S.sid, row, false);
+        if (!r.ok) toast(r.message, true);
+        else if (a !== 'release') { toast('รับเคสแล้ว'); await loadCases(true); return openForm(row); }
+        else toast('ยกเลิกการรับเคสแล้ว');
+      } catch (e) { toast('ทำรายการไม่สำเร็จ', true); }
+      loadCases(true);
+    }
+
+    // ---------------- แบบฟอร์มการบาดเจ็บ ----------------
+    async function openForm(row) {
+      show('pageForm');
+      $('pageForm').innerHTML = '<div class="msg">กำลังเปิดแบบฟอร์ม...</div>';
+      let F;
+      try { F = await api('getInjuryForm', S.sid, row); } catch (e) { $('pageForm').innerHTML = '<div class="msg"><b>เปิดแบบฟอร์มไม่ได้</b>' + esc(e.message) + '<br><br><button type="button" class="btn ghost" onclick="backToList()">กลับ</button></div>'; return; }
+      S.form = F;
+      const b = F.booking;
+      S.f = { row, kind: F.suggestFollow ? 'follow' : 'new', position: b.position || '', part: '', side: '', period: '', mechanism: '', type: '', diagnosis: '', surgery: '', treatment: [], note: '', histOpen: false, photos: [], ref: ((F.episodes || []).find(e => !e.orphan) || {}).no || '' };
+      renderForm();
+    }
+    function chips(name, list, multi, col, label, extraCls) {
+      const cur = S.f[name];
+      return '<div class="chips' + (multi ? ' multi' : '') + (col ? ' col' : '') + (extraCls ? ' ' + extraCls : '') + '" data-name="' + name + '">' +
+        list.map(o => '<button type="button" class="' + ((multi ? cur.indexOf(o) !== -1 : cur === o) ? 'on' : '') + '" data-v="' + esc(o) + '">' + esc(label ? label(o) : o) + '</button>').join('') + '</div>';
+    }
+    // ส่วนที่บาดเจ็บ: แสดงเฉพาะภาษาอังกฤษ (บันทึกค่าเต็มตามชีต code)
+    const enOnly = o => { const m = String(o).match(/[A-Za-z].*$/); return m ? m[0].trim() : o; };
+    // "US - Ultrasound, TENS, EXS - Exercise" -> "US, TENS, EXS"
+    function txShort(t) { return String(t || '').split(/\s*,\s*/).map(x => x.split(/\s+-\s+/)[0].trim()).filter(Boolean).join(', '); }
+    function histHtml(h, first) {
+      const isNew = /ใหม่/.test(h.kind || '');
+      const inj = [h.diagnosis, h.part ? enOnly(h.part) : '', h.side].filter(Boolean).join(' · ');
+      return '<div class="hrec"><div class="d">' + esc(h.date || '-') + '<span class="' + (isNew ? 'n' : '') + '">' + (isNew ? 'บาดเจ็บใหม่' : 'ติดตามผล') + '</span></div><dl>' +
+        '<dt>การบาดเจ็บ</dt><dd>' + (inj ? esc(inj) : '<span style="color:#76786a">-</span>') + (h.diagFrom ? '<small class="dfrom">วินิจฉัยล่าสุด (' + esc(dShort(h.diagFrom) || h.diagFrom) + ')</small>' : '') + '</dd>' +
+        '<dt>การรักษา</dt><dd>' + esc(txShort(h.treatment) || '-') + '</dd>' +
+        (h.note ? '<dt>หมายเหตุ</dt><dd>' + esc(h.note) + '</dd>' : '') +
+        '<dt>ผู้รักษา</dt><dd>' + esc(h.by || '-') + '</dd></dl></div>';
+    }
+    function renderForm() {
+      const F = S.form, b = F.booking, f = S.f, O = F.options, isNew = f.kind === 'new';
+      // ประวัติ: แสดงครั้งล่าสุด ที่เหลือซ่อนไว้ กดดูเพิ่มได้
+      // ครั้งติดตามผลไม่มีข้อมูลการบาดเจ็บ จึงอ้างอิงการบาดเจ็บใหม่ครั้งก่อนหน้า
+      const H = F.history.map((h, i) => { if (/ใหม่/.test(h.kind || '') || h.diagnosis) return h; const base = F.history.slice(i + 1).find(x => /ใหม่/.test(x.kind || '')); return base ? Object.assign({}, h, { diagnosis: base.diagnosis, part: base.part, side: base.side }) : h; });
+      const EP = F.episodes || [];
+      const hist = EP.length
+        ? '<div class="hist"><div class="hist-h"><span class="lb" style="font-size:var(--fs-body)">ประวัติการบาดเจ็บ</span><button type="button" class="btn link sm" id="athBtn">ข้อมูลนักกีฬาทั้งหมด</button></div>' +
+          '<div class="eps">' + (f.histOpen ? EP : EP.slice(0, 3)).map(ep => epHtml(ep)).join('') + '</div>' +
+          (EP.length > 3 ? '<button type="button" class="more" id="histBtn">' + (f.histOpen ? 'ย่อประวัติ' : 'ดูการบาดเจ็บทั้งหมด (' + EP.length + ' ครั้ง)') + '</button>' : '') + '</div>'
+        : '<div class="hist" style="color:var(--muted);font-size:var(--fs-body)">ยังไม่มีประวัติการรักษา</div>';
+      const refOpts = EP.filter(e => !e.orphan);
+      const refCard = !isNew && refOpts.length ? '<div class="card"><h3>Follow up ของการบาดเจ็บ</h3><select class="input" data-in="ref">' +
+          refOpts.map(e => '<option value="' + esc(e.no) + '"' + (String(f.ref) === String(e.no) ? ' selected' : '') + '>' + esc((dShort(e.date) || e.date || '-') + ' · ' + (e.diagnosis || '-') + (e.part ? ' (' + enOnly(e.part) + (e.side ? ' ' + e.side : '') + ')' : '')) + '</option>').join('') +
+          '</select></div>' : '';
+      // ช่องเลือก (label = ข้อความที่แสดง ถ้าต่างจากค่าที่บันทึก)
+      const sel = (name, list, ph, label) => '<select class="input" data-in="' + name + '"><option value="">' + ph + '</option>' + list.map(o => '<option value="' + esc(o) + '"' + (f[name] === o ? ' selected' : '') + '>' + esc(label ? label(o) : o) + '</option>').join('') +
+        (f[name] && list.indexOf(f[name]) === -1 ? '<option selected>' + esc(f[name]) + '</option>' : '') + '</select>';
+      $('pageForm').innerHTML =
+        '<div class="fhead"><button type="button" class="back" onclick="backToList()" aria-label="กลับ"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>' +
+          '<h2>' + esc(b.name) + '<small>' + esc(b.dateText) + ' · ' + esc(b.time) + ' น.</small>' +
+          '<div class="tags"><span class="tagx">' + esc(b.type === 'บุคลากร' ? 'บุคลากร' : (b.sport || b.extra || 'นักเรียน')) + '</span><span class="tagx g">แห่ง ' + esc(b.branch) + '</span>' +
+          (b.type === 'บุคลากร' && b.extra ? '<span class="tagx g">' + esc(b.extra) + '</span>' : '') + '</div></h2></div>' +
+        (b.note ? '<div class="card" style="padding:12px 14px"><span class="ro"><span>อาการที่แจ้งตอนจอง</span>' + esc(b.note) + '</span></div>' : '') +
+        '<div class="card"><h3>ประเภทการบันทึก</h3><div class="kind" id="kind"><button type="button" data-v="new" class="' + (isNew ? 'on' : '') + '">การบาดเจ็บใหม่</button><button type="button" data-v="follow" class="' + (!isNew ? 'on' : '') + '">ติดตามผล (follow up)</button></div>' + hist + '</div>' +
+        '<div class="newonly ' + (isNew ? '' : 'off') + '">' +
+          '<div class="card"><h3>การบาดเจ็บ</h3>' +
+            '<div class="f"><label class="lb">ตำแหน่งที่เล่น</label><input class="input" data-in="position" value="' + esc(f.position) + '" placeholder="เช่น กองหน้า ผู้รักษาประตู" maxlength="120"></div>' +
+            '<div class="f"><label class="lb">Part of injury <span class="req">*</span></label>' + sel('part', O.part, 'เลือกส่วนที่ได้รับบาดเจ็บ', enOnly) + '</div>' +
+            '<div class="f"><label class="lb">ข้างที่ได้รับบาดเจ็บ <span class="req">*</span></label>' + chips('side', O.side) + '</div>' +
+            '<div class="f"><label class="lb">ช่วงเวลาที่ได้รับบาดเจ็บ <span class="req">*</span></label>' + sel('period', O.period, 'เลือกช่วงเวลา') + '</div>' +
+            '<div class="f"><label class="lb">Main mechanism of injury <span class="req">*</span></label>' + sel('mechanism', O.mechanism, 'เลือก mechanism') + '</div>' +
+            '<div class="f"><label class="lb">การวินิจฉัยทางกายภาพบำบัด <span class="req">*</span></label><input class="input" data-in="diagnosis" list="diagList" value="' + esc(f.diagnosis) + '" placeholder="พิมพ์ หรือเลือกจากที่เคยบันทึก" maxlength="250">' +
+              '<datalist id="diagList">' + F.diagnoses.map(d => '<option value="' + esc(d) + '">').join('') + '</datalist></div>' +
+            '<div class="f"><label class="lb">วันที่ผ่าตัด <span class="opt" style="font-weight:400;color:var(--muted);font-size:var(--fs-meta)">ถ้ามี</span></label><input type="date" class="input" data-in="surgery" value="' + esc(f.surgery) + '"></div>' +
+          '</div></div>' +
+        refCard +
+        '<div class="card"><h3>Treatment <span class="opt">เลือกได้หลายอย่าง</span></h3>' +
+          '<button type="button" class="input msel' + (f.txOpen ? ' open' : '') + '" id="txBtn"><span id="txSum">' + txSummary() + '</span></button>' +
+          '<div class="mpanel" id="txPanel"' + (f.txOpen ? '' : ' hidden') + '>' + chips('treatment', O.treatment, true, true) +
+            '<button type="button" class="btn sm" id="txDone" style="width:100%;margin-top:8px">เสร็จ</button></div>' +
+          '<input class="input other" data-in="treatOther" placeholder="อื่นๆ (ถ้ามี) เช่น ไล่น้ำเหลือง" maxlength="120" value="' + esc(f.treatOther || '') + '"></div>' +
+        '<div class="card"><h3>รูปการบาดเจ็บ <span class="opt">ไม่บังคับ · สูงสุด ' + PH_MAX + ' รูป</span></h3><div class="ph-grid" id="phGrid"></div>' +
+          '<div class="ph-btns"><label class="btn sm ghost"><input type="file" accept="image/*" capture="environment" id="phCam" hidden>ถ่ายรูป</label>' +
+          '<label class="btn sm ghost"><input type="file" accept="image/*" multiple id="phPick" hidden>เลือกรูปจากเครื่อง</label></div></div>' +
+        '<div class="card"><h3>Note (หมายเหตุ)</h3><textarea data-in="note" maxlength="500" placeholder="ไม่บังคับ">' + esc(f.note) + '</textarea>' +
+          '<div class="ro" style="margin-top:10px"><span>ผู้รักษา</span>' + esc(F.me) + '</div></div>' +
+        '<div class="fbar"><div class="in"><button type="button" class="btn ghost" style="flex:0 0 auto" onclick="backToList()">ยกเลิก</button><button type="button" class="btn" id="saveBtn" onclick="saveForm()">บันทึกลงชีต Injuries</button></div></div>';
+      // ผูกเหตุการณ์
+      $('kind').querySelectorAll('button').forEach(x => x.addEventListener('click', () => { S.f.kind = x.dataset.v; renderForm(); }));
+      if ($('histBtn')) $('histBtn').addEventListener('click', () => { S.f.histOpen = !S.f.histOpen; renderForm(); });
+      if ($('athBtn')) $('athBtn').addEventListener('click', () => { A.back = 'pageForm'; openAthlete({ name: b.name, sport: b.sport || b.extra, branch: 'แห่ง ' + b.branch }); });
+      bindEps($('pageForm'));
+      ['phCam', 'phPick'].forEach(id => $(id).addEventListener('change', e => { addPhotos(e.target.files); e.target.value = ''; }));
+      renderPhotos();
+      // Treatment: กดช่องแล้วเปิดรายการให้ติ๊กเลือก (เลือกได้หลายอย่าง)
+      const txToggle = open => { S.f.txOpen = open; $('txPanel').hidden = !open; $('txBtn').classList.toggle('open', open); };
+      $('txBtn').addEventListener('click', () => txToggle(!S.f.txOpen));
+      $('txDone').addEventListener('click', () => txToggle(false));
+      $('pageForm').querySelectorAll('[data-in]').forEach(el => ['input', 'change'].forEach(ev => el.addEventListener(ev, () => {
+        S.f[el.dataset.in] = el.value;
+      })));
+      $('pageForm').querySelectorAll('.chips').forEach(box => box.querySelectorAll('button').forEach(x => x.addEventListener('click', () => {
+        const name = box.dataset.name, v = x.dataset.v;
+        if (box.classList.contains('multi')) { const a = S.f[name], i = a.indexOf(v); if (i === -1) a.push(v); else a.splice(i, 1); x.classList.toggle('on', i === -1); if (name === 'treatment') $('txSum').innerHTML = txSummary(); }
+        else { S.f[name] = S.f[name] === v ? '' : v; box.querySelectorAll('button').forEach(y => y.classList.toggle('on', y.dataset.v === S.f[name])); }
+      })));
+    }
+    function txSummary() {
+      const O = S.form.options, sel = O.treatment.filter(t => S.f.treatment.indexOf(t) !== -1);
+      return sel.length ? esc(txShort(sel.join(', '))) : '<span class="ph">เลือกการรักษา</span>';
+    }
+    function backToList() { show('pageList'); loadCases(true); }
+    async function saveForm() {
+      const f = S.f, O = S.form.options;
+      // เรียงการรักษาตามลำดับในชีต code แล้วต่อด้วย "อื่นๆ"
+      const treat = O.treatment.filter(t => f.treatment.indexOf(t) !== -1);
+      if (String(f.treatOther || '').trim()) treat.push(String(f.treatOther).trim());
+      const miss = [];
+      if (f.kind === 'new') {
+        if (!f.part) miss.push('ส่วนที่ได้รับบาดเจ็บ'); if (!f.side) miss.push('ข้าง'); if (!f.period) miss.push('ช่วงเวลา');
+        if (!f.mechanism) miss.push('Main mechanism'); if (!String(f.diagnosis).trim()) miss.push('การวินิจฉัย');
+      }
+      if (!treat.length) miss.push('Treatment');
+      if (miss.length) return toast('กรุณากรอก: ' + miss.join(', '), true);
+      if (f.photos.some(p => p.st === 'up')) return toast('รอให้รูปอัปโหลดเสร็จก่อน', true);
+      if (f.photos.some(p => p.st === 'err')) return toast('มีรูปที่อัปโหลดไม่สำเร็จ ลบออกหรือแตะเพื่อลองใหม่', true);
+      const btn = $('saveBtn'); btn.disabled = true; btn.textContent = 'กำลังบันทึก...';
+      let r;
+      try { r = await api('saveInjury', S.sid, f.row, { kind: f.kind, position: f.position, part: f.part, side: f.side, period: f.period, mechanism: f.mechanism, diagnosis: f.diagnosis, surgery: f.surgery, treatment: treat, note: f.note, photos: f.photos.filter(p => p.id).map(p => p.id), ref: f.kind === 'follow' ? f.ref : '' }); }
+      catch (e) { r = { ok: false, message: 'บันทึกไม่สำเร็จ: ' + e.message }; }
+      if (!r.ok) { btn.disabled = false; btn.textContent = 'บันทึกลงชีต Injuries'; return toast(r.message, true); }
+      toast('บันทึกแล้ว ลำดับที่ ' + r.no);
+      backToList();
+    }
+
+    // ================= ค้นหานักกีฬา + ผล MRI / X-ray =================
+    const MON = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+    const dShort = s => { const p = String(s || '').split(/[- :]/); return p.length < 3 || !+p[0] ? '' : (+p[2]) + ' ' + MON[+p[1] - 1] + ' ' + String(+p[0] + 543).slice(-2); };
+    const A = { index: null, loading: false, fil: 'all', br: '', page: 1, cur: null, files: {}, view: null };
+    const PER_PAGE = 20;
+    function preloadIndex(strict) {
+      if (A.index) return Promise.resolve(A.index);
+      if (!A.loading) A.loading = api('physioSearchIndex', S.sid).then(d => (A.index = d || [])).finally(() => { A.loading = null; });
+      return strict ? A.loading : A.loading.catch(() => null);
+    }
+    async function openSearch() {
+      A.back = 'pageSearch';
+      show('pageSearch');
+      if (!A.index) {
+        if (!A.loading) $('athList').innerHTML = '<div class="msg">กำลังโหลดรายชื่อ...</div>';
+        try { await preloadIndex(true); }
+        catch (e) { $('athList').innerHTML = '<div class="msg"><b>โหลดรายชื่อไม่สำเร็จ</b>' + esc(e.message) + '</div>'; return; }
+      }
+      renderSearch();
+    }
+    $('athQ').addEventListener('input', () => { A.page = 1; renderSearch(); });
+    function hlName(name, words) {
+      let out = esc(name);
+      words.forEach(w => { const i = name.toLowerCase().indexOf(w); if (i !== -1 && w.length > 1) out = esc(name.slice(0, i)) + '<mark>' + esc(name.slice(i, i + w.length)) + '</mark>' + esc(name.slice(i + w.length)); });
+      return out;
+    }
+    function renderSearch() {
+      if (!A.index) return;
+      const F = [['all', 'ทั้งหมด'], ['scan', 'มีผล MRI / X-ray']];
+      const nScan = A.index.filter(x => (x.mri || x.xray) && (!A.br || (String(x.branch).match(/\d/) || [''])[0] === A.br)).length;
+      $('athFil').innerHTML = F.map(f => '<button type="button" class="' + (A.fil === f[0] ? 'on' : '') + '" data-f="' + f[0] + '">' + f[1] + (f[0] === 'scan' ? ' · ' + nScan : '') + '</button>').join('');
+      $('athFil').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { A.fil = b.dataset.f; A.page = 1; renderSearch(); }));
+      const raw = $('athQ').value.trim().toLowerCase(), words = raw.split(/\s+/).filter(Boolean);
+      // แถบแยกแห่ง
+      const brOf = x => (String(x.branch).match(/\d/) || [''])[0];
+      const B = [['', 'ทุกแห่ง'], ['1', 'แห่ง 1'], ['2', 'แห่ง 2'], ['3', 'แห่ง 3']];
+      $('athBr').innerHTML = B.map(b => '<button type="button" class="' + (A.br === b[0] ? 'on' : '') + '" data-b="' + b[0] + '">' + b[1] + '</button>').join('');
+      $('athBr').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { A.br = b.dataset.b; A.page = 1; renderSearch(); }));
+      let list = A.index.filter(x => (A.fil === 'all' || x.mri || x.xray) && (!A.br || brOf(x) === A.br));
+      if (words.length) list = list.filter(x => { const t = (x.name + ' ' + x.sport).toLowerCase(); return words.every(w => t.indexOf(w) !== -1); });
+      else list = list.filter(x => x.saved || x.last || x.mri || x.xray);
+      // คนที่เพิ่งบันทึกการรักษา / ส่งผลตรวจล่าสุดอยู่บนสุด
+      const key = x => x.saved || x.last || '';
+      list.sort((a, b) => key(b).localeCompare(key(a)) || a.name.localeCompare(b.name, 'th'));
+      if (!list.length) { $('athList').innerHTML = '<div class="msg">' + (raw ? 'ไม่พบ "' + esc(raw) + '"<br>ลองพิมพ์แค่ชื่อหรือแค่นามสกุล' : 'ยังไม่มีข้อมูล') + '</div>'; return; }
+      const pages = Math.ceil(list.length / PER_PAGE);
+      A.page = Math.min(Math.max(1, A.page), pages);
+      const from = (A.page - 1) * PER_PAGE, shown = list.slice(from, from + PER_PAGE);
+      const pager = pages > 1 ? '<div class="pager"><button type="button" data-p="-1"' + (A.page === 1 ? ' disabled' : '') + '>‹ ก่อนหน้า</button>' +
+        '<span>หน้า <b>' + A.page + '</b> / ' + pages + '</span><button type="button" data-p="1"' + (A.page === pages ? ' disabled' : '') + '>ถัดไป ›</button></div>' : '';
+      $('athList').innerHTML = '<p class="foot" style="margin:0 0 8px;text-align:left">' +
+        (raw ? 'พบ ' + list.length + ' คน' : (A.fil === 'scan' ? 'ทุกคนที่มีผลตรวจ' : 'บันทึกล่าสุดก่อน')) + ' · ลำดับที่ ' + (from + 1) + '–' + (from + shown.length) + ' จาก ' + list.length + '</p>' +
+        shown.map((x, k) => '<button type="button" class="ath" data-k="' + k + '"><div class="bd"><b>' + hlName(x.name, words) + '</b><span>' +
+          esc([x.sport, x.branch].filter(Boolean).join(' · ') || '-') + (x.last ? ' · รักษาล่าสุด ' + dShort(x.last) : '') + '</span></div><div class="bg">' +
+          (x.mri ? '<span class="pill">MRI ' + x.mri + '</span>' : '') + (x.xray ? '<span class="pill x">X-ray ' + x.xray + '</span>' : '') +
+          (x.inj ? '<span class="pill i">บาดเจ็บ ' + x.inj + '</span>' : '') + '</div></button>').join('') + pager;
+      $('athList').querySelectorAll('.ath').forEach(b => b.addEventListener('click', () => openAthlete(shown[+b.dataset.k])));
+      $('athList').querySelectorAll('.pager button').forEach(b => b.addEventListener('click', () => { A.page += +b.dataset.p; renderSearch(); window.scrollTo(0, 0); }));
+    }
+    async function openAthlete(x) {
+      if (!A.cur || A.cur.name !== x.name) A.galAll = false;
+      show('pageAthlete');
+      const el = $('pageAthlete');
+      el.innerHTML = '<div class="fhead"><button type="button" class="back" onclick="show(A.back || \'pageSearch\')" aria-label="กลับ"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><h2>' + esc(x.name) + '<small>' + esc([x.sport, x.branch].filter(Boolean).join(' · ')) + '</small></h2></div><div class="msg">กำลังโหลด...</div>';
+      let d;
+      try { d = await api('physioAthlete', S.sid, x.name); } catch (e) { el.querySelector('.msg').innerHTML = '<b>โหลดไม่สำเร็จ</b>' + esc(e.message); return; }
+      A.cur = d;
+      const scans = d.mri.map((m, i) => '<div class="mr"><div class="h"><span class="pill' + (/x/i.test(m.kind) ? ' x' : '') + '">' + esc(m.kind) + '</span><b>' + (m.part ? esc(m.part) : 'ผลตรวจ') + '</b><small>' + m.files.length + ' ไฟล์</small></div>' +
+        '<div class="meta">' + (m.date ? '<div><span>วันที่ตรวจ</span> ' + dShort(m.date) + '</div>' : '') + '<div><span>ส่งเมื่อ</span> ' + dShort(m.at) + ' ' + esc(String(m.at).slice(11)) + ' น.' + (m.sender ? ' · จาก LINE ' + esc(m.sender) : '') + '</div>' +
+        (m.note ? '<div><span>ข้อความ</span> ' + esc(m.note) + '</div>' : '') + '</div>' +
+        '<div class="thumbs">' + m.files.map((f, j) => '<button type="button" class="th" data-i="' + i + '" data-j="' + j + '">' + (/^image\/(jpeg|png|webp|gif)/.test(f.mime) ? '<img data-id="' + esc(f.id) + '" alt="">' : '') +
+          '<span class="lbl' + (/pdf/.test(f.mime) ? ' pdf' : '') + '">' + (/pdf/.test(f.mime) ? 'PDF' : /^image/.test(f.mime) ? '...' : 'ไฟล์') + '</span></button>').join('') + '</div></div>').join('');
+      const st = d.stats || { parts: [], types: [], mechanisms: [], injuries: 0 }, maxP = Math.max(1, ...st.parts.map(p => p.count));
+      const lastVisit = (d.episodes || []).reduce((m, e) => e.lastDate > m ? e.lastDate : m, '');
+      const head = el.querySelector('.fhead').outerHTML.replace('</small>', (d.position ? ' · ' + esc(d.position) : '') + '</small>');
+      const statsHtml = '<div class="ath-sum"><div><b>' + st.injuries + '</b><span>การบาดเจ็บ</span></div><div><b>' + d.visits + '</b><span>ครั้งที่รักษา</span></div><div><b>' + (lastVisit ? dShort(lastVisit) : '-') + '</b><span>รักษาล่าสุด</span></div></div>' +
+        (st.parts.length ? '<div class="card bp"><h3>ส่วนของร่างกายที่เคยบาดเจ็บ</h3>' + st.parts.map(p => '<div class="bp-r"><div class="bp-t"><b>' + esc(p.part) + '</b><span>' +
+            esc(Object.keys(p.sides).map(k => sideTh(k) + (Object.keys(p.sides).length > 1 || p.sides[k] > 1 ? ' ' + p.sides[k] : '')).join(' · ')) + '</span><em>' + p.count + ' ครั้ง</em></div>' +
+            '<div class="bp-bar"><i style="width:' + Math.round(p.count / maxP * 100) + '%"></i></div><small>รักษารวม ' + p.visits + ' ครั้ง · ล่าสุด ' + (dShort(p.last) || '-') + '</small></div>').join('') +
+          (st.types.length ? '<div class="bp-tags"><span>ชนิด</span>' + st.types.map(t => '<i>' + esc(t.name) + ' ' + t.count + '</i>').join('') + '</div>' : '') +
+          (st.mechanisms.length ? '<div class="bp-tags"><span>กลไก</span>' + st.mechanisms.map(t => '<i>' + esc(t.name) + ' ' + t.count + '</i>').join('') + '</div>' : '') + '</div>' : '');
+      const gal = d.photos || [], galN = A.galAll ? gal.length : 6;
+      const galHtml = gal.length ? '<div class="sec-h"><h3>รูปการบาดเจ็บ</h3><span>' + gal.length + ' รูป</span></div><div class="gal">' +
+          gal.slice(0, galN).map((g, j) => '<button type="button" class="th gl" data-g="' + j + '"><img data-pid="' + esc(g.id) + '" alt=""><span class="lbl">...</span><small>' + (dShort(g.date) || '') + '</small></button>').join('') + '</div>' +
+          (gal.length > galN ? '<button type="button" class="more" id="galMore">ดูรูปทั้งหมด (' + gal.length + ')</button>' : '') : '';
+      const eps = d.episodes || [];
+      el.innerHTML = head + statsHtml + galHtml +
+        '<div class="sec-h"><h3>ประวัติการบาดเจ็บ</h3><span>' + d.epTotal + ' ครั้ง · แตะเพื่อดู follow up</span></div>' +
+        (eps.length ? '<div class="eps">' + eps.map(ep => epHtml(ep)).join('') + '</div>' : '<div class="msg">ยังไม่มีประวัติในชีต Injuries</div>') +
+        (d.epTotal > eps.length ? '<p class="foot">แสดง ' + eps.length + ' ครั้งล่าสุด</p>' : '') +
+        '<div class="sec-h"><h3>ส่งต่อวิทยาศาสตร์การกีฬา</h3><button type="button" class="btn sm' + (ssOn() ? '' : ' soon') + '" id="ssNew">+ เขียนใบส่งต่อ</button></div>' +
+          '<div id="ssList">' + (ssOn() ? '<div class="msg">กำลังโหลด...</div>' : '<div class="msg ss-off"><b>เร็วๆ นี้</b>ระบบส่งต่อวิทยาศาสตร์การกีฬายังไม่เปิดใช้งาน</div>') + '</div>' +
+        '<div class="sec-h"><h3>ผล MRI / X-ray</h3><span>' + d.mri.length + ' ครั้ง</span></div>' + (scans || '<div class="msg">ยังไม่มีผลตรวจที่ส่งเข้ามา</div>');
+      bindEps(el);
+      $('ssNew').addEventListener('click', () => ssOn() ? openRefer({ name: d.name }) : ssSoon());
+      if (ssOn()) loadReferList(d.name);
+      el.querySelectorAll('.gl').forEach(b => b.addEventListener('click', () => openPhotos(gal.map(g => g.id), +b.dataset.g, 'รูปการบาดเจ็บ', gal.map(g => dShort(g.date) + (g.diagnosis ? ' · ' + g.diagnosis : '')))));
+      if ($('galMore')) $('galMore').addEventListener('click', () => { A.galAll = true; openAthlete(x); });
+      loadThumbs(el.querySelector('.gal'));
+      el.querySelectorAll('.mr .th').forEach(b => b.addEventListener('click', () => { A.vlist = A.cur.mri; openViewer(+b.dataset.i, +b.dataset.j); }));
+      el.querySelectorAll('img[data-id]').forEach(img => loadFile(img.dataset.id).then(r => { img.src = r.url; const l = img.nextElementSibling; if (l) l.remove(); }).catch(() => { const l = img.nextElementSibling; if (l) l.textContent = 'เปิดไม่ได้'; }));
+    }
+    // ดึงไฟล์ผ่านระบบ (ไม่ต้องแชร์ Drive) แล้วเก็บไว้ใช้ซ้ำ
+
+
+    // ---------------- ประวัติการบาดเจ็บแบบจัดกลุ่ม: การบาดเจ็บใหม่ (คำวินิจฉัย) > follow up ----------------
+    const sideTh = s => ({ right: 'ขวา', left: 'ซ้าย', both: 'ทั้งสองข้าง' })[String(s).trim().toLowerCase()] || s;
+    const EPS = {};   // เก็บกลุ่มไว้ให้เปิดรูปได้
+    function epHtml(ep) {
+      const key = 'e' + (Object.keys(EPS).length + 1); EPS[key] = ep;
+      const visits = [ep].concat(ep.follows || []);
+      const row = (k, v) => v ? '<dt>' + k + '</dt><dd>' + esc(v) + '</dd>' : '';
+      const ph = (h, label) => h.photos && h.photos.length ? '<div class="ep-ph">' + h.photos.map((id, j) => '<button type="button" class="th ep-th" data-ep="' + key + '" data-pid="' + esc(id) + '"><img data-pid="' + esc(id) + '" alt=""><span class="lbl">...</span></button>').join('') + '</div>' : '';
+      const title = ep.orphan ? 'ติดตามผล (ไม่พบการบาดเจ็บใหม่ที่ผูกไว้)' : (ep.diagnosis || 'ไม่ระบุคำวินิจฉัย');
+      const sub = ep.orphan ? '' : [enOnly(ep.part || ''), sideTh(ep.side || '')].filter(Boolean).join(' · ');
+      const nf = (ep.follows || []).length;
+      let body = '';
+      if (!ep.orphan) body += '<div class="ep-v first"><div class="ep-vh"><b>' + (dShort(ep.date) || '-') + '</b><span class="n">บาดเจ็บใหม่</span><small>#' + esc(ep.no) + '</small></div><dl>' +
+        row('Type', ep.type) + row('กลไก', ep.mechanism) + row('ช่วงเวลา', ep.period) + row('ผ่าตัด', ep.surgery) + row('การรักษา', txShort(ep.treatment)) + row('หมายเหตุ', ep.note) + row('ผู้รักษา', ep.by) + '</dl>' + ph(ep) + '</div>';
+      (ep.follows || []).forEach((h, k) => {
+        body += '<div class="ep-v"><div class="ep-vh"><b>' + (dShort(h.date) || '-') + '</b><span>follow up ครั้งที่ ' + (k + 1) + '</span><small>#' + esc(h.no) + '</small></div><dl>' +
+          row('การรักษา', txShort(h.treatment)) + row('หมายเหตุ', h.note) + row('ผู้รักษา', h.by) + '</dl>' + ph(h) + '</div>';
+      });
+      if (!ep.orphan) body += '<div class="ep-act"><button type="button" class="btn sm ghost ep-ss' + (ssOn() ? '' : ' soon') + '" data-ep="' + key + '">ส่งต่อวิทยาศาสตร์การกีฬา' + (ssOn() ? '' : '<small>เร็วๆ นี้</small>') + '</button></div>';
+      return '<div class="ep" data-ep="' + key + '"><button type="button" class="ep-h"><span class="ep-d">' + (dShort(ep.date) || '-') + '</span>' +
+        '<span class="ep-t"><b>' + esc(title) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span>' +
+        '<span class="ep-c">' + (nf ? 'follow up ' + nf : 'ครั้งเดียว') + (ep.photoCount ? '<br>รูป ' + ep.photoCount : '') + '</span><i class="chev"></i></button>' +
+        '<div class="ep-b" hidden>' + body + '</div></div>';
+    }
+    function bindEps(root) {
+      root.querySelectorAll('.ep-h').forEach(btn => btn.addEventListener('click', () => {
+        const box = btn.parentElement, b = box.querySelector('.ep-b'), open = b.hidden;
+        b.hidden = !open; box.classList.toggle('open', open);
+        if (open) loadThumbs(b);
+      }));
+      root.querySelectorAll('.ep-ss').forEach(t => t.addEventListener('click', () => {
+        if (!ssOn()) return ssSoon();
+        const ep = EPS[t.dataset.ep], nm = (A.cur && !$('pageAthlete').hidden) ? A.cur.name : S.form && S.form.booking.name;
+        openRefer({ name: nm, injNo: ep.no });
+      }));
+      root.querySelectorAll('.ep-th').forEach(t => t.addEventListener('click', () => {
+        const ep = EPS[t.dataset.ep], all = [], cap = [];
+        [ep].concat(ep.follows || []).forEach((h, k) => (h.photos || []).forEach(id => { all.push(id); cap.push((dShort(h.date) || '') + (h === ep ? ' · บาดเจ็บใหม่' : ' · follow up')); }));
+        openPhotos(all, all.indexOf(t.dataset.pid), ep.diagnosis || 'รูปการบาดเจ็บ', cap);
+      }));
+    }
+    function loadThumbs(root) {
+      if (!root) return;
+      root.querySelectorAll('img[data-pid]:not([src])').forEach(img => loadFile(img.dataset.pid).then(r => { img.src = r.url; const l = img.nextElementSibling; if (l && l.classList.contains('lbl')) l.remove(); })
+        .catch(() => { const l = img.nextElementSibling; if (l) l.textContent = 'เปิดไม่ได้'; }));
+    }
+    function openPhotos(ids, j, title, caps) {
+      A.vlist = [{ kind: 'รูป', part: title, name: title, files: ids.map((id, k) => ({ id, mime: 'image/jpeg', cap: caps && caps[k] })) }];
+      openViewer(0, Math.max(0, j));
+    }
+
+
+    // ---------------- ส่งต่อวิทยาศาสตร์การกีฬา (ยังไม่เปิดใช้งาน: เปิดด้วย Script property SPORTSCI_ENABLED / SPORTSCI_PREVIEW) ----------------
+    const RF = { f: null, opts: null, list: {} };
+    const ssOn = () => !!(S.feat && S.feat.sportSci);
+    const ssSoon = () => toast('ระบบส่งต่อวิทยาศาสตร์การกีฬายังไม่เปิดใช้งาน');
+    const curPage = () => ['pageList', 'pageForm', 'pageAthlete', 'pageAppts', 'pageSearch', 'pageScans'].find(id => !$(id).hidden) || 'pageList';
+    async function loadReferList(name) {
+      const box = $('ssList'); if (!box) return;
+      try { const r = await api('sportSciList', S.sid, name); RF.list[name] = r.items; renderReferList(name); }
+      catch (e) { box.innerHTML = '<div class="msg">' + esc(e.message) + '</div>'; }
+    }
+    function renderReferList(name) {
+      const box = $('ssList'), items = RF.list[name] || []; if (!box) return;
+      if (!items.length) { box.innerHTML = '<div class="msg">ยังไม่มีใบส่งต่อ</div>'; return; }
+      box.innerHTML = items.map((x, i) => '<div class="rf"><button type="button" class="rf-h" data-i="' + i + '"><span class="rf-id">' + esc(x.id) + '<small>' + dShort(x.at) + '</small></span>' +
+          '<span class="rf-t"><b>' + esc(x.diagnosis) + '</b><small>' + esc(x.goals.join(' · ') || x.request) + '</small></span>' +
+          '<span class="rf-st' + (x.status === 'รอส่ง' ? ' w' : '') + '">' + esc(x.status) + (x.urgent ? '<br><em>ด่วน</em>' : '') + '</span></button>' +
+        '<div class="rf-b" hidden><dl>' +
+          [['ส่วนที่บาดเจ็บ', x.part], ['รายละเอียด', x.detail], ['ปัญหาที่พบ', x.problem], ['ต้องการให้ช่วย', x.goals.join('\n')], ['รายละเอียดที่ต้องการ', x.request],
+           ['ข้อควรระวัง', x.caution], ['การฝึกซ้อม', x.training], ['ผู้ส่งต่อ', x.by], ['ส่งถึง', x.to ? x.to + (x.channel ? ' (' + x.channel + ')' : '') : 'ยังไม่ได้ส่ง'], ['ผู้รับตอบกลับ', x.reply]]
+            .filter(r => r[1]).map(r => '<dt>' + r[0] + '</dt><dd>' + esc(r[1]).replace(/\n/g, '<br>') + '</dd>').join('') + '</dl>' +
+          (x.mine && x.status === 'รอส่ง' ? '<div class="rf-a"><button type="button" class="btn link sm" data-cx="' + i + '">ยกเลิกใบส่งต่อ</button><button type="button" class="btn sm ghost" data-ed="' + i + '">แก้ไข</button></div>' : '') + '</div></div>').join('');
+      box.querySelectorAll('.rf-h').forEach(b => b.addEventListener('click', () => { const x = b.nextElementSibling; x.hidden = !x.hidden; b.parentElement.classList.toggle('open', !x.hidden); }));
+      box.querySelectorAll('[data-ed]').forEach(b => b.addEventListener('click', () => openRefer(Object.assign({}, items[+b.dataset.ed]))));
+      box.querySelectorAll('[data-cx]').forEach(b => b.addEventListener('click', async () => {
+        if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = 'แตะอีกครั้งเพื่อยกเลิก'; setTimeout(() => { if (b.isConnected && !b.disabled) { b.classList.remove('sure'); b.textContent = 'ยกเลิกใบส่งต่อ'; } }, 4000); return; }
+        b.disabled = true;
+        try { await api('sportSciCancel', S.sid, items[+b.dataset.cx].row); toast('ยกเลิกใบส่งต่อแล้ว'); loadReferList(name); }
+        catch (e) { toast(e.message, true); b.disabled = false; }
+      }));
+    }
+    // o = { name, injNo } (ใหม่) หรือรายการเดิม (มี row) เพื่อแก้ไข
+    async function openRefer(o) {
+      const back = curPage();
+      show('pageRefer');
+      $('pageRefer').innerHTML = '<div class="msg">กำลังเปิดใบส่งต่อ...</div>';
+      let F;
+      try { F = await api('sportSciForm', S.sid, o.name); } catch (e) { $('pageRefer').innerHTML = '<div class="msg"><b>เปิดไม่ได้</b>' + esc(e.message) + '<br><br><button type="button" class="btn ghost" onclick="show(\'' + back + '\')">กลับ</button></div>'; return; }
+      RF.opts = F;
+      const ep = F.episodes.find(e => String(e.no) === String(o.injNo)) || (o.row ? null : F.episodes[0]);
+      RF.f = o.row ? { row: o.row, name: o.name, type: o.type, sport: o.sport, branch: o.branch, injNo: o.injNo, diagnosis: o.diagnosis, part: o.part, detail: o.detail, problem: o.problem,
+                       goals: o.goals.slice(), request: o.request, caution: o.caution, training: o.training, urgent: o.urgent, back }
+        : { row: 0, name: o.name, type: '', sport: [F.sport, F.position].filter(Boolean).join(' / '), branch: F.branch, injNo: ep ? ep.no : '', goals: [], request: '', caution: '', training: '', urgent: false, problem: '', back };
+      if (!o.row) fillFromEp(ep);
+      renderRefer();
+    }
+    function fillFromEp(ep) {
+      const f = RF.f;
+      f.injNo = ep ? ep.no : '';
+      f.diagnosis = ep ? ep.diagnosis : '';
+      f.part = ep ? [enOnly(ep.part || ''), sideTh(ep.side || '')].filter(Boolean).join(' / ') : '';
+      f.detail = ep ? ['บาดเจ็บเมื่อ ' + (dShort(ep.date) || '-') + (ep.mechanism ? ' จาก ' + ep.mechanism : '') + (ep.type ? ' (' + ep.type + ')' : ''),
+                       'รักษาแล้ว ' + ep.visits + ' ครั้ง ล่าสุด ' + (dShort(ep.lastDate) || '-') + (ep.treatment ? ' · ' + txShort(ep.treatment) : ''),
+                       ep.lastNote ? 'อาการล่าสุด: ' + ep.lastNote : ''].filter(Boolean).join('\n') : '';
+    }
+    function renderRefer() {
+      const f = RF.f, F = RF.opts;
+      const ta = (k, ph, rows, max) => '<textarea class="input" data-rf="' + k + '" rows="' + rows + '" maxlength="' + max + '" placeholder="' + ph + '">' + esc(f[k] || '') + '</textarea>';
+      $('pageRefer').innerHTML =
+        '<div class="fhead"><button type="button" class="back" id="rfBack" aria-label="กลับ"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>' +
+          '<h2>' + (f.row ? 'แก้ไขใบส่งต่อ' : 'ส่งต่อวิทยาศาสตร์การกีฬา') + '<small>' + esc(f.name) + (f.sport ? ' · ' + esc(f.sport) : '') + (f.branch ? ' · ' + esc(f.branch) : '') + '</small></h2></div>' +
+        '<div class="rf-note">ยังไม่ได้กำหนดผู้รับและช่องทางส่ง ใบส่งต่อจะบันทึกไว้ในสถานะ "รอส่ง"</div>' +
+        '<div class="card"><h3>การบาดเจ็บที่ส่งต่อ</h3><select class="input" id="rfEp"><option value="">ไม่อ้างอิงการบาดเจ็บในประวัติ</option>' +
+          F.episodes.map(e => '<option value="' + esc(e.no) + '"' + (String(f.injNo) === String(e.no) ? ' selected' : '') + '>' + esc((dShort(e.date) || '-') + ' · ' + e.diagnosis) + '</option>').join('') + '</select>' +
+          '<div class="f" style="margin-top:12px"><label class="lb">คำวินิจฉัย <span class="req">*</span></label><input class="input" data-rf="diagnosis" maxlength="300" value="' + esc(f.diagnosis || '') + '"></div>' +
+          '<div class="f"><label class="lb">ส่วนที่บาดเจ็บ / ข้าง</label><input class="input" data-rf="part" maxlength="150" value="' + esc(f.part || '') + '"></div>' +
+          '<div class="f"><label class="lb">รายละเอียดการบาดเจ็บ / อาการปัจจุบัน</label>' + ta('detail', 'เช่น ปวดเมื่อลงน้ำหนักขาขวา งอเข่าได้ 120 องศา', 4, 1500) + '</div></div>' +
+        '<div class="card"><h3>ปัญหาที่พบ <span class="req">*</span></h3>' + ta('problem', 'เช่น กล้ามเนื้อต้นขาด้านหน้าขวาอ่อนแรงกว่าซ้าย, การทรงตัวขาเดียวไม่ดี', 4, 1500) + '</div>' +
+        '<div class="card"><h3>ต้องการให้นักวิทยาศาสตร์การกีฬาช่วย <span class="req">*</span></h3><div class="chips multi col rf-goals">' +
+          F.goals.map(g => '<button type="button" data-v="' + esc(g) + '" class="' + (f.goals.includes(g) ? 'on' : '') + '">' + esc(g) + '</button>').join('') + '</div>' +
+          '<div class="f" style="margin-top:10px"><label class="lb">รายละเอียดที่ต้องการ</label>' + ta('request', 'เช่น ขอผลทดสอบแรงกล้ามเนื้อ quadriceps เทียบสองข้าง และโปรแกรมเพิ่มความแข็งแรง 4 สัปดาห์', 4, 1500) + '</div></div>' +
+        '<div class="card"><h3>ข้อห้าม / ข้อควรระวัง</h3>' + ta('caution', 'เช่น หลีกเลี่ยงการกระโดดลงน้ำหนักขาเดียว 2 สัปดาห์', 3, 800) +
+          '<div class="f" style="margin-top:12px"><label class="lb">สถานะการฝึกซ้อมตอนนี้</label><div class="chips rf-train">' + F.training.map(t => '<button type="button" data-v="' + esc(t) + '" class="' + (f.training === t ? 'on' : '') + '">' + esc(t) + '</button>').join('') + '</div></div>' +
+          '<div class="f"><label class="lb">ความเร่งด่วน</label><div class="kind" id="rfUrg"><button type="button" data-v="0" class="' + (f.urgent ? '' : 'on') + '">ปกติ</button><button type="button" data-v="1" class="' + (f.urgent ? 'on' : '') + '">ด่วน</button></div></div></div>' +
+        '<div class="fbar"><div class="in"><button type="button" class="btn ghost" style="flex:0 0 auto" id="rfCancel">ยกเลิก</button><button type="button" class="btn" id="rfSave">' + (f.row ? 'บันทึกการแก้ไข' : 'บันทึกใบส่งต่อ') + '</button></div></div>';
+      const el = $('pageRefer'), goBack = () => { show(f.back); if (f.back === 'pageAthlete' && A.cur) loadReferList(A.cur.name); };
+      $('rfBack').addEventListener('click', goBack); $('rfCancel').addEventListener('click', goBack);
+      $('rfEp').addEventListener('change', () => { fillFromEp(F.episodes.find(e => String(e.no) === $('rfEp').value)); renderRefer(); });
+      el.querySelectorAll('[data-rf]').forEach(x => x.addEventListener('input', () => { f[x.dataset.rf] = x.value; }));
+      el.querySelectorAll('.rf-goals button').forEach(b => b.addEventListener('click', () => { const v = b.dataset.v, i = f.goals.indexOf(v); if (i === -1) f.goals.push(v); else f.goals.splice(i, 1); b.classList.toggle('on', i === -1); }));
+      el.querySelectorAll('.rf-train button').forEach(b => b.addEventListener('click', () => { f.training = f.training === b.dataset.v ? '' : b.dataset.v; el.querySelectorAll('.rf-train button').forEach(y => y.classList.toggle('on', y.dataset.v === f.training)); }));
+      $('rfUrg').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { f.urgent = b.dataset.v === '1'; $('rfUrg').querySelectorAll('button').forEach(y => y.classList.toggle('on', y === b)); }));
+      $('rfSave').addEventListener('click', saveRefer);
+    }
+    async function saveRefer() {
+      const f = RF.f, miss = [];
+      if (!String(f.diagnosis || '').trim()) miss.push('คำวินิจฉัย');
+      if (!String(f.problem || '').trim()) miss.push('ปัญหาที่พบ');
+      if (!f.goals.length && !String(f.request || '').trim()) miss.push('สิ่งที่ต้องการให้ช่วย');
+      if (miss.length) return toast('กรุณากรอก: ' + miss.join(', '), true);
+      const btn = $('rfSave'); btn.disabled = true; btn.textContent = 'กำลังบันทึก...';
+      try {
+        const r = await api('sportSciSave', S.sid, { row: f.row, name: f.name, type: f.type, sport: f.sport, branch: f.branch, injNo: f.injNo, diagnosis: f.diagnosis, part: f.part,
+          detail: f.detail, problem: f.problem, goals: f.goals, request: f.request, caution: f.caution, training: f.training, urgent: f.urgent });
+        toast('บันทึกใบส่งต่อ ' + r.id + ' แล้ว' + (r.delivered ? ' · ส่งแล้ว' : ' · รอส่ง'));
+        if (f.back === 'pageAthlete' && A.cur) return openAthlete({ name: A.cur.name, sport: A.cur.sport, branch: A.cur.branch });
+        show(f.back);
+      } catch (e) { toast(e.message, true); btn.disabled = false; btn.textContent = f.row ? 'บันทึกการแก้ไข' : 'บันทึกใบส่งต่อ'; }
+    }
+
+    // ---------------- แนบรูปการบาดเจ็บในแบบฟอร์ม (ถ่าย / เลือกจากเครื่อง) ----------------
+    const PH_MAX = 6;
+    // ย่อรูปก่อนส่ง (ด้านยาวไม่เกิน 1600px, JPEG) ให้ส่งเร็วและไม่เปลืองที่ Drive
+    function shrinkImage(file) {
+      return new Promise((res, rej) => {
+        const url = URL.createObjectURL(file), img = new Image();
+        img.onload = () => {
+          const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+          c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          URL.revokeObjectURL(url);
+          res({ data: c.toDataURL('image/jpeg', 0.82), mime: 'image/jpeg' });
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          if (file.size > 8 * 1024 * 1024) return rej(new Error('รูปใหญ่เกิน 8 MB'));
+          const fr = new FileReader(); fr.onload = () => res({ data: fr.result, mime: file.type || 'image/jpeg' }); fr.onerror = () => rej(new Error('อ่านรูปไม่ได้')); fr.readAsDataURL(file);
+        };
+        img.src = url;
+      });
+    }
+    function addPhotos(files) {
+      const f = S.f, list = Array.from(files || []).filter(x => /^image\//.test(x.type) || /\.(heic|heif|jpe?g|png|webp)$/i.test(x.name));
+      const room = PH_MAX - f.photos.length;
+      if (list.length > room) toast('แนบได้สูงสุด ' + PH_MAX + ' รูป', true);
+      list.slice(0, Math.max(0, room)).forEach(file => { const p = { file, url: URL.createObjectURL(file), st: 'up' }; f.photos.push(p); uploadPhoto(p); });
+      renderPhotos();
+    }
+    async function uploadPhoto(p) {
+      const f = S.f;
+      p.st = 'up'; renderPhotos();
+      try {
+        const img = await shrinkImage(p.file);
+        const r = await api('physioPhotoUpload', S.sid, { data: img.data, mime: img.mime, who: S.form.booking.name, no: f.photos.indexOf(p) });
+        p.id = r.id; p.st = 'ok';
+      } catch (e) { p.st = 'err'; p.err = e.message; }
+      if (S.f === f) renderPhotos();
+    }
+    function renderPhotos() {
+      const g = $('phGrid'); if (!g) return;
+      const f = S.f;
+      g.innerHTML = f.photos.map((p, i) => '<div class="ph ' + p.st + '"><img src="' + p.url + '" alt="">' +
+        (p.st === 'up' ? '<span class="ph-s">กำลังอัปโหลด...</span>' : p.st === 'err' ? '<button type="button" class="ph-s" data-retry="' + i + '">ไม่สำเร็จ · แตะลองใหม่</button>' : '') +
+        '<button type="button" class="ph-x" data-del="' + i + '" aria-label="ลบรูป">×</button></div>').join('');
+      g.hidden = !f.photos.length;
+      g.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => { const p = f.photos.splice(+b.dataset.del, 1)[0]; if (p) URL.revokeObjectURL(p.url); renderPhotos(); }));
+      g.querySelectorAll('[data-retry]').forEach(b => b.addEventListener('click', () => uploadPhoto(f.photos[+b.dataset.retry])));
+      document.querySelectorAll('.ph-btns label').forEach(l => l.classList.toggle('dis', f.photos.length >= PH_MAX));
+    }
+
+    // ---------------- นัดหมายล่วงหน้า (นักกายภาพเป็นคนเลือกวัน/เวลา ไม่เกิน 1 เดือน) ----------------
+    const AP = { list: null, fil: 'all', f: null };
+    const thDay = ymd => { const p = ymd.split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]); return { dow: DAYS_LONG[d.getDay()], d: d.getDate(), m: MONTHS_FULL[d.getMonth()] }; };
+    async function openAppts() {
+      show('pageAppts');
+      if (!AP.list) $('apList').innerHTML = '<div class="msg">กำลังโหลด...</div>';
+      try { AP.list = await api('physioAppointList', S.sid); renderAppts(); }
+      catch (e) { $('apList').innerHTML = '<div class="msg"><b>โหลดนัดไม่สำเร็จ</b>' + esc(e.message) + '</div>'; }
+    }
+    function renderAppts() {
+      const d = AP.list; if (!d) return;
+      $('apRange').textContent = 'วันนี้ถึง ' + dShort(d.max);
+      const F = [['all', 'ทั้งหมด'], ['mine', 'ที่ฉันนัด'], ['1', 'แห่ง 1'], ['2', 'แห่ง 2'], ['3', 'แห่ง 3']];
+      $('apFil').innerHTML = F.map(f => '<button type="button" class="' + (AP.fil === f[0] ? 'on' : '') + '" data-f="' + f[0] + '">' + f[1] + '</button>').join('');
+      $('apFil').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { AP.fil = b.dataset.f; renderAppts(); }));
+      const items = d.items.filter(x => AP.fil === 'all' || (AP.fil === 'mine' ? x.mine : x.branch === AP.fil));
+      if (!items.length) { $('apList').innerHTML = '<div class="msg"><b>ยังไม่มีนัด</b>กด "+ นัดใหม่" หรือกด "นัดครั้งถัดไป" ที่เคสในคิวกายภาพ</div>'; return; }
+      let html = '', last = '';
+      items.forEach(x => {
+        if (x.date !== last) { const t = thDay(x.date); html += '<div class="ap-day">' + (x.date === d.min ? 'วันนี้ · ' : '') + 'วัน' + t.dow + 'ที่ ' + t.d + ' ' + t.m + '</div>'; last = x.date; }
+        html += '<div class="ap"><div class="ap-h"><b>' + esc(x.time.replace(/\s*-\s*/, '–')) + '</b><span>แห่ง ' + esc(x.branch) + (x.who ? ' · ' + esc(x.who) : '') + '</span></div>' +
+          '<div class="ap-n">' + esc(x.name) + '<small>' + esc(x.type === 'บุคลากร' ? 'บุคลากร' + (x.extra ? ' · ' + x.extra : '') : (x.extra || 'นักเรียน')) + '</small></div>' +
+          (x.note ? '<div class="ap-note">' + esc(x.note) + '</div>' : '') +
+          '<div class="ap-f"><span>นัดโดย ' + esc(x.appointBy) + (x.line ? ' · แจ้ง LINE ' + x.line + ' บัญชี' : ' · <em>ไม่ได้เลือก LINE แจ้งเตือน</em>') + '</span>' +
+          '<button type="button" class="btn link sm" data-c="' + x.row + '">ยกเลิกนัด</button><button type="button" class="btn sm ghost" data-e="' + x.row + '">เปลี่ยนวัน/เวลา</button></div></div>';
+      });
+      $('apList').innerHTML = html;
+      $('apList').querySelectorAll('[data-e]').forEach(b => b.addEventListener('click', () => {
+        const x = d.items.find(i => i.row === +b.dataset.e);
+        openApptForm({ row: x.row, name: x.name, extra: x.extra, type: x.type, branch: x.branch, date: x.date, eventId: x.eventId, time: x.time, note: x.note, back: 'pageAppts' });
+      }));
+      $('apList').querySelectorAll('[data-c]').forEach(b => b.addEventListener('click', async () => {
+        if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = 'แตะอีกครั้งเพื่อยกเลิก'; setTimeout(() => { if (b.isConnected && !b.disabled) { b.classList.remove('sure'); b.textContent = 'ยกเลิกนัด'; } }, 4000); return; }
+        b.disabled = true; b.textContent = 'กำลังยกเลิก...';
+        try { const r = await api('physioAppointCancel', S.sid, +b.dataset.c); toast('ยกเลิกนัดแล้ว' + (r.sent ? ' · แจ้ง LINE ' + r.sent + ' บัญชีแล้ว' : '')); openAppts(); }
+        catch (e) { toast(e.message, true); b.disabled = false; b.textContent = 'ยกเลิกนัด'; }
+      }));
+    }
+
+    // ฟอร์มนัด: o = { row (แก้ไข) | from (แถวคิวต้นทาง), name, extra, type, branch, date, eventId, time, note, back }
+    function openApptForm(o) {
+      const t = new Date(), ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      const days = []; for (let i = 0; i <= 30; i++) { const d = new Date(t.getFullYear(), t.getMonth(), t.getDate() + i); days.push(ymd(d)); }
+      let custom = null;
+      if (o.row && o.eventId === 'MANUAL' && o.time) { const m = o.time.match(/(\d{1,2})[.:](\d{2})\s*-\s*(\d{1,2})[.:](\d{2})/); if (m) custom = { start: m[1].padStart(2, '0') + ':' + m[2], end: m[3].padStart(2, '0') + ':' + m[4] }; }
+      AP.f = { row: o.row || 0, from: o.from || 0, name: o.name || '', extra: o.extra || '', type: o.type === 'บุคลากร' || o.type === 'staff' ? 'staff' : 'student',
+               branch: String(o.branch || (S.me && S.me.branch) || '1'), date: o.date && days.indexOf(o.date) !== -1 ? o.date : '', eventId: o.eventId && o.eventId !== 'MANUAL' ? o.eventId : '',
+               custom: custom, note: o.note || '', back: o.back || 'pageAppts', days, slots: null, names: null, q: '', lines: null, sel: [] };
+      renderApptForm();
+      show('pageAppt');
+      if (AP.f.date) loadApptSlots();
+      if (AP.f.name) loadApLines();
+    }
+    function renderApptForm() {
+      const f = AP.f, fixed = !!(f.row || f.from);
+      const back = '<button type="button" class="back" onclick="show(AP.f.back); if (AP.f.back === \'pageAppts\') openAppts();" aria-label="กลับ"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>';
+      let h = '<div class="fhead">' + back + '<h2>' + (f.row ? 'เปลี่ยนวัน/เวลานัด' : 'นัดกายภาพ') + '<small>นัดล่วงหน้าได้ไม่เกิน 1 เดือน</small></h2></div>';
+      // ผู้ถูกนัด
+      h += '<div class="card"><h3>นักกีฬา</h3>';
+      if (fixed || f.name) h += '<div class="ap-who"><b>' + esc(f.name) + '</b><span>' + esc(f.extra || (f.type === 'staff' ? 'บุคลากร' : 'นักเรียน')) + '</span>' + (fixed ? '' : '<button type="button" class="btn link sm" id="apChange">เปลี่ยน</button>') + '</div>';
+      else h += '<div class="kind ap-kind"><button type="button" data-t="student" class="' + (f.type === 'student' ? 'on' : '') + '">นักเรียน</button><button type="button" data-t="staff" class="' + (f.type === 'staff' ? 'on' : '') + '">บุคลากร</button></div>' +
+        '<input class="input" id="apQ" placeholder="พิมพ์ชื่อหรือนามสกุล" autocomplete="off" value="' + esc(f.q) + '"><div class="ap-names" id="apNames"></div>';
+      h += '</div>';
+      // LINE ที่จะส่งแจ้งเตือน
+      if (f.name) h += '<div class="card"><h3>ส่งแจ้งเตือนไปที่ LINE <span class="opt">เลือกได้หลายบัญชี</span></h3><div id="apLines"><div class="msg">กำลังหา LINE...</div></div></div>';
+      // แห่ง
+      h += '<div class="card"><h3>สถานที่</h3><div class="bseg">' + ['1', '2', '3'].map(b => '<button type="button" data-b="' + b + '" class="' + (f.branch === b ? 'on' : '') + '">แห่ง ' + b + '</button>').join('') + '</div></div>';
+      // วันที่
+      h += '<div class="card"><h3>วันที่นัด</h3><div class="ap-days">' + f.days.map((d, i) => { const t = thDay(d); return '<button type="button" data-d="' + d + '" class="' + (f.date === d ? 'on' : '') + '"><small>' + (i === 0 ? 'วันนี้' : i === 1 ? 'พรุ่งนี้' : t.dow.slice(0, 3) + '.') + '</small><b>' + t.d + '</b><small>' + t.m.slice(0, 3) + '</small></button>'; }).join('') + '</div></div>';
+      // เวลา
+      h += '<div class="card"><h3>ช่วงเวลา</h3><div id="apSlots">' + (f.date ? '<div class="msg">กำลังดูตาราง...</div>' : '<div class="hint">เลือกวันที่ก่อน</div>') + '</div></div>';
+      h += '<div class="card"><h3>หมายเหตุ <span class="opt">ไม่บังคับ</span></h3><textarea class="input" id="apNote" rows="2" maxlength="300" placeholder="เช่น ติดตามอาการเข่าขวา ทำต่อเนื่อง">' + esc(f.note) + '</textarea></div>';
+      h += '<button type="button" class="btn" id="apSave" style="margin:6px 0 24px">' + (f.row ? 'บันทึกการเปลี่ยนแปลง' : 'บันทึกนัด') + '</button>';
+      $('pageAppt').innerHTML = h;
+      const el = $('pageAppt');
+      el.querySelectorAll('.ap-kind button').forEach(b => b.addEventListener('click', () => { f.type = b.dataset.t; f.names = null; renderApptForm(); }));
+      if ($('apChange')) $('apChange').addEventListener('click', () => { f.name = ''; f.extra = ''; f.lines = null; f.sel = []; renderApptForm(); });
+      if (f.lines) renderApLines();
+      if ($('apQ')) { $('apQ').addEventListener('input', () => { f.q = $('apQ').value; renderNames(); }); loadApNames(); }
+      el.querySelectorAll('.bseg button').forEach(b => b.addEventListener('click', () => { f.branch = b.dataset.b; f.eventId = ''; renderApptForm(); if (f.date) loadApptSlots(); }));
+      el.querySelectorAll('.ap-days button').forEach(b => b.addEventListener('click', () => { f.date = b.dataset.d; f.eventId = ''; el.querySelectorAll('.ap-days button').forEach(x => x.classList.toggle('on', x === b)); loadApptSlots(); }));
+      $('apNote').addEventListener('input', () => { f.note = $('apNote').value; });
+      $('apSave').addEventListener('click', saveAppt);
+      const on = el.querySelector('.ap-days button.on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' });
+      if (f.slots && f.slots.date === f.date && f.slots.branch === f.branch) renderApSlots();
+    }
+    async function loadApNames() {
+      const f = AP.f;
+      if (!f.names) { try { f.names = await api('getNames', f.type); } catch (e) { f.names = []; } }
+      renderNames();
+    }
+    function renderNames() {
+      const f = AP.f, box = $('apNames'); if (!box) return;
+      const w = f.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      if (!w.length) { box.innerHTML = ''; return; }
+      const list = (f.names || []).filter(p => w.every(x => p.name.toLowerCase().indexOf(x) !== -1)).slice(0, 8);
+      box.innerHTML = list.length ? list.map((p, i) => '<button type="button" data-i="' + i + '"><b>' + esc(p.name) + '</b><span>' + esc([p.extra, p.branch ? 'แห่ง ' + p.branch : ''].filter(Boolean).join(' · ')) + '</span></button>').join('') : '<div class="hint">ไม่พบชื่อนี้</div>';
+      box.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { const p = list[+b.dataset.i]; f.name = p.name; f.extra = p.extra; if (p.branch) f.branch = p.branch; f.lines = null; f.sel = []; renderApptForm(); if (f.date) loadApptSlots(); loadApLines(); }));
+    }
+    async function loadApLines() {
+      const f = AP.f, nm = f.name;
+      try {
+        const r = await api('physioAppointLines', S.sid, { name: f.name, from: f.from, row: f.row });
+        if (AP.f !== f || f.name !== nm) return;
+        f.lines = r.lines; f.sel = r.selected.slice(); f.maxLines = r.max || 10;
+        renderApLines();
+      } catch (e) { if ($('apLines')) $('apLines').innerHTML = '<div class="msg">' + esc(e.message) + '</div>'; }
+    }
+    function renderApLines() {
+      const f = AP.f, box = $('apLines'); if (!box) return;
+      if (!f.lines.length) { box.innerHTML = '<div class="hint">ไม่พบ LINE ของชื่อนี้ (ยังไม่เคยจองคิวหรือส่งผลผ่าน LINE) — บันทึกนัดได้ แต่ส่งแจ้งเตือนไม่ได้</div>'; return; }
+      box.innerHTML = f.lines.map(l => '<label class="ap-line' + (f.sel.includes(l.id) ? ' on' : '') + '"><input type="checkbox" value="' + l.id + '"' + (f.sel.includes(l.id) ? ' checked' : '') + '>' +
+        '<span><b>' + esc(l.lineName) + '</b><small>' + esc([l.src, l.count ? l.count + ' ครั้ง' : '', l.last ? 'ล่าสุด ' + l.last : ''].filter(Boolean).join(' · ')) + (l.from ? ' · <em>LINE ที่จองคิวนี้</em>' : '') + '</small></span></label>').join('') +
+        '<div class="hint">' + (f.sel.length ? 'จะส่งแจ้งเตือน ' + f.sel.length + ' บัญชี' : 'ไม่ได้เลือก LINE — จะไม่มีการแจ้งเตือน') + '</div>';
+      box.querySelectorAll('input').forEach(c => c.addEventListener('change', () => {
+        if (c.checked && f.sel.length >= f.maxLines) { c.checked = false; return toast('เลือกได้สูงสุด ' + f.maxLines + ' บัญชี', true); }
+        f.sel = c.checked ? f.sel.concat(c.value) : f.sel.filter(x => x !== c.value);
+        renderApLines();
+      }));
+    }
+    async function loadApptSlots() {
+      const f = AP.f, key = f.branch + '|' + f.date;
+      $('apSlots').innerHTML = '<div class="msg">กำลังดูตาราง...</div>';
+      try {
+        const r = await api('physioAppointOptions', S.sid, f.branch, f.date);
+        if (AP.f !== f || key !== f.branch + '|' + f.date) return;
+        f.slots = { date: f.date, branch: f.branch, list: r.slots };
+        renderApSlots();
+      } catch (e) { $('apSlots').innerHTML = '<div class="msg">' + esc(e.message) + '</div>'; }
+    }
+    function renderApSlots() {
+      const f = AP.f, l = f.slots.list;
+      let h = l.length ? '' : '<div class="hint" style="margin-bottom:8px">วันนี้ยังไม่มีเวลากายภาพในปฏิทินของแห่ง ' + f.branch + ' — กำหนดเวลาเองได้ด้านล่าง</div>';
+      h += l.map(x => '<button type="button" class="ap-slot' + (f.eventId === x.id ? ' on' : '') + '" data-id="' + esc(x.id) + '"' + (x.past ? ' disabled' : '') + '><b>' + esc(x.range.replace(/\s*-\s*/, '–')) + '</b><span>' + esc(x.who) + ' · มีคิว ' + x.booked + (x.past ? ' · หมดเวลาแล้ว' : '') + '</span></button>').join('');
+      h += '<button type="button" class="ap-slot' + (f.custom && !f.eventId ? ' on' : '') + '" data-id="__custom"><b>กำหนดเวลาเอง</b><span>นอกตารางในปฏิทิน</span></button>';
+      if (f.custom && !f.eventId) h += '<div class="ap-time"><input type="time" class="input" id="apS" value="' + (f.custom.start || '') + '"><span>ถึง</span><input type="time" class="input" id="apE" value="' + (f.custom.end || '') + '"></div>';
+      $('apSlots').innerHTML = h;
+      $('apSlots').querySelectorAll('.ap-slot').forEach(b => b.addEventListener('click', () => {
+        if (b.dataset.id === '__custom') { f.eventId = ''; f.custom = f.custom || { start: '', end: '' }; } else { f.eventId = b.dataset.id; f.custom = null; }
+        renderApSlots();
+      }));
+      if ($('apS')) { $('apS').addEventListener('input', () => { f.custom.start = $('apS').value; }); $('apE').addEventListener('input', () => { f.custom.end = $('apE').value; }); }
+    }
+    async function saveAppt() {
+      const f = AP.f, btn = $('apSave');
+      if (!f.name) return toast('กรุณาเลือกชื่อนักกีฬา', true);
+      if (!f.date) return toast('กรุณาเลือกวันที่นัด', true);
+      if (!f.eventId && !(f.custom && f.custom.start && f.custom.end)) return toast('กรุณาเลือกช่วงเวลา', true);
+      btn.disabled = true; btn.textContent = 'กำลังบันทึก...';
+      try {
+        const r = await api('physioAppointSave', S.sid, { row: f.row, from: f.from, name: f.name, extra: f.extra, type: f.type, branch: f.branch, date: f.date,
+          eventId: f.eventId, start: f.custom && f.custom.start, end: f.custom && f.custom.end, note: f.note, lines: f.sel });
+        toast((f.row ? 'เปลี่ยนนัดแล้ว' : 'นัดแล้ว') + ' ' + r.dateText + ' ' + r.time + ' น.' + (r.sent ? ' · ส่งแจ้งเตือน LINE ' + r.sent + ' บัญชีแล้ว' : ' · ไม่ได้ส่งแจ้งเตือน LINE'));
+        AP.list = null;
+        if (f.back === 'pageList') { show('pageList'); loadCases(true); } else openAppts();
+      } catch (e) { toast(e.message, true); btn.disabled = false; btn.textContent = f.row ? 'บันทึกการเปลี่ยนแปลง' : 'บันทึกนัด'; }
+    }
+
+    // ---------------- ผลตรวจที่ส่งเข้ามาล่าสุด ----------------
+    const SC = { items: [], total: 0, loading: false, loaded: false, br: '', counts: null, req: 0 };
+    function setScanBadge(n) { const b = $('scanBdg'); b.textContent = n > 99 ? '99+' : n; b.hidden = !(n > 0); }
+    function agoText(at) {
+      const t = new Date(String(at).replace(' ', 'T') + ':00+07:00'), m = Math.round((Date.now() - t) / 60000);
+      if (isNaN(m)) return '';
+      if (m < 1) return 'เมื่อสักครู่'; if (m < 60) return m + ' นาทีที่แล้ว';
+      if (m < 60 * 24) return Math.floor(m / 60) + ' ชม.ที่แล้ว';
+      if (m < 60 * 24 * 7) return Math.floor(m / 1440) + ' วันที่แล้ว';
+      return dShort(at);
+    }
+    function renderScanBr() {
+      const B = [['', 'ทุกแห่ง'], ['1', 'แห่ง 1'], ['2', 'แห่ง 2'], ['3', 'แห่ง 3']], c = SC.counts;
+      $('scanBr').innerHTML = B.map(b => '<button type="button" class="' + (SC.br === b[0] ? 'on' : '') + '" data-b="' + b[0] + '">' + b[1] + (c && c[b[0]] != null ? '<small>' + c[b[0]] + '</small>' : '') + '</button>').join('');
+      $('scanBr').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+        if (SC.br === b.dataset.b) return;
+        SC.br = b.dataset.b; SC.loaded = false; SC.items = [];
+        $('scanList').innerHTML = '<div class="msg">กำลังโหลด...</div>'; renderScanBr(); openScans();
+      }));
+    }
+    async function openScans(more) {
+      show('pageScans'); renderScanBr();
+      if (more && SC.loading) return;
+      if (!more && SC.loaded) renderScans();
+      SC.loading = true;
+      const my = ++SC.req, br = SC.br;
+      try {
+        const d = await api('physioMriFeed', S.sid, more ? SC.items.length : 0, br);
+        if (my !== SC.req || br !== SC.br) return;
+        SC.items = more ? SC.items.concat(d.items) : d.items; SC.total = d.total; SC.loaded = true; SC.counts = d.counts || null;
+        setScanBadge(d.newCount);
+        renderScanBr(); renderScans();
+      } catch (e) { if (my !== SC.req) return; if (!SC.loaded) $('scanList').innerHTML = '<div class="msg"><b>โหลดไม่สำเร็จ</b>' + esc(e.message) + '</div>'; else toast(e.message, true); }
+      finally { if (my === SC.req) SC.loading = false; }
+    }
+    function renderScans() {
+      const el = $('scanList');
+      if (!SC.items.length) { el.innerHTML = '<div class="msg"><b>ยังไม่มีผลตรวจ' + (SC.br ? 'ของแห่ง ' + SC.br : '') + '</b>เมื่อนักกีฬาส่งผล MRI / X-ray ทาง LINE จะขึ้นที่นี่</div>'; return; }
+      A.vlist = SC.items;
+      SC.items.forEach(m => { m.onOpen = () => markSeen(m); });
+      el.innerHTML = '<p class="foot" style="margin:0 0 8px;text-align:left">ส่งล่าสุดก่อน · ' + SC.total + ' รายการ · แตะรูปเพื่อดูผล</p>' +
+        SC.items.map((m, i) => { const isNew = m.status.trim() === 'ใหม่';
+          return '<div class="sc' + (isNew ? ' new' : '') + '" data-i="' + i + '"><div class="h"><span class="pill' + (/x/i.test(m.kind) ? ' x' : '') + '">' + esc(m.kind) + '</span>' +
+          '<button type="button" class="who" data-i="' + i + '"><b>' + esc(m.name || '-') + '</b><span>' + esc([m.type, m.sport, m.branch ? 'แห่ง ' + m.branch : ''].filter(Boolean).join(' · ')) + '</span></button>' +
+          '<div class="when">' + (isNew ? '<span class="nw">ใหม่</span><br>' : '') + esc(agoText(m.at)) + '</div></div>' +
+          '<dl class="meta">' + (m.part ? '<dt>ส่วนที่ตรวจ</dt><dd>' + esc(m.part) + '</dd>' : '') + (m.date ? '<dt>วันที่ตรวจ</dt><dd>' + dShort(m.date) + '</dd>' : '') +
+          (m.note ? '<dt>ข้อความ</dt><dd>' + esc(m.note) + '</dd>' : '') + '<dt>ส่งเมื่อ</dt><dd>' + dShort(m.at) + ' ' + esc(String(m.at).slice(11)) + ' น.' + (m.sender ? ' · LINE ' + esc(m.sender) : '') + '</dd></dl>' +
+          '<div class="thumbs">' + m.files.map((f, j) => '<button type="button" class="th" data-i="' + i + '" data-j="' + j + '"><img data-id="' + esc(f.id) + '" alt="" hidden><span class="lbl">' + (j + 1) + '</span></button>').join('') + '</div>' +
+          (!isNew && m.status ? '<div class="seen">' + esc(m.status) + '</div>' : '') + '</div>'; }).join('') +
+        (SC.items.length < SC.total ? '<button type="button" class="loadmore" id="scanMore">ดูเพิ่มอีก ' + Math.min(20, SC.total - SC.items.length) + ' รายการ</button>' : '');
+      el.querySelectorAll('.th').forEach(b => b.addEventListener('click', () => { A.vlist = SC.items; openViewer(+b.dataset.i, +b.dataset.j); }));
+      el.querySelectorAll('.who').forEach(b => b.addEventListener('click', () => { const m = SC.items[+b.dataset.i]; A.back = 'pageScans'; openAthlete({ name: m.name, sport: m.sport, branch: m.branch ? 'แห่ง ' + m.branch : '' }); }));
+      if ($('scanMore')) $('scanMore').addEventListener('click', () => openScans(true));
+      // โหลดรูปย่อเฉพาะการ์ดที่เลื่อนมาเห็น
+      const io = new IntersectionObserver(es => es.forEach(e => {
+        if (!e.isIntersecting) return; io.unobserve(e.target);
+        e.target.querySelectorAll('img[data-id]').forEach(img => loadFile(img.dataset.id).then(r => {
+          const l = img.nextElementSibling;
+          if (/^image\/(jpeg|png|webp|gif)/.test(r.mime)) { img.src = r.url; img.hidden = false; if (l) l.remove(); }
+          else if (l) { l.textContent = /pdf/.test(r.mime) ? 'PDF' : 'ไฟล์'; if (/pdf/.test(r.mime)) l.classList.add('pdf'); }
+        }).catch(() => { const l = img.nextElementSibling; if (l) l.textContent = 'เปิดไม่ได้'; }));
+      }), { rootMargin: '200px' });
+      el.querySelectorAll('.sc').forEach(c => io.observe(c));
+    }
+    function markSeen(m) {
+      if (m.status.trim() !== 'ใหม่') return;
+      m.status = 'ดูแล้ว (' + S.me.name + ')';
+      const c = document.querySelector('.sc[data-i="' + SC.items.indexOf(m) + '"]');
+      if (c) { c.classList.remove('new'); const nw = c.querySelector('.nw'); if (nw) { nw.nextSibling && nw.nextSibling.remove(); nw.remove(); } }
+      api('physioMriSeen', S.sid, m.row).then(setScanBadge).catch(() => {});
+    }
+
+    function loadFile(id) {
+      if (!A.files[id]) A.files[id] = api('physioMriFile', S.sid, id).then(r => {
+        const bin = atob(r.data), u8 = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+        const blob = new Blob([u8], { type: r.mime });
+        return { url: URL.createObjectURL(blob), mime: r.mime || '', blob };
+      }).catch(e => { delete A.files[id]; throw e; });
+      return A.files[id];
+    }
+    function openViewer(i, j) {
+      const m = A.vlist[i], f = m.files[j], v = $('viewer');
+      if (m.onOpen) m.onOpen();
+      A.view = { i, j };
+      v.hidden = false; document.body.style.overflow = 'hidden';
+      v.innerHTML = '<div class="vb"><span>' + esc(m.kind) + ' · ' + (j + 1) + '/' + m.files.length + (f.cap ? ' · ' + esc(f.cap) : m.part ? ' · ' + esc(m.part) : '') + '</span>' +
+        '<button type="button" class="dl" onclick="downloadFile(' + i + ',' + j + ',this)">ดาวน์โหลด</button><button type="button" onclick="closeViewer()">ปิด</button></div>' +
+        '<div class="vc"><span class="ld">กำลังเปิดไฟล์...</span></div>' +
+        '<div class="vn"><button type="button" ' + (j ? '' : 'disabled') + ' onclick="openViewer(' + i + ',' + (j - 1) + ')">‹ ก่อนหน้า</button><button type="button" ' + (j < m.files.length - 1 ? '' : 'disabled') + ' onclick="openViewer(' + i + ',' + (j + 1) + ')">ถัดไป ›</button></div>';
+      loadFile(f.id).then(r => {
+        if (!A.view || A.view.i !== i || A.view.j !== j) return;
+        const u = r.url, mime = f.mime || r.mime;
+        v.querySelector('.vc').innerHTML = /pdf/.test(mime) ? '<iframe src="' + u + '" title="PDF"></iframe>' : /^image\/(jpeg|png|webp|gif)/.test(mime) ? '<img src="' + u + '" alt="">' :
+          '<span class="ld">แสดงไฟล์ชนิดนี้ในหน้านี้ไม่ได้ (' + esc(mime) + ')<br>กดปุ่ม Drive ด้านบนเพื่อเปิด</span>';
+      }).catch(e => { v.querySelector('.vc').innerHTML = '<span class="ld">เปิดไฟล์ไม่ได้: ' + esc(e.message) + '</span>'; });
+    }
+    // ดาวน์โหลดไฟล์ลงมือถือ: ใช้เมนูแชร์ของเครื่องก่อน (iPhone: บันทึกรูปภาพ / บันทึกไปยังไฟล์) ไม่ได้ค่อยดาวน์โหลดตรง
+    async function downloadFile(i, j, btn) {
+      const m = A.vlist[i], f = m.files[j];
+      const old = btn.textContent; btn.disabled = true; btn.textContent = 'กำลังเตรียม...';
+      try {
+        const r = await loadFile(f.id);
+        const ext = (r.mime.split('/')[1] || 'bin').replace('jpeg', 'jpg').replace(/[^a-z0-9]/gi, '');
+        const name = [m.kind, (m.name || '').replace(/\s+/g, '_'), m.date || '', j + 1].filter(Boolean).join('_').replace(/[\\/:*?"<>|]/g, '') + '.' + ext;
+        const file = new File([r.blob], name, { type: r.mime });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try { await navigator.share({ files: [file], title: name }); return; }
+          catch (e) { if (e && e.name === 'AbortError') return; }
+        }
+        const a = document.createElement('a');
+        a.href = r.url; a.download = name; a.rel = 'noopener';
+        document.body.appendChild(a); a.click(); a.remove();
+        if (/^image\//.test(r.mime)) toast('ถ้าไฟล์ไม่ลงเครื่อง ให้กดค้างที่รูปแล้วเลือก "บันทึกรูปภาพ"');
+      } catch (e) { toast('ดาวน์โหลดไม่สำเร็จ: ' + e.message, true); }
+      finally { if (btn.isConnected) { btn.disabled = false; btn.textContent = old; } }
+    }
+    function closeViewer() { A.view = null; $('viewer').hidden = true; $('viewer').innerHTML = ''; document.body.style.overflow = ''; }
+
+    // ---------------- สถิติ ----------------
+    // ตาราง 1: จำนวนครั้งที่มาทำกายภาพ (บาดเจ็บใหม่ + follow up) แยกแห่ง × 12 เดือน ตามวันที่รักษาในชีต Injuries
+    //          (ข้อมูลเดียวกับ "สถิติการมาทำกายภาพบำบัดรายเดือน" ในหลังบ้านเว็บโรงเรียน แต่วางเดือนเป็นแถวให้อ่านง่ายบนมือถือ)
+    // ตาราง 2: นักกายภาพที่เลือก ดูแลนักกีฬากี่คนในแต่ละเดือน (คนเดียวกันมาหลายครั้งในเดือนเดียวกันนับ 1 คน)
+    const ST = { data: null, year: '', who: '', req: 0 };
+    const ST_MON = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+    const ST_PLACE = { 'แห่ง 1': 'ดินแดง', 'แห่ง 2': 'ธนบุรี', 'แห่ง 3': 'มีนบุรี' };
+    function openStats() {
+      show('pageStats');
+      if (ST.data) renderStats();
+      loadStats(ST.year);
+    }
+    async function loadStats(year) {
+      const my = ++ST.req;
+      if (!ST.data || String(year || '') !== String(ST.data.year)) $('stBody').innerHTML = '<div class="msg">กำลังโหลด...</div>';
+      try {
+        const d = await api('physioStats', S.sid, year || '');
+        if (my !== ST.req) return;
+        ST.data = d; ST.year = String(d.year);
+        renderStats();
+      } catch (e) {
+        if (my !== ST.req) return;
+        if (!ST.data) $('stBody').innerHTML = '<div class="msg"><b>โหลดสถิติไม่สำเร็จ</b>' + esc(e.message) + '</div>';
+        else toast(e.message, true);
+      }
+    }
+    function stCell(n, cls) { return '<td class="' + (cls || '') + (n ? '' : ' z') + '">' + (n ? n : '-') + '</td>'; }
+    function renderStats() {
+      const d = ST.data;
+      const years = d.years.length ? d.years : [d.year];
+      $('stYear').innerHTML = years.map(y => '<option value="' + y + '"' + (y == d.year ? ' selected' : '') + '>ปี พ.ศ. ' + y + '</option>').join('');
+
+      // ตาราง 1: แห่ง × เดือน
+      const br = d.branches, tot = new Array(12).fill(0), colSum = br.map(() => 0);
+      let rowsH = '';
+      for (let m = 0; m < 12; m++) {
+        let sum = 0, cells = '';
+        br.forEach((b, i) => { const n = b.months[m] || 0; sum += n; colSum[i] += n; cells += stCell(n); });
+        tot[m] = sum;
+        rowsH += '<tr><td>' + ST_MON[m] + '</td>' + cells + stCell(sum, 'tot') + '</tr>';
+      }
+      const grand = tot.reduce((a, b) => a + b, 0);
+      let h = '<div class="st-card"><h3>สถิติการมาทำกายภาพบำบัดรายเดือน</h3><p class="sub">นับทุกครั้งที่รักษา (บาดเจ็บใหม่ + ติดตามอาการ) ตามวันที่รักษา</p>' +
+        '<table class="st-t"><thead><tr><th>เดือน</th>' +
+        br.map(b => '<th>' + esc(b.name) + (ST_PLACE[b.name] ? '<small>' + ST_PLACE[b.name] + '</small>' : '') + '</th>').join('') +
+        '<th class="tot">รวม</th></tr></thead><tbody>' + rowsH + '</tbody>' +
+        '<tfoot><tr><td>รวม</td>' + colSum.map(n => '<td>' + n + '</td>').join('') + '<td class="tot">' + grand + '</td></tr></tfoot></table></div>';
+
+      // ตาราง 2: นักกายภาพ × เดือน
+      const staff = d.staff || [];
+      if (!staff.some(s => s.name === ST.who)) ST.who = (staff.find(s => s.name === d.me) || staff[0] || {}).name || '';
+      h += '<div class="st-card"><h3>จำนวนนักกีฬาที่นักกายภาพดูแล</h3><p class="sub">คนเดียวกันมาหลายครั้งในเดือนเดียวกัน นับเป็น 1 คน · ตามชื่อในช่อง "ผู้รักษา"</p>';
+      if (!staff.length) h += '<div class="msg">ยังไม่มีข้อมูลในปี ' + esc(d.year) + '</div>';
+      else {
+        const s = staff.find(x => x.name === ST.who);
+        h += '<select class="input" id="stWho" aria-label="เลือกนักกายภาพ" onchange="ST.who = this.value; renderStats()">' +
+          staff.map(x => '<option value="' + esc(x.name) + '"' + (x.name === ST.who ? ' selected' : '') + '>' + esc(x.name) + '</option>').join('') + '</select>' +
+          '<table class="st-t"><thead><tr><th>เดือน</th><th>นักกีฬา<small>คน</small></th><th>รักษา<small>ครั้ง</small></th></tr></thead><tbody>';
+        for (let m = 0; m < 12; m++) h += '<tr><td>' + ST_MON[m] + '</td>' + stCell(s.people[m], 'tot') + stCell(s.visits[m]) + '</tr>';
+        h += '</tbody><tfoot><tr><td>ทั้งปี</td><td class="tot">' + s.yearPeople + '</td><td>' + s.visits.reduce((a, b) => a + b, 0) + '</td></tr></tfoot></table>' +
+          '<p class="sub" style="margin:8px 4px 0">ช่อง "ทั้งปี" นับนักกีฬาไม่ซ้ำคนตลอดปี จึงอาจน้อยกว่าผลบวกของแต่ละเดือน</p>';
+      }
+      h += '</div><p class="foot">อัปเดต ' + esc(d.updated) + ' น. <button type="button" onclick="loadStats(ST.year)">รีเฟรช</button></p>';
+      $('stBody').innerHTML = h;
+    }
+
+    main();
+  </script>
+</body>
+</html>
